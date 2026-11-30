@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangleIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
 import { Button } from '@/components/ui/button'
@@ -87,7 +87,7 @@ export function CleanupPreviewDialog({
           </dl>
           {(!preview.auto_trash_enabled || !preview.permanent_delete_enabled) && (
             <p className='flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning'>
-              <AlertTriangle className='mt-0.5 size-3.5 shrink-0' aria-hidden />
+              <AlertTriangleIcon className='mt-0.5 size-3.5 shrink-0' aria-hidden />
               {!preview.auto_trash_enabled &&
                 'Automatic Trash is off, so nothing is marked or moved. '}
               {!preview.permanent_delete_enabled && 'Permanent deletion is off, so Trash is kept.'}

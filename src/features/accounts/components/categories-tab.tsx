@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
+import { Tags } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -51,7 +52,7 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
   const columns: Column<AccountCategory>[] = [
     {
       key: 'name',
-      header: 'Category',
+      header: 'CATEGORY',
       cell: (category) => (
         <span className='inline-flex items-center gap-2'>
           <span className={category.is_active ? 'font-semibold' : 'text-muted-foreground'}>
@@ -63,13 +64,13 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
     },
     {
       key: 'entries',
-      header: 'Entries',
+      header: 'ENTRIES',
       align: 'right',
       cell: (category) => <span className='tabular'>{category.entries}</span>,
     },
     {
       key: 'active',
-      header: 'In use',
+      header: 'IN USE',
       align: 'right',
       cell: (category) => (
         <Switch
@@ -89,7 +90,7 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-24',
       cell: (category) =>
@@ -105,7 +106,7 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
                 setEditing(category)
               }}
             >
-              <Pencil />
+              <EditIcon />
             </Button>
             {category.entries === 0 && (
               <Button
@@ -119,7 +120,7 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
                   setDeleting(category)
                 }}
               >
-                <Trash2 />
+                <TrashIcon />
               </Button>
             )}
           </span>
@@ -138,7 +139,7 @@ function CategoryList({ kind, canEdit }: { kind: AccountKind; canEdit: boolean }
         </div>
         {canEdit && (
           <Button size='sm' variant='outline' onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Add
           </Button>
         )}

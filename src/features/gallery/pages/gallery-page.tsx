@@ -1,27 +1,16 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  CalendarClock,
-  CircleOff,
-  Clock4,
-  HardDrive,
-  Image as ImageIcon,
-  Images,
-  Lock,
-  Plus,
-  Star,
-  Trash2,
-  Upload,
-  Video,
-} from 'lucide-react'
+import { CircleOff, HardDrive, Images, Video } from 'lucide-react'
+import { CalendarIcon, ClockIcon, ImageIcon, LockIcon, PlusIcon, StarIcon, TrashIcon, UploadIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { Pagination } from '@/components/common/pagination'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -129,7 +118,7 @@ export function GalleryPage() {
       key: 'month',
       label: 'Uploaded this month',
       value: data?.uploaded_this_month ?? 0,
-      icon: Upload,
+      icon: UploadIcon,
       tone: 'primary',
     },
     {
@@ -137,7 +126,7 @@ export function GalleryPage() {
       label: 'Expiring soon',
       value: data?.expiring_soon ?? 0,
       hint: 'Retention ends within the notice period',
-      icon: Clock4,
+      icon: ClockIcon,
       tone: 'warning',
     },
     {
@@ -145,7 +134,7 @@ export function GalleryPage() {
       label: 'Scheduled for deletion',
       value: data?.scheduled_for_deletion ?? 0,
       hint: 'Moves to Trash after the notice',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: 'danger',
     },
     {
@@ -153,7 +142,7 @@ export function GalleryPage() {
       label: 'In Trash',
       value: data?.pending_deletion ?? 0,
       hint: canManage ? 'Open Trash' : undefined,
-      icon: Trash2,
+      icon: TrashIcon,
       tone: 'neutral',
       onClick: canManage
         ? () => void navigate({ to: '/gallery/trash', search: { page: 1, kind: 'media' } })
@@ -164,7 +153,7 @@ export function GalleryPage() {
       label: 'On hold',
       value: data?.on_hold ?? 0,
       hint: 'Protected from automatic deletion',
-      icon: Lock,
+      icon: LockIcon,
       tone: 'info',
     },
   ]
@@ -219,9 +208,8 @@ export function GalleryPage() {
         actions={
           canManage && (
             <Button onClick={() => setFormOpen(true)}>
-              <Plus />
+              <PlusIcon />
               Create album
-              <Kbd id='gallery.create' inverted />
             </Button>
           )
         }
@@ -307,6 +295,30 @@ export function GalleryPage() {
       )}
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>Albums</h2>
+            <SegmentedControl
+              label='Filter by media type'
+              value={search.media_type ?? 'all'}
+              onChange={(value) =>
+                setSearch({
+                  media_type: value === 'all' ? undefined : (value as 'image' | 'video'),
+                })
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'image', label: 'Photos' },
+                { value: 'video', label: 'Videos' },
+              ]}
+            />
+          </div>
+          {albums.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {albums.data.total} {albums.data.total === 1 ? 'album' : 'albums'}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={
             albums.data
@@ -324,6 +336,8 @@ export function GalleryPage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search album titles'
             label='Search albums'
+            compact
+            showShortcut={false}
           />
           {scopeTab === 'all' && (
             <FilterSelect
@@ -406,34 +420,22 @@ export function GalleryPage() {
             aria-pressed={Boolean(search.featured)}
             onClick={() => setSearch({ featured: search.featured ? undefined : true })}
           >
-            <Star className={cn(search.featured && 'fill-current text-warning')} />
+            <StarIcon className={cn(search.featured && 'fill-current text-warning')} />
             Featured
           </Button>
           <TagFilter
             value={search.tag ?? ''}
             onChange={(tag) => setSearch({ tag: tag || undefined })}
           />
-          <div className='flex items-center gap-2'>
-            <Input
-              type='date'
-              aria-label='Event date from'
-              placeholder='From'
-              value={search.from ?? ''}
-              max={search.to}
-              className='w-36'
-              onChange={(event) => setSearch({ from: event.target.value || undefined })}
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <Input
-              type='date'
-              aria-label='Event date to'
-              placeholder='To'
-              value={search.to ?? ''}
-              min={search.from}
-              className='w-36'
-              onChange={(event) => setSearch({ to: event.target.value || undefined })}
-            />
-          </div>
+          <DateRangePicker
+            id='gallery-date-range'
+            value={{ from: search.from, to: search.to }}
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+            placeholder='Event date range'
+            className='w-full sm:w-auto'
+          />
         </ListToolbar>
 
         {albums.isError && !rows.length ? (
@@ -457,7 +459,7 @@ export function GalleryPage() {
               !filtered &&
               canManage && (
                 <Button onClick={() => setFormOpen(true)}>
-                  <Plus />
+                  <PlusIcon />
                   Create album
                 </Button>
               )

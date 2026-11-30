@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { Info, type LucideIcon } from 'lucide-react'
+import { type ComponentType, useState, type FormEvent, type ReactNode } from 'react'
+import { InfoCircleIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { FormField } from '@/components/common/form-field'
 import { Textarea } from '@/components/ui/input'
@@ -31,12 +31,12 @@ const noteTones = {
 export function InfoNote({
   children,
   tone = 'info',
-  icon: Icon = Info,
+  icon: Icon = InfoCircleIcon,
   className,
 }: {
   children: ReactNode
   tone?: keyof typeof noteTones
-  icon?: LucideIcon
+  icon?: ComponentType<{ className?: string }>
   className?: string
 }) {
   return (

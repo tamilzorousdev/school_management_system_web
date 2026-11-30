@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BarChart3, FileSpreadsheet, FileText } from 'lucide-react'
+import { FileSpreadsheet } from 'lucide-react'
+import { ChartBarIcon, DocumentTextIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { can, useMe } from '@/features/auth/api'
 import { useAcademicYears } from '@/features/setup/api'
 import { alerts } from '@/lib/alerts'
@@ -72,7 +73,7 @@ export function GalleryReportsPage() {
   const rows = (data?.rows ?? []) as Row[]
   const columns: Column<Row>[] = (data?.columns ?? []).map((column, index) => ({
     key: column.key,
-    header: column.label,
+    header: column.label.toUpperCase(),
     align: rows.some((row) => typeof row[column.key] === 'number') ? 'right' : 'left',
     hideBelow: index > 4 ? 'xl' : index > 3 ? 'lg' : undefined,
     cell: (row) => <span className='tabular'>{formatCell(column.key, row[column.key])}</span>,
@@ -83,7 +84,7 @@ export function GalleryReportsPage() {
     return (
       <Page>
         <PageHeader eyebrow='Gallery' title='Reports' />
-        <EmptyState icon={BarChart3} title='No access to gallery reports' />
+        <EmptyState icon={ChartBarIcon} title='No access to gallery reports' />
       </Page>
     )
   }
@@ -119,7 +120,7 @@ export function GalleryReportsPage() {
               loading={exporting === 'csv'}
               onClick={() => void exportReport('csv')}
             >
-              <FileText />
+              <DocumentTextIcon />
               CSV
             </Button>
           </div>
@@ -155,27 +156,15 @@ export function GalleryReportsPage() {
             }))}
             onChange={(value) => setSearch({ academic_year_id: value ? Number(value) : undefined })}
           />
-          <div className='flex items-center gap-2'>
-            <Input
-              type='date'
-              aria-label='From date'
-              placeholder='From'
-              value={search.from ?? ''}
-              max={search.to}
-              className='w-36'
-              onChange={(event) => setSearch({ from: event.target.value || undefined })}
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <Input
-              type='date'
-              aria-label='To date'
-              placeholder='To'
-              value={search.to ?? ''}
-              min={search.from}
-              className='w-36'
-              onChange={(event) => setSearch({ to: event.target.value || undefined })}
-            />
-          </div>
+          <DateRangePicker
+            id='gallery-report-date-range'
+            value={{ from: search.from, to: search.to }}
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+            placeholder='Date range'
+            className='w-full sm:w-auto'
+          />
         </ListToolbar>
         <DataTable
           rows={rows}
@@ -185,7 +174,7 @@ export function GalleryReportsPage() {
           error={report.isError ? report.error.message : null}
           onRetry={() => report.refetch()}
           empty={{
-            icon: BarChart3,
+            icon: ChartBarIcon,
             title: 'Nothing to show',
             description: filtered
               ? 'Try another date range or year.'

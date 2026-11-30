@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BarChart3, Plus, Receipt, Tags, Wallet } from 'lucide-react'
+import { Tags } from 'lucide-react'
+import { ChartBarIcon, PlusIcon, ReceiptIcon, WalletIcon } from '@/components/common/icon'
 import { PageTabs } from '@/components/common/page-tabs'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { can, useMe } from '@/features/auth/api'
 import { CategoriesTab } from '../components/categories-tab'
@@ -16,24 +16,30 @@ const route = getRouteApi('/_app/accounts')
 
 const TABS: Record<
   AccountTab,
-  { label: string; icon: typeof Wallet; description: string; add?: string; approverOnly?: boolean }
+  {
+    label: string
+    icon: ComponentType<{ className?: string }>
+    description: string
+    add?: string
+    approverOnly?: boolean
+  }
 > = {
   expenses: {
     label: 'Expenses',
-    icon: Receipt,
+    icon: ReceiptIcon,
     description:
       'School bills and payments. Entries from the accountant wait for approval before they count.',
     add: 'Add expense',
   },
   income: {
     label: 'Other income',
-    icon: Wallet,
+    icon: WalletIcon,
     description: 'Money received other than fees: donations, uniform and book sales, hall rent.',
     add: 'Add income',
   },
   reports: {
     label: 'Reports',
-    icon: BarChart3,
+    icon: ChartBarIcon,
     description:
       'Income against expenses, month by month and by category, including fees, bus costs and salaries.',
   },
@@ -90,9 +96,8 @@ export function AccountsPage() {
         actions={
           add && (
             <Button onClick={() => setAdding(true)}>
-              <Plus />
+              <PlusIcon />
               {add}
-              <Kbd id='accounts.create' inverted />
             </Button>
           )
         }

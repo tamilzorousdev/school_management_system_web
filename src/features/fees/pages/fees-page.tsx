@@ -1,17 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  BadgePercent,
-  BarChart3,
-  Bus,
-  ClipboardCheck,
-  CreditCard,
-  Gavel,
-  History,
-  Layers,
-  Lock,
-  ReceiptIndianRupee,
-  Wallet,
-} from 'lucide-react'
+import { BadgePercent, ClipboardCheck, Gavel, History, Layers } from 'lucide-react'
+import { BusFrontIcon, ChartBarIcon, CreditCardIcon, LockIcon, ReceiptIcon, WalletIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -59,7 +48,7 @@ export function FeesPage() {
     return (
       <Page>
         <EmptyState
-          icon={Lock}
+          icon={LockIcon}
           title='No access to fees'
           description='Your role cannot see fee plans, dues or payments. Ask the school admin if you need them.'
         />
@@ -79,17 +68,17 @@ export function FeesPage() {
         value={tab}
         onChange={go}
         tabs={[
-          { value: 'dues', label: 'Dues', icon: ReceiptIndianRupee },
+          { value: 'dues', label: 'Dues', icon: ReceiptIcon },
           { value: 'plans', label: 'Fee plans', icon: Layers },
           { value: 'benefits', label: 'Concessions', icon: BadgePercent },
-          { value: 'payments', label: 'Payments', icon: Wallet },
-          { value: 'transport', label: 'Bus fees', icon: Bus },
-          { value: 'online', label: 'Online', icon: CreditCard },
+          { value: 'payments', label: 'Payments', icon: WalletIcon },
+          { value: 'transport', label: 'Bus fees', icon: BusFrontIcon },
+          { value: 'online', label: 'Online', icon: CreditCardIcon },
           ...(approvals
             ? [{ value: 'approvals' as const, label: 'Approvals', icon: ClipboardCheck }]
             : []),
           { value: 'fines', label: 'Fines', icon: Gavel },
-          { value: 'reports', label: 'Reports', icon: BarChart3 },
+          { value: 'reports', label: 'Reports', icon: ChartBarIcon },
           ...(access.audit ? [{ value: 'audit' as const, label: 'Audit log', icon: History }] : []),
         ]}
       />

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowRight, Check, CircleOff, Repeat2, Undo2, X } from 'lucide-react'
+import { CircleOff, Repeat2, Undo2 } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, CloseXIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
@@ -70,7 +71,7 @@ export function DutySwapsTab({
         {canManage && (
           <>
             <Button size='sm' onClick={() => setPending({ swap: row, action: 'approve' })}>
-              <Check />
+              <CheckIcon />
               Approve
             </Button>
             <Button
@@ -78,7 +79,7 @@ export function DutySwapsTab({
               variant='outline'
               onClick={() => setPending({ swap: row, action: 'reject' })}
             >
-              <X />
+              <CloseXIcon />
               Reject
             </Button>
           </>
@@ -100,17 +101,17 @@ export function DutySwapsTab({
   const columns: Column<Swap>[] = [
     {
       key: 'duty',
-      header: 'Duty',
+      header: 'DUTY',
       cell: (row) => <DutyText row={row} />,
     },
     {
       key: 'people',
-      header: 'From → to',
+      header: 'FROM → TO',
       cell: (row) => <People row={row} />,
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='line-clamp-2 text-sm text-muted-foreground'>{row.reason ?? '—'}</span>
@@ -118,12 +119,12 @@ export function DutySwapsTab({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <SwapState row={row} />,
     },
     {
       key: 'created',
-      header: 'Asked',
+      header: 'ASKED',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-xs text-muted-foreground'>{formatDateTime(row.created_at)}</span>
@@ -136,6 +137,9 @@ export function DutySwapsTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Shift swaps</h2>
+      </div>
       <ListToolbar
         summary={swaps.data ? `${swaps.data.total} swap requests` : ''}
         onClear={status ? () => onStatusChange(undefined) : undefined}
@@ -169,7 +173,7 @@ export function DutySwapsTab({
             : 'Staff ask to hand a duty to someone else from My duty on the Today tab or in the Staff app.',
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <DutyText row={row} />
               <SwapState row={row} />
@@ -227,7 +231,7 @@ function People({ row }: { row: Swap }) {
   return (
     <span className='flex flex-wrap items-center gap-1.5 text-sm'>
       {row.from_user_name}
-      <ArrowRight className='size-3.5 text-muted-foreground' />
+      <ArrowRightIcon className='size-3.5 text-muted-foreground' />
       <span className='font-semibold'>{row.to_user_name}</span>
     </span>
   )

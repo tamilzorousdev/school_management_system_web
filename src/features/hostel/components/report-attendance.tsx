@@ -1,4 +1,5 @@
-import { Clock, ListChecks, Plane, UserRoundCheck, UserRoundX } from 'lucide-react'
+import { Plane, UserRoundCheck, UserRoundX } from 'lucide-react'
+import { ClockIcon, ListIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { useAttendanceReport, type AttendanceResident, type ReportParams } from '../api-reports'
@@ -18,7 +19,7 @@ import {
 const columns: Column<AttendanceResident>[] = [
   {
     key: 'resident',
-    header: 'Resident',
+    header: 'RESIDENT',
     cell: (row) => (
       <ResidentCell
         admissionId={row.admission_id}
@@ -29,7 +30,7 @@ const columns: Column<AttendanceResident>[] = [
   },
   {
     key: 'absent',
-    header: 'Absent',
+    header: 'ABSENT',
     align: 'right',
     cell: (row) => <span className='font-bold text-destructive'>{row.absent}</span>,
   },
@@ -65,7 +66,7 @@ export function AttendanceReportView({ params }: { params: ReportParams }) {
                 label='Late marks'
                 value={totals.late}
                 hint='Counted as present'
-                icon={Clock}
+                icon={ClockIcon}
                 tone={totals.late > 0 ? 'warning' : 'neutral'}
               />
               <StatCard
@@ -127,7 +128,7 @@ export function AttendanceReportView({ params }: { params: ReportParams }) {
                 rows={data.top_absentees}
                 columns={columns}
                 rowKey={(row) => row.admission_id}
-                empty={{ icon: ListChecks, title: 'No absences in this period' }}
+                empty={{ icon: ListIcon, title: 'No absences in this period' }}
                 card={(row) => (
                   <div className='grid gap-2'>
                     <ResidentCell

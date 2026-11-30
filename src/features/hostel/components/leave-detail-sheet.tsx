@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, Check, LogIn, LogOut, X } from 'lucide-react'
+import { Ban, LogIn } from 'lucide-react'
+import { CheckIcon, CloseXIcon, LogOutIcon } from '@/components/common/icon'
 import { CopyButton, DetailList } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -120,7 +121,7 @@ function LeaveBody({ leave, onChanged }: { leave: Leave; onChanged: (leave: Leav
       <div className='flex flex-wrap gap-2'>
         {canOperate && leave.status === 'approved' && (
           <Button size='sm' loading={gate.isPending} onClick={() => void move('out')}>
-            <LogOut />
+            <LogOutIcon />
             Mark out
           </Button>
         )}
@@ -132,13 +133,13 @@ function LeaveBody({ leave, onChanged }: { leave: Leave; onChanged: (leave: Leav
         )}
         {canApprove && canDecide.approve && (
           <Button size='sm' onClick={() => setDecision('approve')}>
-            <Check />
+            <CheckIcon />
             Approve
           </Button>
         )}
         {canApprove && canDecide.reject && (
           <Button size='sm' variant='outline' onClick={() => setDecision('reject')}>
-            <X />
+            <CloseXIcon />
             Reject
           </Button>
         )}

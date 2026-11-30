@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { FileDown, Undo2, Wallet } from 'lucide-react'
+import { Undo2 } from 'lucide-react'
+import { DownloadIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -96,7 +97,7 @@ export function PaymentsTab({
           setSelectedPayment(payment)
         }}
       >
-        <FileDown />
+        <DownloadIcon />
         Receipt
       </Button>
     </span>
@@ -105,20 +106,20 @@ export function PaymentsTab({
   const columns: Column<FeePayment>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: 'DATE',
       sortKey: 'paid_on',
       cell: (payment) => <span className='tabular'>{formatDate(payment.paid_on)}</span>,
     },
     {
       key: 'receipt',
-      header: 'Receipt',
+      header: 'RECEIPT',
       sortKey: 'receipt_no',
       hideBelow: 'lg',
       cell: (payment) => <span className='font-mono text-xs'>{payment.receipt_no}</span>,
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (payment) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{payment.student.full_name}</span>
@@ -131,7 +132,7 @@ export function PaymentsTab({
     },
     {
       key: 'mode',
-      header: 'Mode',
+      header: 'MODE',
       cell: (payment) => (
         <span className='grid'>
           <span>{PAYMENT_MODES[payment.mode]}</span>
@@ -143,13 +144,13 @@ export function PaymentsTab({
     },
     {
       key: 'by',
-      header: 'Received by',
+      header: 'RECEIVED BY',
       hideBelow: 'xl',
       cell: (payment) => payment.received_by ?? '—',
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'AMOUNT',
       align: 'right',
       sortKey: 'amount',
       cell: (payment) => (
@@ -159,7 +160,7 @@ export function PaymentsTab({
         </span>
       ),
     },
-    { key: 'actions', header: '', align: 'right', cell: actions },
+    { key: 'actions', header: 'ACTION', align: 'right', cell: actions },
   ]
 
   return (
@@ -204,6 +205,8 @@ export function PaymentsTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Student, receipt or reference'
           label='Search payments'
+          compact
+          showShortcut={false}
         />
         <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
           <span className='w-10 shrink-0 sm:w-auto'>From</span>
@@ -274,7 +277,7 @@ export function PaymentsTab({
         sort={{ sort: search.sort ?? 'paid_on', order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
-          icon: Wallet,
+          icon: WalletIcon,
           title: filtered ? 'No payments match' : 'No payments yet',
           description: filtered
             ? 'Try another date range or clear the filters.'
@@ -292,11 +295,13 @@ export function PaymentsTab({
             : undefined
         }
         card={(payment) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
-                <span className='truncate font-bold'>{payment.student.full_name}</span>
-                <span className='truncate text-xs text-muted-foreground'>
+                <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {payment.student.full_name}
+                </span>
+                <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                   {formatDate(payment.paid_on)} · {PAYMENT_MODES[payment.mode]} ·{' '}
                   {payment.receipt_no}
                 </span>

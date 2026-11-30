@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPinLocationIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { FormField } from '@/components/common/form-field'
 import { Input } from '@/components/ui/input'
@@ -78,7 +78,7 @@ export function StopFormModal({
         }}
       >
         <p className='flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground sm:col-span-2'>
-          <MapPin className='size-3.5 shrink-0 text-primary' />
+          <MapPinLocationIcon className='size-3.5 shrink-0 text-primary' />
           <span className='tabular'>
             {stop.lat.toFixed(5)}, {stop.lng.toFixed(5)}
           </span>

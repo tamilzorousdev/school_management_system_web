@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCircle2, ClipboardCheck, FileDown, Undo2, XCircle } from 'lucide-react'
+import { ClipboardCheck, Undo2, XCircle } from 'lucide-react'
+import { CheckCircleIcon, DownloadIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -112,7 +113,7 @@ export function ApprovalsTab({
                 setDeciding({ request: row, approve: true })
               }}
             >
-              <CheckCircle2 />
+              <CheckCircleIcon />
               Approve
             </Button>
           </>
@@ -143,7 +144,7 @@ export function ApprovalsTab({
   const columns: Column<FeeRequest>[] = [
     {
       key: 'what',
-      header: 'Request',
+      header: 'REQUEST',
       cell: (row) => (
         <span className='grid'>
           <span className='font-semibold'>{requestSummary(row)}</span>
@@ -155,7 +156,7 @@ export function ApprovalsTab({
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => (
         <span className='grid'>
           <span>{row.student.full_name}</span>
@@ -167,13 +168,13 @@ export function ApprovalsTab({
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'lg',
       cell: (row) => <span className='line-clamp-2 text-muted-foreground'>{row.reason}</span>,
     },
     {
       key: 'by',
-      header: 'Asked by',
+      header: 'ASKED BY',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='grid'>
@@ -184,7 +185,7 @@ export function ApprovalsTab({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <span className='grid gap-0.5'>
           <Badge tone={REQUEST_STATUS[row.status].tone}>{REQUEST_STATUS[row.status].label}</Badge>
@@ -194,7 +195,7 @@ export function ApprovalsTab({
         </span>
       ),
     },
-    { key: 'actions', header: '', align: 'right', cell: actions },
+    { key: 'actions', header: 'ACTION', align: 'right', cell: actions },
   ]
 
   return (
@@ -224,6 +225,8 @@ export function ApprovalsTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Student, invoice or reason'
           label='Search requests'
+          compact
+          showShortcut={false}
         />
         <FilterSelect
           id='request-status-filter'
@@ -621,7 +624,7 @@ export function RefundList({ invoice }: { invoice: FeeInvoiceDetail }) {
               aria-label={`Refund receipt ${refund.refund_no}`}
               onClick={() => openRefundReceipt(refund.id)}
             >
-              <FileDown />
+              <DownloadIcon />
               Receipt
             </Button>
           </li>

@@ -1,16 +1,6 @@
 import { useState } from 'react'
-import {
-  BadgeCheck,
-  Ban,
-  Clock,
-  IdCard,
-  Pause,
-  Play,
-  Printer,
-  Settings,
-  TicketX,
-  Wallet,
-} from 'lucide-react'
+import { Ban, TicketX } from 'lucide-react'
+import { CheckCircleIcon, ClockIcon, IdCardInfoIcon, PauseIcon, PlayIcon, PrinterIcon, SettingsSlidersIcon, WalletIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FormField } from '@/components/common/form-field'
@@ -109,7 +99,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
       label: 'Active passes',
       value: stats?.active ?? 0,
       hint: `of ${stats?.total ?? 0} on the bus`,
-      icon: BadgeCheck,
+      icon: CheckCircleIcon,
       tone: 'success',
       active: state === 'active',
       onClick: () => reset(() => setState(state === 'active' ? undefined : 'active')),
@@ -119,7 +109,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
       label: 'Waiting for payment',
       value: stats?.awaiting_payment ?? 0,
       hint: 'No bus fee paid yet',
-      icon: Clock,
+      icon: ClockIcon,
       tone: 'neutral',
       active: state === 'awaiting_payment',
       onClick: () =>
@@ -130,7 +120,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
       label: 'Bus fee pending',
       value: stats?.fee_past_grace ?? 0,
       hint: `${stats?.fee_due ?? 0} more still within the grace days`,
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'danger',
       active: fee === 'past_grace',
       onClick: () => reset(() => setFee(fee === 'past_grace' ? undefined : 'past_grace')),
@@ -317,7 +307,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
           />
           {canManage && (
             <Button variant='outline' size='sm' onClick={() => setShowSettings(true)}>
-              <Settings className='size-3.5' />
+              <SettingsSlidersIcon className='size-3.5' />
               Pass settings
             </Button>
           )}
@@ -332,7 +322,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
           isSelected={(row) => selected.has(row.student.id)}
           onRowClick={(row) => setViewing(row)}
           empty={{
-            icon: IdCard,
+            icon: IdCardInfoIcon,
             title: filtered ? 'No passes match these filters' : 'No bus passes yet',
             description: filtered
               ? 'Try another filter, or clear the filters.'
@@ -401,14 +391,14 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
           actions={[
             {
               label: 'Activate',
-              icon: <Play className='size-3.5' />,
+              icon: <PlayIcon className='size-3.5' />,
               disabled: activate.isPending,
               onClick: () => void runActivate([...selected]),
             },
           ]}
           primaryAction={{
             label: 'Restrict pass',
-            icon: <Pause className='size-3.5' />,
+            icon: <PauseIcon className='size-3.5' />,
             variant: 'danger',
             onClick: () => setHolding([...selected]),
           }}
@@ -592,7 +582,7 @@ function PassCardModal({
               />
             ) : (
               <span className='grid size-16 place-items-center rounded-xl bg-muted'>
-                <IdCard className='size-7 text-muted-foreground' />
+                <IdCardInfoIcon className='size-7 text-muted-foreground' />
               </span>
             )}
             <span className='grid min-w-0 flex-1 gap-0.5'>
@@ -651,7 +641,7 @@ function PassCardModal({
         </div>
         <div className='flex flex-wrap items-end gap-2'>
           <Button variant='outline' disabled={printing} onClick={() => void print()}>
-            <Printer />
+            <PrinterIcon />
             Print
           </Button>
           {canManage && pass.state !== 'on_hold' && (
@@ -662,7 +652,7 @@ function PassCardModal({
           )}
           {canManage && pass.state === 'on_hold' && (
             <Button variant='secondary' size='sm' onClick={onActivate}>
-              <Play className='size-3.5' />
+              <PlayIcon className='size-3.5' />
               Activate
             </Button>
           )}

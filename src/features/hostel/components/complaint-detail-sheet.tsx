@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Wrench } from 'lucide-react'
+import { WrenchToolsIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
@@ -126,7 +126,7 @@ function ComplaintBody({
           ))}
           {canMaintain && live && !complaint.maintenance_ticket_id && (
             <Button size='sm' variant='outline' onClick={() => setTicketing(true)}>
-              <Wrench />
+              <WrenchToolsIcon />
               Make maintenance ticket
             </Button>
           )}
@@ -134,7 +134,7 @@ function ComplaintBody({
       )}
 
       {complaint.maintenance_ticket_id && (
-        <InfoNote icon={Wrench}>
+        <InfoNote icon={WrenchToolsIcon}>
           A maintenance ticket is open for this. Finishing it resolves the complaint.{' '}
           <button
             type='button'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CircleOff, History } from 'lucide-react'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -41,7 +41,7 @@ export function RollHistoryView({
   const columns: Column<RollSession>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: 'DATE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{formatDate(row.roll_date)}</span>
@@ -52,13 +52,13 @@ export function RollHistoryView({
     { key: 'hostel', header: 'Hostel', hideBelow: 'lg', cell: (row) => row.hostel_name },
     {
       key: 'present',
-      header: 'Present',
+      header: 'PRESENT',
       align: 'right',
       cell: (row) => <span className='tabular text-success'>{row.present}</span>,
     },
     {
       key: 'absent',
-      header: 'Absent',
+      header: 'ABSENT',
       align: 'right',
       cell: (row) => <span className='tabular text-destructive'>{row.absent}</span>,
     },
@@ -66,13 +66,13 @@ export function RollHistoryView({
     { key: 'away', header: 'Away', align: 'right', cell: (row) => <Num value={row.away} /> },
     {
       key: 'marked',
-      header: 'Marked',
+      header: 'MARKED',
       align: 'right',
       cell: (row) => <Num value={row.marked} />,
     },
     {
       key: 'finished',
-      header: 'Finished',
+      header: 'FINISHED',
       cell: (row) =>
         row.finished_at ? (
           <span className='text-xs text-muted-foreground'>{formatDateTime(row.finished_at)}</span>
@@ -84,6 +84,9 @@ export function RollHistoryView({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Roll call history</h2>
+      </div>
       <ListToolbar
         summary={sessions.data ? `${sessions.data.total} roll calls` : ''}
         onClear={
@@ -114,25 +117,14 @@ export function RollHistoryView({
             onPageChange(1)
           }}
         />
-        <DatePicker
-          id='roll-history-from'
-          value={from}
-          max={to || undefined}
-          placeholder='From date'
-          className='sm:w-40'
-          onChange={(value: string) => {
-            setFrom(value)
-            onPageChange(1)
-          }}
-        />
-        <DatePicker
-          id='roll-history-to'
-          value={to}
-          min={from || undefined}
-          placeholder='To date'
-          className='sm:w-40'
-          onChange={(value: string) => {
-            setTo(value)
+        <DateRangePicker
+          id='roll-history-date-range'
+          value={{ from: from || undefined, to: to || undefined }}
+          placeholder='Date range'
+          className='w-full sm:w-auto'
+          onChange={(range) => {
+            setFrom(range.from ?? '')
+            setTo(range.to ?? '')
             onPageChange(1)
           }}
         />

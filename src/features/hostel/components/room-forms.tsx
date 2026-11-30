@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircleIcon } from '@/components/common/icon'
 import { Controller, useForm, useWatch, type Control, type UseFormSetValue } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -310,7 +310,7 @@ export function BulkRoomsModal({
       {result ? (
         <div className='grid gap-3'>
           <p className='flex items-center gap-2 text-sm font-semibold'>
-            <CheckCircle2 className='size-4 text-success' />
+            <CheckCircleIcon className='size-4 text-success' />
             {result.created} {result.created === 1 ? 'room' : 'rooms'} created
           </p>
           <ul className='flex max-h-60 flex-wrap gap-1.5 overflow-y-auto'>

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { LayoutGrid, Pencil, Plus, Trash2 } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -59,7 +59,7 @@ export function StudyHallsTab({
             setEditing(row)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant='ghost'
@@ -70,7 +70,7 @@ export function StudyHallsTab({
             setRemoving(row)
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     ) : null
@@ -78,7 +78,7 @@ export function StudyHallsTab({
   const columns: Column<StudyHall>[] = [
     {
       key: 'name',
-      header: 'Hall',
+      header: 'HALL',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='truncate font-semibold'>{row.name}</span>
@@ -90,24 +90,24 @@ export function StudyHallsTab({
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'lg',
       cell: (row) => <span className='text-sm'>{row.hostel_name}</span>,
     },
     {
       key: 'seats',
-      header: 'Seats taken',
+      header: 'SEATS TAKEN',
       cell: (row) => <SeatUse hall={row} />,
     },
     {
       key: 'supervisor',
-      header: 'Supervisor',
+      header: 'SUPERVISOR',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm'>{row.supervisor_name ?? '—'}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={row.status === 'open' ? 'success' : 'neutral'}>
           {row.status === 'open' ? 'Open' : 'Closed'}
@@ -124,9 +124,8 @@ export function StudyHallsTab({
         <span className='tabular text-xs text-muted-foreground'>{rows.length} halls</span>
         {canEdit && (
           <Button size='sm' className='ml-auto' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add hall
-            <Kbd id='hostel.create' inverted />
           </Button>
         )}
       </div>
@@ -144,13 +143,13 @@ export function StudyHallsTab({
           description: 'Add a study hall; seats S1, S2… are created for its capacity.',
           action: canEdit ? (
             <Button onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add hall
             </Button>
           ) : undefined,
         }}
         card={(row) => (
-          <div className='flex items-start justify-between gap-3'>
+          <div className='table-typography flex items-start justify-between gap-3'>
             <div className='grid min-w-0 gap-1.5'>
               <span className='truncate font-semibold'>{row.name}</span>
               <span className='truncate text-xs text-muted-foreground'>

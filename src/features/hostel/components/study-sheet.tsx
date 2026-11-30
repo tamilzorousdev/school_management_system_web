@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCheck, ListChecks, Save } from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
+import { ListIcon, SaveIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -99,23 +100,23 @@ export function StudySheetView({
   const columns: Column<StudySheetEntry>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'place',
-      header: 'Room / seat',
+      header: 'ROOM / SEAT',
       cell: (row) => <PlaceText entry={row} />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       hideBelow: 'lg',
       cell: (row) => <StatusCell entry={row} pending={pending[row.admission_id]} />,
     },
     {
       key: 'mark',
-      header: 'Mark',
+      header: 'MARK',
       cell: (row) => (
         <MarkButtons
           name={row.student.name}
@@ -189,7 +190,7 @@ export function StudySheetView({
           error={sheet.isError ? sheet.error.message : null}
           onRetry={() => sheet.refetch()}
           empty={{
-            icon: ListChecks,
+            icon: ListIcon,
             title: 'No students in this study group',
             description:
               'Residents of the schedule’s hostel or block, or students seated in its study hall, appear here.',
@@ -223,7 +224,7 @@ export function StudySheetView({
                 Discard
               </Button>
               <Button size='sm' loading={mark.isPending} onClick={() => void save()}>
-                <Save />
+                <SaveIcon />
                 Save {changes.length} {changes.length === 1 ? 'mark' : 'marks'}
               </Button>
             </div>

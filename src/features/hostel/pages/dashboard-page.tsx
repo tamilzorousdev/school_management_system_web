@@ -1,17 +1,7 @@
+import { type ComponentType } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  AlertTriangle,
-  BedDouble,
-  BedSingle,
-  ClipboardList,
-  Gavel,
-  IndianRupee,
-  Percent,
-  Settings2,
-  UserRoundCheck,
-  UserRoundX,
-  Wrench,
-} from 'lucide-react'
+import { BedDouble, BedSingle, ClipboardList, Gavel, Percent, UserRoundCheck, UserRoundX } from 'lucide-react'
+import { AlertTriangleIcon, RupeeCircleIcon, SettingsSlidersIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { StatCard, EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Page, PageHeader } from '@/components/common/page'
@@ -79,7 +69,7 @@ export function HostelDashboardPage() {
             can(me, 'hostel.manage') ? (
               <Button asChild>
                 <Link to='/hostel/setup' search={{ tab: 'hostels' }}>
-                  <Settings2 />
+                  <SettingsSlidersIcon />
                   Set up the hostel
                 </Link>
               </Button>
@@ -191,7 +181,7 @@ export function HostelDashboardPage() {
           label='Beds out of use'
           value={beds?.unavailable_beds ?? 0}
           hint={`${beds?.rooms_under_maintenance ?? 0} rooms under maintenance`}
-          icon={Wrench}
+          icon={WrenchToolsIcon}
           tone={(beds?.unavailable_beds ?? 0) > 0 ? 'warning' : 'neutral'}
           loading={dashboard.isPending}
         />
@@ -199,7 +189,7 @@ export function HostelDashboardPage() {
           label='Hostel fee due'
           value={rupees(fees.data?.outstanding ?? 0)}
           hint={`${fees.data?.residents_with_dues ?? 0} residents owe · ${rupees(fees.data?.collected ?? 0)} collected`}
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           tone={(fees.data?.outstanding ?? 0) > 0 ? 'warning' : 'success'}
           loading={fees.isPending}
         />
@@ -211,7 +201,7 @@ export function HostelDashboardPage() {
         <Card className='grid gap-4 p-5'>
           <div className='flex items-center justify-between gap-3'>
             <h2 className='font-bold'>Needs attention</h2>
-            <AlertTriangle className='size-4 text-muted-foreground' />
+            <AlertTriangleIcon className='size-4 text-muted-foreground' />
           </div>
           <ul className='grid gap-3 text-sm'>
             <AttentionRow
@@ -241,14 +231,14 @@ export function HostelDashboardPage() {
                   ? `${conduct.data?.overdue_tickets} overdue`
                   : undefined
               }
-              icon={Wrench}
+              icon={WrenchToolsIcon}
               to='/hostel/complaints'
               search={{ tab: 'maintenance', page: 1, open: true }}
             />
             <AttentionRow
               label='Residents not billed for a due instalment'
               value={fees.data?.unbilled_residents ?? 0}
-              icon={IndianRupee}
+              icon={RupeeCircleIcon}
               to='/hostel/fees'
               search={{ tab: 'dues', page: 1 }}
             />
@@ -268,7 +258,7 @@ export function HostelDashboardPage() {
             {can(me, 'hostel.settings') && (
               <Button variant='outline' size='sm' asChild>
                 <Link to='/hostel/setup' search={{ tab: 'settings' }}>
-                  <Settings2 />
+                  <SettingsSlidersIcon />
                   Change
                 </Link>
               </Button>
@@ -309,7 +299,7 @@ function AttentionRow({
   label: string
   value: number
   extra?: string
-  icon: typeof Gavel
+  icon: ComponentType<{ className?: string }>
   to: '/hostel/discipline' | '/hostel/complaints' | '/hostel/fees'
   search: Record<string, string | number | boolean>
 }) {

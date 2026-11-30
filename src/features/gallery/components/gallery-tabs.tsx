@@ -1,13 +1,7 @@
+import { type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  BarChart3,
-  Images,
-  ScrollText,
-  Settings2,
-  Sparkles,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react'
+import { Images, ScrollText } from 'lucide-react'
+import { ChartBarIcon, SettingsSlidersIcon, SparklesIcon, TrashIcon } from '@/components/common/icon'
 import { can, useMe } from '@/features/auth/api'
 import { cn } from '@/lib/utils'
 
@@ -22,7 +16,7 @@ type GalleryPath =
 const LINKS: {
   to: GalleryPath
   label: string
-  icon: LucideIcon
+  icon: ComponentType<{ className?: string }>
   permission: string
   search: Record<string, string | number>
 }[] = [
@@ -36,21 +30,21 @@ const LINKS: {
   {
     to: '/gallery/trash',
     label: 'Trash',
-    icon: Trash2,
+    icon: TrashIcon,
     permission: 'gallery.manage',
     search: { page: 1, kind: 'media' },
   },
   {
     to: '/gallery/cleanup',
     label: 'Cleanup',
-    icon: Sparkles,
+    icon: SparklesIcon,
     permission: 'gallery.view',
     search: { page: 1, item_page: 1 },
   },
   {
     to: '/gallery/reports',
     label: 'Reports',
-    icon: BarChart3,
+    icon: ChartBarIcon,
     permission: 'gallery.view',
     search: { report: 'class_usage' },
   },
@@ -64,7 +58,7 @@ const LINKS: {
   {
     to: '/gallery/settings',
     label: 'Settings',
-    icon: Settings2,
+    icon: SettingsSlidersIcon,
     permission: 'gallery.view',
     search: { tab: 'settings', holds: 'active', page: 1 },
   },

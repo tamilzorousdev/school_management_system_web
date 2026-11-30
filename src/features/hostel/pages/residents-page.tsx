@@ -1,19 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  BedDouble,
-  BedSingle,
-  CircleOff,
-  ClipboardList,
-  DoorOpen,
-  LogOut,
-  MoreHorizontal,
-  Plus,
-  UserRoundCheck,
-  UserRoundPlus,
-  UserRoundX,
-  UsersRound,
-} from 'lucide-react'
+import { BedDouble, BedSingle, CircleOff, ClipboardList, UserRoundCheck, UserRoundPlus, UserRoundX } from 'lucide-react'
+import { LogOutIcon, MoreHorizontalIcon, OpenDoorPanelIcon, PlusIcon, UsersIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
@@ -21,7 +9,6 @@ import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -209,7 +196,7 @@ export function ResidentsPage() {
       label: 'On leave',
       value: data?.on_leave ?? 0,
       hint: 'Away on leave or outing',
-      icon: LogOut,
+      icon: LogOutIcon,
       tone: 'info',
       active: isResidents && search.status === 'on_leave',
       onClick: () =>
@@ -251,7 +238,7 @@ export function ResidentsPage() {
   const residentColumns: Column<Admission>[] = [
     {
       key: 'name',
-      header: 'Student',
+      header: 'STUDENT',
       sortKey: 'name',
       cell: (row) => (
         <div className='flex items-center gap-3'>
@@ -267,14 +254,14 @@ export function ResidentsPage() {
     },
     {
       key: 'admission_no',
-      header: 'Hostel no',
+      header: 'HOSTEL NO',
       sortKey: 'admission_no',
       hideBelow: 'lg',
       cell: (row) => <span className='font-mono text-xs'>{row.admission_no}</span>,
     },
     {
       key: 'room_no',
-      header: 'Bed',
+      header: 'BED',
       sortKey: 'room_no',
       cell: (row) => (
         <div className='grid gap-0.5'>
@@ -293,7 +280,7 @@ export function ResidentsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={ADMISSION_STATUS[row.status].tone} dot>
           {ADMISSION_STATUS[row.status].label}
@@ -302,14 +289,14 @@ export function ResidentsPage() {
     },
     {
       key: 'admitted_on',
-      header: 'Admitted',
+      header: 'ADMITTED',
       sortKey: 'admitted_on',
       hideBelow: 'lg',
       cell: (row) => <span className='text-muted-foreground'>{formatDate(row.admitted_on)}</span>,
     },
     {
       key: 'guardian',
-      header: 'Parent',
+      header: 'PARENT',
       hideBelow: 'xl',
       cell: (row) =>
         row.primary_guardian ? (
@@ -328,7 +315,7 @@ export function ResidentsPage() {
   const applicationColumns: Column<Application>[] = [
     {
       key: 'name',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate font-bold'>{row.student.name}</span>
@@ -340,7 +327,7 @@ export function ResidentsPage() {
     },
     {
       key: 'preference',
-      header: 'Wants',
+      header: 'WANTS',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span>{row.hostel_name ?? 'Any hostel'}</span>
@@ -352,28 +339,28 @@ export function ResidentsPage() {
     },
     {
       key: 'priority',
-      header: 'Priority',
+      header: 'PRIORITY',
       sortKey: 'priority',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{row.priority}</span>,
     },
     {
       key: 'wanted_from',
-      header: 'From',
+      header: 'FROM',
       sortKey: 'wanted_from',
       hideBelow: 'lg',
       cell: (row) => <span className='text-muted-foreground'>{formatDate(row.wanted_from)}</span>,
     },
     {
       key: 'created_at',
-      header: 'Received',
+      header: 'RECEIVED',
       sortKey: 'created_at',
       hideBelow: 'xl',
       cell: (row) => <span className='text-muted-foreground'>{formatDate(row.created_at)}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <div className='flex flex-wrap gap-1'>
           <Badge tone={APPLICATION_STATUS[row.status].tone} dot>
@@ -385,7 +372,7 @@ export function ResidentsPage() {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (row) => applicationActions(row),
     },
@@ -404,7 +391,7 @@ export function ResidentsPage() {
   const checkoutColumns: Column<Checkout>[] = [
     {
       key: 'name',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate font-bold'>{row.student.name}</span>
@@ -414,7 +401,7 @@ export function ResidentsPage() {
     },
     {
       key: 'bed',
-      header: 'Hostel / bed',
+      header: 'HOSTEL / BED',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid gap-0.5'>
@@ -425,19 +412,19 @@ export function ResidentsPage() {
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'xl',
       cell: (row) => CHECKOUT_REASON[row.reason],
     },
     {
       key: 'checkout_date',
-      header: 'Date',
+      header: 'DATE',
       sortKey: 'checkout_date',
       cell: (row) => <span className='text-muted-foreground'>{formatDate(row.checkout_date)}</span>,
     },
     {
       key: 'pending',
-      header: 'Clearance',
+      header: 'CLEARANCE',
       cell: (row) =>
         row.status !== 'open' ? (
           <span className='text-muted-foreground'>—</span>
@@ -449,7 +436,7 @@ export function ResidentsPage() {
     },
     {
       key: 'dues',
-      header: 'Fee due',
+      header: 'FEE DUE',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => (
@@ -460,7 +447,7 @@ export function ResidentsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={CHECKOUT_STATUS[row.status].tone} dot>
           {CHECKOUT_STATUS[row.status].label}
@@ -504,9 +491,8 @@ export function ResidentsPage() {
                 Record application
               </Button>
               <Button onClick={() => setAdmitting({})}>
-                <Plus />
+                <PlusIcon />
                 Admit student
-                {tab !== 'applications' && <Kbd id='hostel.create' inverted />}
               </Button>
             </>
           )
@@ -521,19 +507,22 @@ export function ResidentsPage() {
         value={tab}
         onChange={(next) => switchTab(next)}
         tabs={[
-          { value: 'residents', label: 'Residents', icon: UsersRound, count: data?.active },
+          { value: 'residents', label: 'Residents', icon: UsersIcon, count: data?.active },
           {
             value: 'applications',
             label: 'Applications',
             icon: ClipboardList,
             count: data?.pending_applications || undefined,
           },
-          { value: 'checkouts', label: 'Checkouts', icon: DoorOpen },
+          { value: 'checkouts', label: 'Checkouts', icon: OpenDoorPanelIcon },
         ]}
       />
 
       {tab === 'residents' && (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Residents</h2>
+          </div>
           <ListToolbar
             summary={
               residents.data
@@ -547,6 +536,8 @@ export function ResidentsPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search name, admission or room number'
               label='Search residents'
+                          compact
+              showShortcut={false}
             />
             {hostelFilter}
             <FilterSelect
@@ -587,7 +578,7 @@ export function ResidentsPage() {
               action:
                 !residentsFiltered && canAllocate ? (
                   <Button onClick={() => setAdmitting({})}>
-                    <Plus />
+                    <PlusIcon />
                     Admit student
                   </Button>
                 ) : undefined,
@@ -635,6 +626,9 @@ export function ResidentsPage() {
 
       {tab === 'applications' && (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Applications</h2>
+          </div>
           <ListToolbar
             summary={
               applications.data
@@ -648,6 +642,8 @@ export function ResidentsPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search name, admission or application number'
               label='Search applications'
+                          compact
+              showShortcut={false}
             />
             {hostelFilter}
             <FilterSelect
@@ -683,9 +679,8 @@ export function ResidentsPage() {
               action:
                 !applicationsFiltered && canAllocate ? (
                   <Button onClick={() => setRecording(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Record application
-                    <Kbd id='hostel.create' inverted />
                   </Button>
                 ) : undefined,
             }}
@@ -727,6 +722,9 @@ export function ResidentsPage() {
 
       {tab === 'checkouts' && (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Checkouts</h2>
+          </div>
           <ListToolbar
             summary={
               checkouts.data
@@ -740,6 +738,8 @@ export function ResidentsPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search name or admission number'
               label='Search checkouts'
+                          compact
+              showShortcut={false}
             />
             {hostelFilter}
             <FilterSelect
@@ -764,7 +764,7 @@ export function ResidentsPage() {
             sort={sortState}
             onSortChange={onSortChange}
             empty={{
-              icon: checkoutsFiltered ? CircleOff : DoorOpen,
+              icon: checkoutsFiltered ? CircleOff : OpenDoorPanelIcon,
               title: checkoutsFiltered ? 'No checkouts match these filters' : 'No checkouts yet',
               description: 'Start a checkout from a resident’s page when the student leaves.',
             }}
@@ -866,7 +866,7 @@ function ApplicationActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant='ghost' size='icon-sm' aria-label={`Actions for ${row.application_no}`}>
-            <MoreHorizontal />
+            <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>

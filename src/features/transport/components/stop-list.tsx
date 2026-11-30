@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  MapPinned,
-  Pencil,
-  School,
-  Trash2,
-  UserPlus,
-  UsersRound,
-} from 'lucide-react'
+import { UserPlus } from 'lucide-react'
+import { ChevronDownIcon, ChevronUpIcon, EditIcon, GripIcon, MapPinLocationIcon, SchoolBuildingIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { Link } from '@tanstack/react-router'
 import { EmptyState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -101,7 +92,7 @@ export function StopList({
   if (!stops.length) {
     return (
       <EmptyState
-        icon={MapPinned}
+        icon={MapPinLocationIcon}
         title='No stops yet'
         description={
           canManage
@@ -157,7 +148,7 @@ export function StopList({
                   title='Drag to reorder'
                   className='-ml-1 grid h-7 w-5 shrink-0 cursor-grab place-items-center text-muted-foreground active:cursor-grabbing'
                 >
-                  <GripVertical className='size-4' />
+                  <GripIcon className='size-4' />
                 </span>
               )}
               <span className='grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-extrabold text-primary-foreground'>
@@ -194,7 +185,7 @@ export function StopList({
                     aria-label={`Edit ${stop.name}`}
                     onClick={() => onEdit(stop)}
                   >
-                    <Pencil />
+                    <EditIcon />
                   </Button>
                   <Button
                     size='icon-sm'
@@ -203,7 +194,7 @@ export function StopList({
                     className='text-destructive hover:bg-destructive/10'
                     onClick={() => onDelete(stop)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 </span>
               )}
@@ -220,9 +211,9 @@ export function StopList({
                     disabled={!students}
                     onClick={() => setOpen((prev) => ({ ...prev, [stop.key]: !expanded }))}
                   >
-                    <UsersRound />
+                    <UsersIcon />
                     {students} {students === 1 ? 'student' : 'students'}
-                    {students > 0 && (expanded ? <ChevronUp /> : <ChevronDown />)}
+                    {students > 0 && (expanded ? <ChevronUpIcon /> : <ChevronDownIcon />)}
                   </Button>
                   {canManage && (
                     <Button
@@ -250,7 +241,7 @@ export function StopList({
                     disabled={index === 0}
                     onClick={() => onReorder(index, index - 1)}
                   >
-                    <ChevronUp />
+                    <ChevronUpIcon />
                   </Button>
                   <Button
                     size='icon-sm'
@@ -259,7 +250,7 @@ export function StopList({
                     disabled={index === stops.length - 1}
                     onClick={() => onReorder(index, index + 1)}
                   >
-                    <ChevronDown />
+                    <ChevronDownIcon />
                   </Button>
                 </span>
               )}
@@ -274,7 +265,7 @@ export function StopList({
       })}
       <li className='flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm font-semibold text-muted-foreground'>
         <span className='grid size-7 place-items-center rounded-lg bg-foreground text-background'>
-          <School className='size-4' />
+          <SchoolBuildingIcon className='size-4' />
         </span>
         School
       </li>

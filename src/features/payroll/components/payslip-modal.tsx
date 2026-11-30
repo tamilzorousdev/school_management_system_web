@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FileDown, Printer, X } from 'lucide-react'
+import { CloseXIcon, DownloadIcon, PrinterIcon } from '@/components/common/icon'
 import { useMe } from '@/features/auth/api'
 import { useSchoolProfile } from '@/features/setup/api'
 import { Button } from '@/components/ui/button'
@@ -180,7 +180,7 @@ export function PayslipModal({ slip, onClose }: { slip: Payslip | null; onClose:
           </span>
           <div className='flex items-center gap-2'>
             <Button variant='outline' size='sm' onClick={handlePrint}>
-              <Printer className='size-4' />
+              <PrinterIcon className='size-4' />
               Print
             </Button>
             <Button
@@ -190,7 +190,7 @@ export function PayslipModal({ slip, onClose }: { slip: Payslip | null; onClose:
               loading={downloading}
               onClick={() => void handleDownloadPdf()}
             >
-              <FileDown className='size-4' />
+              <DownloadIcon className='size-4' />
               Download PDF
             </Button>
             <Button
@@ -200,7 +200,7 @@ export function PayslipModal({ slip, onClose }: { slip: Payslip | null; onClose:
               onClick={onClose}
               aria-label='Close'
             >
-              <X className='size-4' />
+              <CloseXIcon className='size-4' />
             </Button>
           </div>
         </div>

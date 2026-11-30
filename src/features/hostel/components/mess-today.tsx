@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { CheckCheck, ListChecks, QrCode, Save, UtensilsCrossed } from 'lucide-react'
+import { CheckCheck, UtensilsCrossed } from 'lucide-react'
+import { ListIcon, QrCodeIcon, SaveIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -225,12 +226,12 @@ export function MessAttendanceView({
   const columns: Column<MessAttendanceEntry>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={DIET[row.diet]} />,
     },
     {
       key: 'room',
-      header: 'Room / bed',
+      header: 'ROOM / BED',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='tabular text-sm'>
@@ -240,12 +241,12 @@ export function MessAttendanceView({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <MealStatus entry={row} pending={pending[row.admission_id]} />,
     },
     {
       key: 'mark',
-      header: 'Mark',
+      header: 'MARK',
       cell: (row) => (
         <MarkChoice
           name={row.student.name}
@@ -313,7 +314,7 @@ export function MessAttendanceView({
           error={sheet.isError ? sheet.error.message : null}
           onRetry={() => sheet.refetch()}
           empty={{
-            icon: ListChecks,
+            icon: ListIcon,
             title: 'No residents for this meal',
             description: 'Residents with a bed in this hostel on this date appear here.',
           }}
@@ -351,7 +352,7 @@ export function MessAttendanceView({
                 Discard
               </Button>
               <Button size='sm' loading={mark.isPending} onClick={() => void save()}>
-                <Save />
+                <SaveIcon />
                 Save {changes.length} {changes.length === 1 ? 'mark' : 'marks'}
               </Button>
             </div>
@@ -421,7 +422,7 @@ function MessScanBox({ hostelId, meal }: { hostelId: number; meal: Meal }) {
         </label>
         <div className='flex flex-col gap-2 sm:flex-row'>
           <div className='relative min-w-0 flex-1'>
-            <QrCode className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
+            <QrCodeIcon className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               id='mess-scan'
               ref={input}

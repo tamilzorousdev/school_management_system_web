@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BarChart3, FileSpreadsheet } from 'lucide-react'
-import { DatePicker } from '@/components/common/date-picker'
+import { FileSpreadsheet } from 'lucide-react'
+import { ChartBarIcon } from '@/components/common/icon'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { ListToolbar } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
@@ -80,7 +81,7 @@ export function HostelReportsPage() {
       <Page>
         <PageHeader eyebrow='Hostel' title='Hostel reports' />
         <EmptyState
-          icon={BarChart3}
+          icon={ChartBarIcon}
           title='No access to hostel reports'
           description='Ask the school admin for the hostel reports permission.'
         />
@@ -134,6 +135,9 @@ export function HostelReportsPage() {
       <HostelTabs active='/hostel/reports' />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Hostel reports</h2>
+        </div>
         <ListToolbar
           summary={summary}
           onClear={
@@ -146,30 +150,18 @@ export function HostelReportsPage() {
             value={search.hostel_id ? String(search.hostel_id) : undefined}
             onChange={(value) => setSearch({ hostel_id: value ? Number(value) : undefined })}
           />
-          <div className='flex w-full items-center gap-2 sm:w-auto'>
-            <DatePicker
-              id='reports-from'
-              value={from}
-              max={to}
-              placeholder='From date'
-              disabled={snapshot}
-              clearable={Boolean(search.from)}
-              className='sm:w-40'
-              onChange={(value: string) => setSearch({ from: value || undefined })}
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <DatePicker
-              id='reports-to'
-              value={to}
-              min={from}
-              placeholder='To date'
-              align='end'
-              disabled={snapshot}
-              clearable={Boolean(search.to)}
-              className='sm:w-40'
-              onChange={(value: string) => setSearch({ to: value || undefined })}
-            />
-          </div>
+          <DateRangePicker
+            id='reports-date-range'
+            value={{ from, to }}
+            placeholder='Date range'
+            align='end'
+            disabled={snapshot}
+            clearable={Boolean(search.from || search.to)}
+            className='w-full sm:w-auto'
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+          />
           {!snapshot && days > MAX_DAYS && (
             <Badge tone='danger'>Pick at most {MAX_DAYS} days</Badge>
           )}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { RotateCcw, Save } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
+import { SaveIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { FormField } from '@/components/common/form-field'
@@ -288,7 +289,7 @@ export function SettingsForm({
               loading={save.isPending}
               onClick={() => void submit()}
             >
-              <Save />
+              <SaveIcon />
               Save changes
             </Button>
           </span>

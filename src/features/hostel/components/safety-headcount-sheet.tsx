@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, CheckCheck, CircleCheck, Lock, Save, Siren, UserRoundX } from 'lucide-react'
+import { Ban, CheckCheck, Siren, UserRoundX } from 'lucide-react'
+import { CheckCircleIcon, LockIcon, SaveIcon } from '@/components/common/icon'
 import { ErrorState } from '@/components/common/display'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -198,7 +199,7 @@ function HeadcountBody({ sos }: { sos: SosDetail }) {
       </div>
 
       {!open && (
-        <InfoNote icon={Lock} tone={sos.status === 'resolved' ? 'success' : 'info'}>
+        <InfoNote icon={LockIcon} tone={sos.status === 'resolved' ? 'success' : 'info'}>
           {SOS_STATUS[sos.status].label}
           {sos.resolved_by_name ? ` by ${sos.resolved_by_name}` : ''}
           {sos.resolved_at ? ` on ${formatDateTime(sos.resolved_at)}` : ''}.
@@ -236,7 +237,7 @@ function HeadcountBody({ sos }: { sos: SosDetail }) {
               Cancel alert
             </Button>
             <Button size='sm' onClick={() => setClosing('resolve')}>
-              <CircleCheck />
+              <CheckCircleIcon />
               Resolve
             </Button>
           </div>
@@ -297,7 +298,7 @@ function HeadcountBody({ sos }: { sos: SosDetail }) {
                 Discard
               </Button>
               <Button size='sm' loading={mark.isPending} onClick={() => void save()}>
-                <Save />
+                <SaveIcon />
                 Save {changes.length} {changes.length === 1 ? 'mark' : 'marks'}
               </Button>
             </div>

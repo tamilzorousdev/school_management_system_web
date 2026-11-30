@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CalendarPlus, CheckCircle2, History, Send, Trash2, Undo2 } from 'lucide-react'
+import { History, Undo2 } from 'lucide-react'
+import { CalendarIcon, CheckCircleIcon, SendIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ErrorState } from '@/components/common/display'
@@ -309,7 +310,7 @@ function PlanForm({
               aria-label={`Remove ${item.name || 'installment'}`}
               onClick={() => setDrafts((prev) => prev.filter((other) => other.key !== item.key))}
             >
-              <Trash2 />
+              <TrashIcon />
               Remove
             </Button>
           </div>
@@ -372,7 +373,7 @@ function PlanForm({
             ])
           }
         >
-          <CalendarPlus />
+          <CalendarIcon />
           Add installment
         </Button>
         <span className='text-sm text-muted-foreground'>
@@ -392,7 +393,7 @@ function PlanForm({
             disabled={busy}
             onClick={() => setDiscarding(true)}
           >
-            <Trash2 />
+            <TrashIcon />
             Discard draft
           </Button>
         )}
@@ -409,7 +410,7 @@ function PlanForm({
           Save draft
         </Button>
         <Button type='submit' value='submit' disabled={busy} loading={submit.isPending}>
-          <Send />
+          <SendIcon />
           Send for approval
         </Button>
       </DialogFooter>
@@ -554,7 +555,7 @@ function PendingReview({
               Send back
             </Button>
             <Button type='submit' value='approve' disabled={busy} loading={approve.isPending}>
-              <CheckCircle2 />
+              <CheckCircleIcon />
               Approve
             </Button>
           </DialogFooter>

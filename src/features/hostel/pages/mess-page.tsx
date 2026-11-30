@@ -1,21 +1,14 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  BedDouble,
-  CalendarDays,
-  MessageSquareText,
-  Plus,
-  UtensilsCrossed,
-  UserX,
-} from 'lucide-react'
+import { BedDouble, UtensilsCrossed, UserX } from 'lucide-react'
+import { CalendarIcon, MessageIcon, PlusIcon } from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -122,9 +115,8 @@ function MessBody() {
       actions={
         canEdit && tab === 'skips' ? (
           <Button onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Add meal skip
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -158,9 +150,9 @@ function MessBody() {
         }
         tabs={[
           { value: 'today', label: 'Today', icon: UtensilsCrossed },
-          { value: 'menu', label: 'Menu', icon: CalendarDays },
+          { value: 'menu', label: 'Menu', icon: CalendarIcon },
           { value: 'skips', label: 'Meal skips', icon: UserX },
-          { value: 'feedback', label: 'Feedback', icon: MessageSquareText },
+          { value: 'feedback', label: 'Feedback', icon: MessageIcon },
         ]}
       />
 

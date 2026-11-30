@@ -1,7 +1,7 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { BedDouble, CircleOff, ScrollText } from 'lucide-react'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
@@ -79,7 +79,7 @@ export function HostelAuditPage() {
   const columns: Column<AuditEntry>[] = [
     {
       key: 'when',
-      header: 'When',
+      header: 'WHEN',
       className: 'whitespace-nowrap',
       cell: (row) => (
         <span className='tabular text-sm text-muted-foreground'>
@@ -89,12 +89,12 @@ export function HostelAuditPage() {
     },
     {
       key: 'actor',
-      header: 'By',
+      header: 'BY',
       cell: (row) => <span className='font-semibold'>{row.actor_name ?? 'System'}</span>,
     },
     {
       key: 'what',
-      header: 'What',
+      header: 'WHAT',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='font-semibold first-letter:uppercase'>
@@ -106,13 +106,13 @@ export function HostelAuditPage() {
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       hideBelow: 'lg',
       cell: (row) => row.student_name ?? '—',
     },
     {
       key: 'details',
-      header: 'Details',
+      header: 'DETAILS',
       className: 'max-w-md',
       cell: (row) => (
         <div className='grid gap-1'>
@@ -135,6 +135,9 @@ export function HostelAuditPage() {
       <HostelTabs active='/hostel/audit' />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Audit log</h2>
+        </div>
         <ListToolbar
           summary={
             audit.data ? `${audit.data.total} ${audit.data.total === 1 ? 'entry' : 'entries'}` : ''
@@ -148,6 +151,8 @@ export function HostelAuditPage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search action, staff, note or student'
             label='Search audit log'
+                      compact
+            showShortcut={false}
           />
           <FilterSelect
             id='audit-entity'
@@ -157,26 +162,16 @@ export function HostelAuditPage() {
             options={ENTITY_OPTIONS}
             onChange={(value) => setSearch({ entity: value })}
           />
-          <div className='flex w-full items-center gap-2 sm:w-auto'>
-            <DatePicker
-              id='audit-from'
-              value={search.from ?? ''}
-              max={search.to}
-              placeholder='From date'
-              className='sm:w-40'
-              onChange={(value: string) => setSearch({ from: value || undefined })}
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <DatePicker
-              id='audit-to'
-              value={search.to ?? ''}
-              min={search.from}
-              placeholder='To date'
-              align='end'
-              className='sm:w-40'
-              onChange={(value: string) => setSearch({ to: value || undefined })}
-            />
-          </div>
+          <DateRangePicker
+            id='audit-date-range'
+            value={{ from: search.from, to: search.to }}
+            placeholder='Date range'
+            align='end'
+            className='w-full sm:w-auto'
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+          />
         </ListToolbar>
 
         <DataTable

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BadgePercent, GraduationCap, Pencil, Plus, UserMinus, UserPlus, X } from 'lucide-react'
+import { BadgePercent, UserMinus, UserPlus } from 'lucide-react'
+import { CloseXIcon, EditIcon, GraduationCapIcon, PlusIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -88,7 +89,7 @@ export function BenefitsTab({
   const schemeColumns: Column<FeeBenefit>[] = [
     {
       key: 'name',
-      header: 'Name',
+      header: 'NAME',
       cell: (row) => (
         <span className='grid min-w-0'>
           <span className='font-semibold'>{row.name}</span>
@@ -100,30 +101,30 @@ export function BenefitsTab({
     },
     {
       key: 'value',
-      header: 'Off',
+      header: 'OFF',
       cell: (row) => <span className='tabular font-semibold'>{benefitValue(row)}</span>,
     },
     {
       key: 'students',
-      header: 'Students',
+      header: 'STUDENTS',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.active_awards}</span>,
     },
     {
       key: 'given',
-      header: 'Given so far',
+      header: 'GIVEN SO FAR',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{rupees(row.amount_given)}</span>,
     },
     {
       key: 'state',
-      header: '',
+      header: 'STATE',
       cell: (row) => !row.is_active && <Badge>Switched off</Badge>,
     },
     {
       key: 'actions',
-      header: '',
+      header: 'ACTION',
       align: 'right',
       cell: (row) => (
         <span className='flex justify-end gap-1'>
@@ -151,7 +152,7 @@ export function BenefitsTab({
                 setEditing(row)
               }}
             >
-              <Pencil />
+              <EditIcon />
             </Button>
           )}
         </span>
@@ -162,13 +163,13 @@ export function BenefitsTab({
   const awardColumns: Column<FeeAward>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       sortKey: 'student',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'benefit',
-      header: 'Concession or scholarship',
+      header: 'CONCESSION OR SCHOLARSHIP',
       cell: (row) => (
         <span className='grid'>
           <span className='font-semibold'>{row.benefit.name}</span>
@@ -178,7 +179,7 @@ export function BenefitsTab({
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='line-clamp-2 text-muted-foreground'>
@@ -188,20 +189,20 @@ export function BenefitsTab({
     },
     {
       key: 'given',
-      header: 'Taken off',
+      header: 'TAKEN OFF',
       align: 'right',
       cell: (row) => <span className='tabular'>{rupees(row.amount_given)}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={AWARD_STATUS[row.status].tone}>{AWARD_STATUS[row.status].label}</Badge>
       ),
     },
     {
       key: 'actions',
-      header: '',
+      header: 'ACTION',
       align: 'right',
       cell: (row) =>
         access.adjust &&
@@ -234,7 +235,7 @@ export function BenefitsTab({
           </div>
           {access.configure && (
             <Button size='sm' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add
             </Button>
           )}
@@ -290,7 +291,7 @@ export function BenefitsTab({
                 )}
                 {access.configure && (
                   <Button size='sm' variant='ghost' onClick={() => setEditing(row)}>
-                    <Pencil />
+                    <EditIcon />
                     Edit
                   </Button>
                 )}
@@ -323,6 +324,8 @@ export function BenefitsTab({
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Student or admission no.'
             label='Search students given a concession or scholarship'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='award-benefit-filter'
@@ -349,7 +352,7 @@ export function BenefitsTab({
           error={awards.isError ? awards.error.message : null}
           onRetry={() => awards.refetch()}
           empty={{
-            icon: GraduationCap,
+            icon: GraduationCapIcon,
             title: filtered ? 'No students match' : 'No student has one yet',
             description: filtered
               ? 'Try other filters or clear them.'
@@ -888,7 +891,7 @@ function AwardModal({
                   aria-label={`Remove ${item.name}`}
                   onClick={() => setChosen((prev) => prev.filter((other) => other.id !== item.id))}
                 >
-                  <X />
+                  <CloseXIcon />
                 </Button>
               </li>
             ))}

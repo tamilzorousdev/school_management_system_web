@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  Ban,
-  CircleOff,
-  KeyRound,
-  Layers,
-  Lock,
-  LockOpen,
-  Plus,
-  UserRound,
-  Wrench,
-} from 'lucide-react'
+import { Ban, CircleOff, Layers, LockOpen } from 'lucide-react'
+import { KeyIcon, LockIcon, PlusIcon, UserOutlineIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -47,7 +38,7 @@ export function LockersPage() {
       <Page>
         {header}
         <EmptyState
-          icon={Lock}
+          icon={LockIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -124,7 +115,7 @@ function LockersView() {
       key: 'total',
       label: 'Lockers',
       value: counts?.total ?? 0,
-      icon: Lock,
+      icon: LockIcon,
       tone: 'primary',
       active: !search.status && !search.available,
       onClick: () => setSearch({ status: undefined, available: undefined }),
@@ -143,7 +134,7 @@ function LockersView() {
       key: 'allotted',
       label: 'Allotted',
       value: counts?.allotted ?? 0,
-      icon: UserRound,
+      icon: UserOutlineIcon,
       tone: 'info',
       active: search.status === 'allotted',
       onClick: () => toggleStatus('allotted'),
@@ -152,7 +143,7 @@ function LockersView() {
       key: 'damaged',
       label: 'Damaged',
       value: counts?.damaged ?? 0,
-      icon: Wrench,
+      icon: WrenchToolsIcon,
       tone: (counts?.damaged ?? 0) > 0 ? 'danger' : 'neutral',
       active: search.status === 'damaged',
       onClick: () => toggleStatus('damaged'),
@@ -171,7 +162,7 @@ function LockersView() {
   const columns: Column<Locker>[] = [
     {
       key: 'locker_no',
-      header: 'Locker',
+      header: 'LOCKER',
       sortKey: 'locker_no',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -184,7 +175,7 @@ function LockersView() {
     },
     {
       key: 'place',
-      header: 'Hostel · block · room',
+      header: 'HOSTEL · BLOCK · ROOM',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-sm'>
@@ -194,7 +185,7 @@ function LockersView() {
     },
     {
       key: 'size',
-      header: 'Size',
+      header: 'SIZE',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='text-muted-foreground'>{row.size ? LOCKER_SIZE[row.size] : '—'}</span>
@@ -202,7 +193,7 @@ function LockersView() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       sortKey: 'status',
       cell: (row) => (
         <Badge tone={LOCKER_STATUS[row.status].tone} dot>
@@ -212,7 +203,7 @@ function LockersView() {
     },
     {
       key: 'holder',
-      header: 'Held by',
+      header: 'HELD BY',
       cell: (row) =>
         row.holder ? (
           <div className='grid min-w-0 gap-0.5'>
@@ -221,7 +212,7 @@ function LockersView() {
               {studentLine(row.holder.student)} · since {formatDate(row.holder.from_date)}
             </span>
             <span className='inline-flex items-center gap-1 text-xs text-muted-foreground'>
-              <KeyRound className='size-3' />
+              <KeyIcon className='size-3' />
               {row.holder.keys_given} {row.holder.keys_given === 1 ? 'key' : 'keys'}
             </span>
           </div>
@@ -251,7 +242,7 @@ function LockersView() {
                 Add lockers in bulk
               </Button>
               <Button onClick={() => setAdding(true)}>
-                <Plus />
+                <PlusIcon />
                 Add locker
               </Button>
             </>
@@ -263,6 +254,9 @@ function LockersView() {
       <InsightCards items={cards} loading={summary.isPending} />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Lockers</h2>
+        </div>
         <ListToolbar
           summary={
             lockers.data
@@ -278,6 +272,8 @@ function LockersView() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search locker, student or admission no.'
             label='Search lockers'
+                      compact
+            showShortcut={false}
           />
           {multiHostel && (
             <HostelSelect
@@ -321,7 +317,7 @@ function LockersView() {
           sort={{ sort, order }}
           onSortChange={(next) => setSearch(next as Partial<LockersSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Lock,
+            icon: filtered ? CircleOff : LockIcon,
             title: filtered ? 'No lockers match these filters' : 'No lockers yet',
             description: filtered
               ? 'Try another block or status, or clear the filters.'
@@ -335,7 +331,7 @@ function LockersView() {
               ) : undefined,
           }}
           card={(row) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='grid min-w-0'>
                   <span className='font-mono font-bold'>{row.locker_no}</span>
@@ -362,7 +358,7 @@ function LockersView() {
                     </span>
                   </span>
                   <span className='inline-flex items-center gap-1 text-muted-foreground'>
-                    <KeyRound className='size-3' />
+                    <KeyIcon className='size-3' />
                     {row.holder.keys_given}
                   </span>
                 </div>

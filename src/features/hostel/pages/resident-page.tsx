@@ -1,23 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  ArrowLeftRight,
-  ArrowRight,
-  BedDouble,
-  BedSingle,
-  ChevronDown,
-  DoorOpen,
-  Gavel,
-  IndianRupee,
-  ListChecks,
-  LogOut,
-  MoveRight,
-  Package,
-  Pencil,
-  Phone,
-  UserRound,
-} from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BedDouble, BedSingle, Gavel, MoveRight, Package } from 'lucide-react'
+import { ArrowRightIcon, ChevronDownIcon, EditIcon, ListIcon, LogOutIcon, OpenDoorPanelIcon, PhoneCallIcon, RupeeCircleIcon, UserOutlineIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
@@ -201,7 +185,7 @@ function ResidentView({
                     <Button variant='outline' disabled={closed}>
                       <BedDouble />
                       Bed
-                      <ChevronDown />
+                      <ChevronDownIcon />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
@@ -227,20 +211,20 @@ function ResidentView({
               ))}
             {canAllocate && admission.status !== 'checked_out' && (
               <Button variant='outline' onClick={() => setModal('details')}>
-                <Pencil />
+                <EditIcon />
                 Edit details
               </Button>
             )}
             {admission.open_checkout_id ? (
               <Button variant='outline' onClick={() => setCheckoutId(admission.open_checkout_id)}>
-                <DoorOpen />
+                <OpenDoorPanelIcon />
                 Open checkout
               </Button>
             ) : (
               canCheckout &&
               !closed && (
                 <Button variant='outline' onClick={() => setModal('checkout')}>
-                  <LogOut />
+                  <LogOutIcon />
                   Start checkout
                 </Button>
               )
@@ -252,7 +236,7 @@ function ResidentView({
                   params={{ studentId: String(admission.student.id) }}
                   search={{ tab: 'profile' }}
                 >
-                  <UserRound />
+                  <UserOutlineIcon />
                   Student record
                 </Link>
               </Button>
@@ -290,7 +274,7 @@ function ResidentView({
         <Card className='flex flex-wrap items-center justify-between gap-3 border-warning/40 bg-warning/5 p-4'>
           <div className='flex items-center gap-3'>
             <span className='grid size-10 shrink-0 place-items-center rounded-lg bg-warning/15 text-warning'>
-              <DoorOpen className='size-5' />
+              <OpenDoorPanelIcon className='size-5' />
             </span>
             <div className='grid'>
               <span className='font-semibold'>Checkout in progress</span>
@@ -301,7 +285,7 @@ function ResidentView({
           </div>
           <Button variant='outline' onClick={() => setCheckoutId(admission.open_checkout_id)}>
             Open checklist
-            <ArrowRight />
+            <ArrowRightIcon />
           </Button>
         </Card>
       )}
@@ -312,9 +296,9 @@ function ResidentView({
         onChange={onTab}
         tabs={[
           { value: 'overview', label: 'Overview', icon: BedDouble },
-          { value: 'fees', label: 'Fees', icon: IndianRupee },
-          { value: 'roll_call', label: 'Roll call', icon: ListChecks },
-          { value: 'leaves', label: 'Leave', icon: LogOut },
+          { value: 'fees', label: 'Fees', icon: RupeeCircleIcon },
+          { value: 'roll_call', label: 'Roll call', icon: ListIcon },
+          { value: 'leaves', label: 'Leave', icon: LogOutIcon },
           { value: 'conduct', label: 'Conduct', icon: Gavel },
           { value: 'belongings', label: 'Belongings', icon: Package },
         ]}
@@ -366,7 +350,7 @@ function Contact({
               href={`tel:+91${mobile}`}
               className='tabular inline-flex items-center gap-1 text-xs font-normal text-muted-foreground hover:text-foreground'
             >
-              <Phone className='size-3' />
+              <PhoneCallIcon className='size-3' />
               +91 {mobile}
             </a>
           )}

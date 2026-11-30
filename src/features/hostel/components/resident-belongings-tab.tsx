@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  KeyRound,
-  Lock,
-  MoreHorizontal,
-  Package,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+import { Package } from 'lucide-react'
+import { ArrowRightIcon, EditIcon, KeyIcon, LockIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { Badge } from '@/components/ui/badge'
@@ -68,7 +60,7 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
             aria-label={`Actions for ${row.item}`}
             loading={setStatus.isPending && setStatus.variables?.id === row.id}
           >
-            <MoreHorizontal />
+            <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
@@ -92,14 +84,14 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
             ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setModal({ kind: 'edit', belonging: row })}>
-            <Pencil />
+            <EditIcon />
             Edit status &amp; notes
           </DropdownMenuItem>
           <DropdownMenuItem
             destructive
             onSelect={() => setModal({ kind: 'remove', belonging: row })}
           >
-            <Trash2 />
+            <TrashIcon />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -115,7 +107,7 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
   const columns: Column<Belonging>[] = [
     {
       key: 'item',
-      header: 'Item',
+      header: 'ITEM',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate font-semibold'>
@@ -132,13 +124,13 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
     },
     {
       key: 'serial_no',
-      header: 'Serial no.',
+      header: 'SERIAL NO.',
       hideBelow: 'lg',
       cell: (row) => <span className='font-mono text-xs'>{row.serial_no ?? '—'}</span>,
     },
     {
       key: 'declared_on',
-      header: 'Declared',
+      header: 'DECLARED',
       cell: (row) => (
         <div className='grid'>
           <span className='text-sm'>{formatDate(row.declared_on)}</span>
@@ -151,7 +143,7 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
     { key: 'status', header: 'Status', cell: statusBadge },
     {
       key: 'notes',
-      header: 'Notes',
+      header: 'NOTES',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm text-muted-foreground'>{row.notes ?? '—'}</span>,
     },
@@ -166,7 +158,7 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
         action={
           canEdit && open ? (
             <Button size='sm' onClick={() => setModal({ kind: 'add' })}>
-              <Plus />
+              <PlusIcon />
               Record item
             </Button>
           ) : undefined
@@ -187,7 +179,7 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
               action:
                 canEdit && open ? (
                   <Button variant='outline' onClick={() => setModal({ kind: 'add' })}>
-                    <Plus />
+                    <PlusIcon />
                     Record item
                   </Button>
                 ) : undefined,
@@ -271,7 +263,7 @@ function LockerCard({ admission }: { admission: AdmissionDetail }) {
           <Button variant='outline' size='sm' asChild>
             <Link to='/hostel/lockers' search={{ page: 1, locker: locker.id }}>
               Open locker
-              <ArrowRight />
+              <ArrowRightIcon />
             </Link>
           </Button>
         ) : undefined
@@ -282,7 +274,7 @@ function LockerCard({ admission }: { admission: AdmissionDetail }) {
       ) : locker?.holder ? (
         <div className='flex flex-wrap items-center gap-3'>
           <span className='grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary'>
-            <Lock className='size-5' />
+            <LockIcon className='size-5' />
           </span>
           <div className='grid min-w-0'>
             <span className='font-mono font-bold'>{locker.locker_no}</span>
@@ -296,7 +288,7 @@ function LockerCard({ admission }: { admission: AdmissionDetail }) {
           </div>
           <span className='ml-auto flex flex-wrap gap-1.5'>
             <Badge tone='neutral'>
-              <KeyRound className='size-3' />
+              <KeyIcon className='size-3' />
               {locker.holder.keys_given} {locker.holder.keys_given === 1 ? 'key' : 'keys'}
             </Badge>
             <Badge tone='neutral'>{LOCK_TYPE[locker.holder.lock_type]}</Badge>

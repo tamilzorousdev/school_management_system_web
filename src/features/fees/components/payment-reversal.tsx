@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { FileDown, Undo2 } from 'lucide-react'
+import { Undo2 } from 'lucide-react'
+import { DownloadIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { FormField } from '@/components/common/form-field'
 import { Badge } from '@/components/ui/badge'
@@ -87,7 +88,7 @@ export function PaymentListItem({
           aria-label={`Receipt ${payment.receipt_no}`}
           onClick={onReceipt}
         >
-          <FileDown />
+          <DownloadIcon />
           Receipt
         </Button>
       </span>

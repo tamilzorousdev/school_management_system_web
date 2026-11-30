@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarDays, Image as ImageIcon, Images, Lock, Star, Video } from 'lucide-react'
+import { Images, Video } from 'lucide-react'
+import { CalendarIcon, ImageIcon, LockIcon, StarIcon } from '@/components/common/icon'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/format'
 import type { Album } from '../api'
@@ -33,13 +34,13 @@ export function AlbumCard({ album }: { album: Album }) {
           </Badge>
           {album.is_featured && (
             <Badge tone='warning' className='bg-card/90 backdrop-blur'>
-              <Star className='size-3' aria-hidden />
+              <StarIcon className='size-3' aria-hidden />
               Featured
             </Badge>
           )}
           {album.on_hold && (
             <Badge tone='info' className='bg-card/90 backdrop-blur'>
-              <Lock className='size-3' aria-hidden />
+              <LockIcon className='size-3' aria-hidden />
               On hold
             </Badge>
           )}
@@ -67,7 +68,7 @@ export function AlbumCard({ album }: { album: Album }) {
           <span className='tabular'>{formatStorage(album.size_bytes)}</span>
           {album.event_date && (
             <span className='inline-flex items-center gap-1'>
-              <CalendarDays className='size-3.5' aria-hidden />
+              <CalendarIcon className='size-3.5' aria-hidden />
               {formatDate(album.event_date)}
             </span>
           )}

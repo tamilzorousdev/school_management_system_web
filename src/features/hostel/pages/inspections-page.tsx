@@ -1,22 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  CalendarClock,
-  CircleOff,
-  ClipboardCheck,
-  ClipboardList,
-  Gavel,
-  Layers,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Sofa,
-  Trash2,
-  Wrench,
-} from 'lucide-react'
+import { CircleOff, ClipboardList, Gavel, Layers, Sofa } from 'lucide-react'
+import { CalendarIcon, ClipboardEditIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
@@ -121,14 +109,14 @@ export function InspectionsPage() {
                 Apply a set to many rooms
               </Button>
               <Button onClick={() => setModal({ kind: 'add-asset' })}>
-                <Plus />
+                <PlusIcon />
                 Add to room
               </Button>
             </>
           ) : undefined
         ) : canInspect ? (
           <Button onClick={() => setModal({ kind: 'inspect' })}>
-            <Plus />
+            <PlusIcon />
             New inspection
           </Button>
         ) : undefined
@@ -141,7 +129,7 @@ export function InspectionsPage() {
       <Page>
         {header}
         <EmptyState
-          icon={ClipboardCheck}
+          icon={ClipboardEditIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -182,7 +170,7 @@ export function InspectionsPage() {
         onChange={switchTab}
         tabs={[
           { value: 'inspections', label: 'Inspections', icon: ClipboardList },
-          { value: 'due', label: 'Due', icon: CalendarClock },
+          { value: 'due', label: 'Due', icon: CalendarIcon },
           { value: 'assets', label: 'Furniture & fittings', icon: Sofa },
         ]}
       />
@@ -298,7 +286,7 @@ function InspectionsTab({
   const columns: Column<Inspection>[] = [
     {
       key: 'room',
-      header: 'Room',
+      header: 'ROOM',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='font-mono font-bold'>{row.room_no}</span>
@@ -310,7 +298,7 @@ function InspectionsTab({
     },
     {
       key: 'inspected_at',
-      header: 'Inspected',
+      header: 'INSPECTED',
       sortKey: 'inspected_at',
       cell: (row) => (
         <div className='grid'>
@@ -323,13 +311,13 @@ function InspectionsTab({
     },
     {
       key: 'score',
-      header: 'Score',
+      header: 'SCORE',
       sortKey: 'score',
       cell: (row) => <Badge tone={scoreTone(row.score)}>{row.score}%</Badge>,
     },
     {
       key: 'cleanliness',
-      header: 'Clean',
+      header: 'CLEAN',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='tabular text-muted-foreground'>
@@ -339,7 +327,7 @@ function InspectionsTab({
     },
     {
       key: 'result',
-      header: 'Result',
+      header: 'RESULT',
       cell: (row) => (
         <div className='flex flex-wrap items-center gap-1.5'>
           <Badge tone={INSPECTION_RESULT[row.result].tone} dot>
@@ -348,7 +336,7 @@ function InspectionsTab({
               : INSPECTION_RESULT[row.result].label}
           </Badge>
           {row.ticket_no && (
-            <Wrench className='size-3.5 text-muted-foreground' aria-label='Ticket' />
+            <WrenchToolsIcon className='size-3.5 text-muted-foreground' aria-label='Ticket' />
           )}
           {row.case_no && <Gavel className='size-3.5 text-muted-foreground' aria-label='Case' />}
         </div>
@@ -358,6 +346,9 @@ function InspectionsTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Inspections</h2>
+      </div>
       <ListToolbar
         summary={
           inspections.data
@@ -376,26 +367,16 @@ function InspectionsTab({
           options={toneOptions(INSPECTION_RESULT)}
           onChange={(value) => setSearch({ result: value as InspectionResult | undefined })}
         />
-        <div className='flex w-full items-center gap-2 sm:w-auto'>
-          <DatePicker
-            id='inspections-from'
-            value={search.from ?? ''}
-            max={search.to}
-            placeholder='From date'
-            className='sm:w-40'
-            onChange={(value: string) => setSearch({ from: value || undefined })}
-          />
-          <span className='text-xs text-muted-foreground'>to</span>
-          <DatePicker
-            id='inspections-to'
-            value={search.to ?? ''}
-            min={search.from}
-            placeholder='To date'
-            align='end'
-            className='sm:w-40'
-            onChange={(value: string) => setSearch({ to: value || undefined })}
-          />
-        </div>
+        <DateRangePicker
+          id='inspections-date-range'
+          value={{ from: search.from, to: search.to }}
+          placeholder='Date range'
+          align='end'
+          className='w-full sm:w-auto'
+          onChange={(range) =>
+            setSearch({ from: range.from || undefined, to: range.to || undefined })
+          }
+        />
       </ListToolbar>
       <DataTable
         rows={inspections.data?.items ?? []}
@@ -408,7 +389,7 @@ function InspectionsTab({
         sort={{ sort, order }}
         onSortChange={(next) => setSearch(next as Partial<InspectionsSearch>)}
         empty={{
-          icon: filtered ? CircleOff : ClipboardCheck,
+          icon: filtered ? CircleOff : ClipboardEditIcon,
           title: filtered ? 'No inspections match these filters' : 'No inspections yet',
           description: filtered
             ? 'Try another room or date, or clear the filters.'
@@ -416,13 +397,13 @@ function InspectionsTab({
           action:
             canInspect && !filtered ? (
               <Button onClick={onCreate}>
-                <Plus />
+                <PlusIcon />
                 New inspection
               </Button>
             ) : undefined,
         }}
         card={(row) => (
-          <div className='grid gap-1.5'>
+          <div className='table-typography grid gap-1.5'>
             <div className='flex items-start justify-between gap-2'>
               <div className='grid min-w-0'>
                 <span className='font-mono font-bold'>{row.room_no}</span>
@@ -491,7 +472,7 @@ function DueTab({
           onInspect(row)
         }}
       >
-        <ClipboardCheck />
+        <ClipboardEditIcon />
         Inspect now
       </Button>
     ) : null
@@ -504,7 +485,7 @@ function DueTab({
   const columns: Column<InspectionDue>[] = [
     {
       key: 'room',
-      header: 'Room',
+      header: 'ROOM',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='font-mono font-bold'>{row.room_no}</span>
@@ -516,13 +497,13 @@ function DueTab({
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'lg',
       cell: (row) => <span className='text-sm'>{row.hostel_name}</span>,
     },
     {
       key: 'last',
-      header: 'Last inspected',
+      header: 'LAST INSPECTED',
       cell: (row) =>
         row.last_inspected_at ? (
           <span className='text-sm'>{lastLine(row)}</span>
@@ -535,6 +516,9 @@ function DueTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Inspection schedules</h2>
+      </div>
       <ListToolbar
         summary={due.data ? `${due.data.total} ${due.data.total === 1 ? 'room' : 'rooms'} due` : ''}
       >
@@ -561,12 +545,12 @@ function DueTab({
         error={due.isError ? due.error.message : null}
         onRetry={() => due.refetch()}
         empty={{
-          icon: ClipboardCheck,
+          icon: ClipboardEditIcon,
           title: 'Every room is up to date',
           description: `All open rooms were inspected in the last ${validDays} days.`,
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <div className='grid min-w-0'>
                 <span className='font-mono font-bold'>{row.room_no}</span>
@@ -644,16 +628,16 @@ function AssetsTab({
             aria-label={`Actions for ${row.item_name}`}
             onClick={(event) => event.stopPropagation()}
           >
-            <MoreHorizontal />
+            <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' onClick={(event) => event.stopPropagation()}>
           <DropdownMenuItem onSelect={() => onEdit(row)}>
-            <Pencil />
+            <EditIcon />
             Edit
           </DropdownMenuItem>
           <DropdownMenuItem destructive onSelect={() => onRemove(row)}>
-            <Trash2 />
+            <TrashIcon />
             Remove
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -663,7 +647,7 @@ function AssetsTab({
   const columns: Column<RoomAsset>[] = [
     {
       key: 'item_name',
-      header: 'Item',
+      header: 'ITEM',
       sortKey: 'item_name',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -678,7 +662,7 @@ function AssetsTab({
     },
     {
       key: 'room_no',
-      header: 'Room',
+      header: 'ROOM',
       sortKey: 'room_no',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -691,12 +675,12 @@ function AssetsTab({
     },
     {
       key: 'quantity',
-      header: 'Qty',
+      header: 'QTY',
       cell: (row) => <span className='tabular'>{row.quantity}</span>,
     },
     {
       key: 'condition',
-      header: 'Condition',
+      header: 'CONDITION',
       sortKey: 'condition',
       cell: (row) => (
         <Badge tone={ASSET_CONDITION[row.condition].tone} dot>
@@ -706,7 +690,7 @@ function AssetsTab({
     },
     {
       key: 'updated_at',
-      header: 'Last checked',
+      header: 'LAST CHECKED',
       sortKey: 'updated_at',
       hideBelow: 'lg',
       cell: (row) => (
@@ -720,6 +704,9 @@ function AssetsTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Checklists</h2>
+      </div>
       <ListToolbar
         summary={
           assets.data ? `${assets.data.total} ${assets.data.total === 1 ? 'item' : 'items'}` : ''
@@ -756,13 +743,13 @@ function AssetsTab({
           action:
             canInventory && !filtered ? (
               <Button onClick={onCreate}>
-                <Plus />
+                <PlusIcon />
                 Add to room
               </Button>
             ) : undefined,
         }}
         card={(row) => (
-          <div className='grid gap-1.5'>
+          <div className='table-typography grid gap-1.5'>
             <div className='flex items-start justify-between gap-2'>
               <div className='grid min-w-0'>
                 <span className='truncate font-semibold'>

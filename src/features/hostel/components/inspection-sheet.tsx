@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, Gavel, Wrench } from 'lucide-react'
+import { Gavel } from 'lucide-react'
+import { ArrowRightIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -90,7 +91,7 @@ function InspectionBody({ inspection }: { inspection: InspectionDetail }) {
         <div className='grid gap-2'>
           {inspection.ticket_no && (
             <FollowUp
-              icon={Wrench}
+              icon={WrenchToolsIcon}
               label='Repair ticket'
               number={inspection.ticket_no}
               link={
@@ -99,7 +100,7 @@ function InspectionBody({ inspection }: { inspection: InspectionDetail }) {
                   search={{ tab: 'maintenance', page: 1, search: inspection.ticket_no }}
                 >
                   Open
-                  <ArrowRight />
+                  <ArrowRightIcon />
                 </Link>
               }
             />
@@ -112,7 +113,7 @@ function InspectionBody({ inspection }: { inspection: InspectionDetail }) {
               link={
                 <Link to='/hostel/discipline' search={{ page: 1, search: inspection.case_no }}>
                   Open
-                  <ArrowRight />
+                  <ArrowRightIcon />
                 </Link>
               }
             />
@@ -146,7 +147,7 @@ function FollowUp({
   number,
   link,
 }: {
-  icon: typeof Wrench
+  icon: ComponentType<{ className?: string }>
   label: string
   number: string
   link: ReactNode

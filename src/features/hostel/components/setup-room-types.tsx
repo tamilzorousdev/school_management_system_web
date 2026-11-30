@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BedDouble, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BedDouble } from 'lucide-react'
+import { EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -90,16 +91,16 @@ export function SetupRoomTypes() {
           aria-label={`Actions for ${row.name}`}
           onClick={(event) => event.stopPropagation()}
         >
-          <MoreHorizontal />
+          <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent onClick={(event) => event.stopPropagation()}>
         <DropdownMenuItem onSelect={() => setForm({ type: row })}>
-          <Pencil />
+          <EditIcon />
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem destructive onSelect={() => setDeleting(row)}>
-          <Trash2 />
+          <TrashIcon />
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -109,7 +110,7 @@ export function SetupRoomTypes() {
   const columns: Column<RoomType>[] = [
     {
       key: 'name',
-      header: 'Room type',
+      header: 'ROOM TYPE',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate font-bold'>{row.name}</span>
@@ -119,19 +120,19 @@ export function SetupRoomTypes() {
     },
     {
       key: 'beds',
-      header: 'Beds',
+      header: 'BEDS',
       cell: (row) => <span className='tabular'>{row.default_beds}</span>,
     },
     { key: 'features', header: 'Features', cell: (row) => <Features type={row} /> },
     {
       key: 'fee',
-      header: 'Annual fee',
+      header: 'ANNUAL FEE',
       align: 'right',
       cell: (row) => <span className='tabular'>{rupees(row.annual_fee)}</span>,
     },
     {
       key: 'amenities',
-      header: 'Amenities',
+      header: 'AMENITIES',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='line-clamp-2 text-sm text-muted-foreground'>{row.amenities ?? '—'}</span>
@@ -139,7 +140,7 @@ export function SetupRoomTypes() {
     },
     {
       key: 'rooms',
-      header: 'Rooms',
+      header: 'ROOMS',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{row.room_count}</span>,
     },
@@ -147,7 +148,7 @@ export function SetupRoomTypes() {
       ? [
           {
             key: 'actions',
-            header: <span className='sr-only'>Actions</span>,
+            header: 'ACTION',
             align: 'right' as const,
             cell: actions,
           },
@@ -167,7 +168,7 @@ export function SetupRoomTypes() {
           </div>
           {canManage && (
             <Button onClick={() => setForm({ type: null })}>
-              <Plus />
+              <PlusIcon />
               Add room type
             </Button>
           )}
@@ -186,7 +187,7 @@ export function SetupRoomTypes() {
             description: 'Add types like "4-sharing non-AC" before adding rooms.',
             action: canManage ? (
               <Button onClick={() => setForm({ type: null })}>
-                <Plus />
+                <PlusIcon />
                 Add room type
               </Button>
             ) : undefined,

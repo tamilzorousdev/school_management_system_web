@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { CalendarRange, Lock, Plus, Save, Trash2 } from 'lucide-react'
+import { CalendarIcon, LockIcon, PlusIcon, SaveIcon, TrashIcon } from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -165,7 +165,7 @@ function ScheduleForm({ schedule }: { schedule: Schedule }) {
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='grid gap-1'>
           <h2 className='flex items-center gap-2 font-bold'>
-            <CalendarRange className='size-4 text-muted-foreground' />
+            <CalendarIcon className='size-4 text-muted-foreground' />
             Instalments for {schedule.year_name}
           </h2>
           <p className='max-w-2xl text-sm text-muted-foreground'>
@@ -175,7 +175,7 @@ function ScheduleForm({ schedule }: { schedule: Schedule }) {
         </div>
         {locked && (
           <Badge tone='warning'>
-            <Lock className='size-3' />
+            <LockIcon className='size-3' />
             Billed · names only
           </Badge>
         )}
@@ -256,7 +256,7 @@ function ScheduleForm({ schedule }: { schedule: Schedule }) {
                     disabled={fixed}
                     onClick={() => remove(row.key)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 </div>
               </div>
@@ -269,7 +269,7 @@ function ScheduleForm({ schedule }: { schedule: Schedule }) {
         <div className='flex flex-wrap items-center gap-3'>
           {!fixed && (
             <Button variant='outline' disabled={rows.length >= MAX_ROWS} onClick={add}>
-              <Plus />
+              <PlusIcon />
               Add instalment
             </Button>
           )}
@@ -284,7 +284,7 @@ function ScheduleForm({ schedule }: { schedule: Schedule }) {
         </div>
         {editable && (
           <Button loading={save.isPending} disabled={!dirty} onClick={submit}>
-            <Save />
+            <SaveIcon />
             Save schedule
           </Button>
         )}

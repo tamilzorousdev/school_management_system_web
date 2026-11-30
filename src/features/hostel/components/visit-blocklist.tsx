@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, ShieldBan, Trash2 } from 'lucide-react'
+import { ShieldBan } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -42,18 +43,18 @@ export function VisitBlocklistPanel() {
   const columns: Column<Blocked>[] = [
     {
       key: 'mobile',
-      header: 'Mobile',
+      header: 'MOBILE',
       cell: (row) => <span className='tabular font-semibold'>+91 {row.mobile}</span>,
     },
     { key: 'name', header: 'Name', cell: (row) => row.name ?? '—' },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       cell: (row) => <span className='line-clamp-2 text-sm'>{row.reason}</span>,
     },
     {
       key: 'added',
-      header: 'Added',
+      header: 'ADDED',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-xs text-muted-foreground'>{formatDate(row.created_at)}</span>
@@ -61,7 +62,7 @@ export function VisitBlocklistPanel() {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (row) =>
         canManage ? (
@@ -71,7 +72,7 @@ export function VisitBlocklistPanel() {
             aria-label={`Unblock ${row.mobile}`}
             onClick={() => setRemoving(row)}
           >
-            <Trash2 />
+            <TrashIcon />
           </Button>
         ) : null,
     },
@@ -88,7 +89,7 @@ export function VisitBlocklistPanel() {
         </span>
         {canManage && (
           <Button size='sm' onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Block a number
           </Button>
         )}
@@ -124,7 +125,7 @@ export function VisitBlocklistPanel() {
                 aria-label={`Unblock ${row.mobile}`}
                 onClick={() => setRemoving(row)}
               >
-                <Trash2 />
+                <TrashIcon />
               </Button>
             )}
           </div>

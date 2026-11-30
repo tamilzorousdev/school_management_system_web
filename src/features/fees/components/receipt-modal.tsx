@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, Download, Printer } from 'lucide-react'
+import { CheckCircleIcon, DownloadIcon, PrinterIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -38,7 +38,7 @@ export function ReceiptModal({ payment, onClose }: { payment: FeePayment; onClos
         onClick={handlePrint}
         className='h-9 w-[112px] px-4 gap-2 font-medium'
       >
-        <Printer className='size-4' />
+        <PrinterIcon className='size-4' />
         Print
       </Button>
       <Button
@@ -47,7 +47,7 @@ export function ReceiptModal({ payment, onClose }: { payment: FeePayment; onClos
         onClick={() => void handleDownload()}
         className='h-9 w-[134px] px-4 gap-2 font-medium border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] dark:bg-card dark:text-foreground dark:border-border'
       >
-        <Download className='size-4' />
+        <DownloadIcon className='size-4' />
         Download PDF
       </Button>
       <Button variant='secondary' onClick={onClose}>Done</Button>
@@ -80,7 +80,7 @@ export function ReceiptModal({ payment, onClose }: { payment: FeePayment; onClos
         <div className='flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-950 dark:bg-emerald-950/20'>
           <div className='space-y-1'>
             <div className='flex items-center gap-2'>
-              <CheckCircle2 className='h-5 w-5 text-emerald-600 dark:text-emerald-400' />
+              <CheckCircleIcon className='h-5 w-5 text-emerald-600 dark:text-emerald-400' />
               <span className='font-bold text-emerald-950 dark:text-emerald-200'>
                 {school?.name ?? 'School Management'}
               </span>

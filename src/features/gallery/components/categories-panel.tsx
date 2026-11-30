@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
+import { Tags } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -87,7 +88,7 @@ export function CategoriesPanel({ canConfigure }: { canConfigure: boolean }) {
                 setEditing(category)
               }}
             >
-              <Pencil />
+              <EditIcon />
             </Button>
             <Button
               variant='ghost'
@@ -99,7 +100,7 @@ export function CategoriesPanel({ canConfigure }: { canConfigure: boolean }) {
                 setDeleting(category)
               }}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         ),
@@ -115,7 +116,7 @@ export function CategoriesPanel({ canConfigure }: { canConfigure: boolean }) {
         </div>
         {canConfigure && (
           <Button size='sm' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add category
           </Button>
         )}

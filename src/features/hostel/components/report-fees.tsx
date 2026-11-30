@@ -1,4 +1,5 @@
-import { Building2, IndianRupee, PiggyBank, ReceiptText, Wallet } from 'lucide-react'
+import { PiggyBank } from 'lucide-react'
+import { BuildingIcon, ReceiptIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -21,12 +22,12 @@ const statusBadge = (status: string) => {
 const hostelColumns: Column<FeesHostel>[] = [
   {
     key: 'hostel',
-    header: 'Hostel',
+    header: 'HOSTEL',
     cell: (row) => <span className='font-semibold'>{row.hostel_name}</span>,
   },
   {
     key: 'residents',
-    header: 'Residents billed',
+    header: 'RESIDENTS BILLED',
     align: 'right',
     hideBelow: 'lg',
     cell: (row) => row.residents_billed,
@@ -35,19 +36,19 @@ const hostelColumns: Column<FeesHostel>[] = [
   { key: 'collected', header: 'Collected', align: 'right', cell: (row) => rupees(row.collected) },
   {
     key: 'outstanding',
-    header: 'Outstanding',
+    header: 'OUTSTANDING',
     align: 'right',
     cell: (row) => <span className='font-semibold'>{rupees(row.outstanding)}</span>,
   },
   {
     key: 'percent',
-    header: 'Collected %',
+    header: 'COLLECTED %',
     align: 'right',
     cell: (row) => percent(row.collection_percent),
   },
   {
     key: 'dues',
-    header: 'With dues',
+    header: 'WITH DUES',
     align: 'right',
     hideBelow: 'xl',
     cell: (row) => row.residents_with_dues,
@@ -57,7 +58,7 @@ const hostelColumns: Column<FeesHostel>[] = [
 const dueColumns: Column<FeesDueResident>[] = [
   {
     key: 'resident',
-    header: 'Resident',
+    header: 'RESIDENT',
     cell: (row) => (
       <ResidentCell
         admissionId={row.admission_id}
@@ -68,7 +69,7 @@ const dueColumns: Column<FeesDueResident>[] = [
   },
   {
     key: 'status',
-    header: 'Stay',
+    header: 'STAY',
     hideBelow: 'lg',
     cell: (row) => statusBadge(row.admission_status),
   },
@@ -76,7 +77,7 @@ const dueColumns: Column<FeesDueResident>[] = [
   { key: 'paid', header: 'Paid', align: 'right', cell: (row) => rupees(row.paid) },
   {
     key: 'balance',
-    header: 'Balance',
+    header: 'BALANCE',
     align: 'right',
     cell: (row) => <span className='font-bold text-destructive'>{rupees(row.balance)}</span>,
   },
@@ -97,21 +98,21 @@ export function FeesReportView({ params }: { params: SnapshotParams }) {
                 label='Rent billed'
                 value={rupees(totals.billed)}
                 hint={`Academic year ${year}`}
-                icon={ReceiptText}
+                icon={ReceiptIcon}
                 tone='neutral'
               />
               <StatCard
                 label='Collected'
                 value={rupees(totals.collected)}
                 hint={`${percent(totals.collection_percent)} of billed`}
-                icon={Wallet}
+                icon={WalletIcon}
                 tone='success'
               />
               <StatCard
                 label='Outstanding'
                 value={rupees(totals.outstanding)}
                 hint={`${totals.residents_with_dues} residents owe`}
-                icon={IndianRupee}
+                icon={RupeeCircleIcon}
                 tone={totals.outstanding > 0 ? 'warning' : 'success'}
               />
               <StatCard
@@ -131,7 +132,7 @@ export function FeesReportView({ params }: { params: SnapshotParams }) {
                 rows={data.hostels}
                 columns={hostelColumns}
                 rowKey={(row) => row.hostel_id}
-                empty={{ icon: Building2, title: 'No hostel rent billed this year' }}
+                empty={{ icon: BuildingIcon, title: 'No hostel rent billed this year' }}
                 card={(row) => (
                   <div className='grid gap-2'>
                     <div className='flex items-center justify-between gap-3'>
@@ -186,7 +187,7 @@ export function FeesReportView({ params }: { params: SnapshotParams }) {
                 rows={data.top_dues}
                 columns={dueColumns}
                 rowKey={(row) => row.admission_id}
-                empty={{ icon: Wallet, title: 'No hostel rent due' }}
+                empty={{ icon: WalletIcon, title: 'No hostel rent due' }}
                 card={(row) => (
                   <div className='grid gap-2'>
                     <div className='flex items-start justify-between gap-3'>

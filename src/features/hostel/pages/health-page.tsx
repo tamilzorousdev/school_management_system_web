@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BedSingle, CircleOff, HeartPulse, LogOut, Pill, Plus, Stethoscope } from 'lucide-react'
+import { BedSingle, CircleOff, Pill, Stethoscope } from 'lucide-react'
+import { HeartPulseIcon, LogOutIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -9,7 +10,6 @@ import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-t
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -53,7 +53,7 @@ export function HealthPage() {
       <Page>
         {header}
         <EmptyState
-          icon={HeartPulse}
+          icon={HeartPulseIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -149,9 +149,8 @@ function HealthBody() {
       actions={
         canEdit ? (
           <Button onClick={create}>
-            <Plus />
+            <PlusIcon />
             {tab === 'medications' ? 'Add medication' : 'Record health event'}
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -163,12 +162,12 @@ function HealthBody() {
   const columns: Column<HealthLog>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.bed ?? row.hostel_name} />,
     },
     {
       key: 'what',
-      header: 'What happened',
+      header: 'WHAT HAPPENED',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='font-semibold'>{HEALTH_KIND[row.kind]}</span>
@@ -178,7 +177,7 @@ function HealthBody() {
     },
     {
       key: 'logged',
-      header: 'Logged',
+      header: 'LOGGED',
       sortKey: 'logged_at',
       hideBelow: 'lg',
       cell: (row) => (
@@ -187,7 +186,7 @@ function HealthBody() {
     },
     {
       key: 'temperature',
-      header: 'Temp',
+      header: 'TEMP',
       hideBelow: 'xl',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.temperature ?? '—'}</span>,
@@ -198,18 +197,18 @@ function HealthBody() {
   const sickColumns: Column<HealthLog>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.hostel_name} />,
     },
     {
       key: 'bed',
-      header: 'Bed',
+      header: 'BED',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular text-sm'>{row.bed ?? '—'}</span>,
     },
     {
       key: 'since',
-      header: 'Since',
+      header: 'SINCE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='text-sm'>{timeAgo(row.sick_bay_from)}</span>
@@ -219,7 +218,7 @@ function HealthBody() {
     },
     {
       key: 'symptoms',
-      header: 'Symptoms',
+      header: 'SYMPTOMS',
       hideBelow: 'lg',
       cell: (row) => <span className='line-clamp-2 text-sm'>{row.symptoms}</span>,
     },
@@ -242,7 +241,7 @@ function HealthBody() {
           setDischarging(row)
         }}
       >
-        <LogOut />
+        <LogOutIcon />
         Discharge
       </Button>
     )
@@ -273,6 +272,9 @@ function HealthBody() {
 
       {tab === 'logs' && (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Health visits</h2>
+          </div>
           <ListToolbar
             summary={logs.data ? `${logs.data.total} records` : ''}
             onClear={
@@ -286,6 +288,8 @@ function HealthBody() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search student or symptoms'
               label='Search health records'
+                          compact
+              showShortcut={false}
             />
             <HostelSelect
               id='health-hostel'
@@ -321,7 +325,7 @@ function HealthBody() {
             sort={{ sort: search.sort ?? 'logged_at', order: search.order ?? 'desc' }}
             onSortChange={(next) => setSearch(next as Partial<HealthSearch>)}
             empty={{
-              icon: filtered ? CircleOff : HeartPulse,
+              icon: filtered ? CircleOff : HeartPulseIcon,
               title: filtered ? 'No records match these filters' : 'No health records yet',
               description: filtered
                 ? 'Try another search or clear the filters.'
@@ -329,13 +333,13 @@ function HealthBody() {
               action:
                 canEdit && !filtered ? (
                   <Button onClick={() => setRecording(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Record health event
                   </Button>
                 ) : undefined,
             }}
             card={(row) => (
-              <div className='grid gap-2'>
+              <div className='table-typography grid gap-2'>
                 <div className='flex items-start justify-between gap-2'>
                   <StudentCell student={row.student} extra={row.bed ?? row.hostel_name} />
                   <Badge tone={HEALTH_STATUS[row.status].tone} dot className='shrink-0'>
@@ -366,12 +370,17 @@ function HealthBody() {
 
       {tab === 'sick_bay' && (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Medications</h2>
+          </div>
           <ListToolbar summary={sickBay.data ? `${sickBay.data.total} in the sick bay` : ''}>
             <SearchBox
               value={search.search ?? ''}
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search student or symptoms'
               label='Search the sick bay'
+                          compact
+              showShortcut={false}
             />
             <HostelSelect
               id='sick-bay-hostel'
@@ -394,7 +403,7 @@ function HealthBody() {
               description: 'Turn on “Put in the sick bay” when recording a health event.',
             }}
             card={(row) => (
-              <div className='grid gap-2'>
+              <div className='table-typography grid gap-2'>
                 <div className='flex items-start justify-between gap-2'>
                   <StudentCell student={row.student} extra={row.bed ?? row.hostel_name} />
                   <Badge tone='warning' dot className='shrink-0'>

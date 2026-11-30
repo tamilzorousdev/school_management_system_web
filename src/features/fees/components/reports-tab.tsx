@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, Download, FileText } from 'lucide-react'
+import { ChartBarIcon, DocumentTextIcon, DownloadIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -128,7 +128,7 @@ export function ReportsTab({
 
   const columns: Column<Row>[] = (report.data?.columns ?? []).map((column, index) => ({
     key: column.key,
-    header: column.label,
+    header: column.label.toUpperCase(),
     align: numeric(column) ? 'right' : undefined,
     hideBelow: SECONDARY.includes(column.key) ? 'xl' : undefined,
     cell: (row) => (
@@ -164,7 +164,7 @@ export function ReportsTab({
         <div className='flex flex-wrap gap-2'>
           {dated && (
             <Button size='sm' variant='outline' onClick={() => setSheetOpen(true)}>
-              <FileText />
+              <DocumentTextIcon />
               Day-end sheet
             </Button>
           )}
@@ -190,7 +190,7 @@ export function ReportsTab({
               }
             }}
           >
-            <Download />
+            <DownloadIcon />
             Download Excel
           </Button>
         </div>
@@ -337,7 +337,7 @@ export function ReportsTab({
         error={report.isError ? report.error.message : null}
         onRetry={() => report.refetch()}
         empty={{
-          icon: BarChart3,
+          icon: ChartBarIcon,
           title: 'Nothing to show',
           description: filtered
             ? 'Try other filters or clear them.'

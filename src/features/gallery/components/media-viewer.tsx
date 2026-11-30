@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ChevronLeft, ChevronRight, Download, Pause, Play, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ZoomIn, ZoomOut } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, CloseXIcon, DownloadIcon, PauseIcon, PlayIcon } from '@/components/common/icon'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { GalleryMedia } from '../api'
@@ -125,7 +126,7 @@ export function MediaViewer({
                 label={playing ? 'Pause slideshow' : 'Start slideshow'}
                 onClick={() => setPlaying((value) => !value)}
               >
-                {playing ? <Pause /> : <Play />}
+                {playing ? <PauseIcon /> : <PlayIcon />}
               </ViewerButton>
             )}
             {current?.download_url && (
@@ -135,14 +136,14 @@ export function MediaViewer({
                 aria-label='Download'
                 className='grid size-9 place-items-center rounded-md hover:bg-viewer-foreground/10 focus-visible:ring-2 focus-visible:ring-viewer-foreground/60 focus-visible:outline-none'
               >
-                <Download className='size-4' />
+                <DownloadIcon className='size-4' />
               </a>
             )}
             <DialogPrimitive.Close
               aria-label='Close viewer'
               className='grid size-9 place-items-center rounded-md hover:bg-viewer-foreground/10 focus-visible:ring-2 focus-visible:ring-viewer-foreground/60 focus-visible:outline-none'
             >
-              <X className='size-5' />
+              <CloseXIcon className='size-5' />
             </DialogPrimitive.Close>
           </div>
 
@@ -154,7 +155,7 @@ export function MediaViewer({
                 onClick={() => go(-1)}
                 className='absolute left-2 z-10 grid size-10 place-items-center rounded-full bg-viewer/60 hover:bg-viewer/80 focus-visible:ring-2 focus-visible:ring-viewer-foreground/60 focus-visible:outline-none sm:left-4'
               >
-                <ChevronLeft className='size-6' />
+                <ChevronLeftIcon className='size-6' />
               </button>
             )}
             <div
@@ -196,7 +197,7 @@ export function MediaViewer({
                 onClick={() => go(1)}
                 className='absolute right-2 z-10 grid size-10 place-items-center rounded-full bg-viewer/60 hover:bg-viewer/80 focus-visible:ring-2 focus-visible:ring-viewer-foreground/60 focus-visible:outline-none sm:right-4'
               >
-                <ChevronRight className='size-6' />
+                <ChevronRightIcon className='size-6' />
               </button>
             )}
           </div>

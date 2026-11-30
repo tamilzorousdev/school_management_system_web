@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  AlarmClock,
-  CircleOff,
-  ClipboardCheck,
-  DoorOpen,
-  Hourglass,
-  LogOut,
-  Plus,
-  ScanLine,
-} from 'lucide-react'
+import { AlarmClock, CircleOff, Hourglass, ScanLine } from 'lucide-react'
+import { ClipboardEditIcon, LogOutIcon, OpenDoorPanelIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -17,7 +9,6 @@ import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-t
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -96,9 +87,8 @@ export function LeavesPage() {
       actions={
         canOperate ? (
           <Button onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             Record leave
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -110,7 +100,7 @@ export function LeavesPage() {
       <Page>
         {header}
         <EmptyState
-          icon={LogOut}
+          icon={LogOutIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -130,7 +120,7 @@ export function LeavesPage() {
       label: 'To approve',
       value: toApprove.data?.total ?? 0,
       hint: 'Waiting for a warden',
-      icon: ClipboardCheck,
+      icon: ClipboardEditIcon,
       tone: (toApprove.data?.total ?? 0) > 0 ? 'warning' : 'neutral',
       active: tab === 'leaves' && search.status === 'pending' && !search.overdue,
       onClick: () => toggleStatus('pending'),
@@ -150,7 +140,7 @@ export function LeavesPage() {
       label: 'Out now',
       value: outNow.data?.total ?? 0,
       hint: 'Marked out at the gate',
-      icon: DoorOpen,
+      icon: OpenDoorPanelIcon,
       tone: 'primary',
       active: tab === 'leaves' && search.status === 'out' && !search.overdue,
       onClick: () => toggleStatus('out'),
@@ -173,7 +163,7 @@ export function LeavesPage() {
   const columns: Column<Leave>[] = [
     {
       key: 'leave_no',
-      header: 'Leave',
+      header: 'LEAVE',
       sortKey: 'created_at',
       cell: (row) => (
         <div className='grid gap-0.5'>
@@ -184,24 +174,24 @@ export function LeavesPage() {
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'kind',
-      header: 'Kind',
+      header: 'KIND',
       hideBelow: 'xl',
       cell: (row) => LEAVE_KIND[row.kind],
     },
     {
       key: 'dates',
-      header: 'Dates',
+      header: 'DATES',
       sortKey: 'from_date',
       cell: (row) => <LeaveDates leave={row} />,
     },
     {
       key: 'back',
-      header: 'Due back',
+      header: 'DUE BACK',
       sortKey: 'expected_return_at',
       hideBelow: 'lg',
       cell: (row) => (
@@ -212,7 +202,7 @@ export function LeavesPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <LeaveStatusBadges leave={row} />,
     },
   ]
@@ -236,7 +226,7 @@ export function LeavesPage() {
         value={tab}
         onChange={(next) => switchTab(next)}
         tabs={[
-          { value: 'leaves', label: 'Leaves', icon: LogOut },
+          { value: 'leaves', label: 'Leaves', icon: LogOutIcon },
           {
             value: 'gate',
             label: 'Gate',
@@ -255,6 +245,9 @@ export function LeavesPage() {
         />
       ) : (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Leave requests</h2>
+          </div>
           <ListToolbar
             summary={leaves.data ? `${leaves.data.total} leaves` : ''}
             onClear={
@@ -268,6 +261,8 @@ export function LeavesPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search name, admission or leave number'
               label='Search leaves'
+                          compact
+              showShortcut={false}
             />
             <HostelSelect
               id='leaves-hostel'
@@ -309,7 +304,7 @@ export function LeavesPage() {
             sort={{ sort: search.sort ?? 'created_at', order: search.order ?? 'desc' }}
             onSortChange={(next) => setSearch(next as Partial<LeavesSearch>)}
             empty={{
-              icon: filtered ? CircleOff : LogOut,
+              icon: filtered ? CircleOff : LogOutIcon,
               title: filtered ? 'No leaves match these filters' : 'No leaves yet',
               description: filtered
                 ? 'Try another name or clear the filters.'
@@ -317,7 +312,7 @@ export function LeavesPage() {
               action:
                 canOperate && !filtered ? (
                   <Button onClick={() => setCreating(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Record leave
                   </Button>
                 ) : undefined,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleCheck, Receipt } from 'lucide-react'
+import { CheckCircleIcon, ReceiptIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -28,7 +28,7 @@ function BillSummary({ result }: { result: BillResult }) {
     <div className='grid gap-4'>
       <div className='flex items-start gap-3 rounded-lg border p-3'>
         <span className='grid size-9 shrink-0 place-items-center rounded-lg bg-success/10 text-success'>
-          {nothing ? <Receipt className='size-4' /> : <CircleCheck className='size-4' />}
+          {nothing ? <ReceiptIcon className='size-4' /> : <CheckCircleIcon className='size-4' />}
         </span>
         <div className='grid gap-0.5 text-sm'>
           <span className='font-semibold'>
@@ -111,7 +111,7 @@ export function BillNowButton({
             .catch((error: unknown) => alerts.error(toApiError(error).message))
         }
       >
-        <Receipt />
+        <ReceiptIcon />
         Bill now
       </Button>
       <BillResultDialog result={result} onClose={() => setResult(null)} />

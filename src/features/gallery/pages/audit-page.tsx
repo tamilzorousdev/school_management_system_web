@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { CircleOff, FileSpreadsheet, ScrollText } from 'lucide-react'
 import { DataTable, type Column } from '@/components/common/data-table'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
@@ -9,7 +10,6 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { can, useMe } from '@/features/auth/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
@@ -72,7 +72,7 @@ export function GalleryAuditPage() {
   const columns: Column<AuditLog>[] = [
     {
       key: 'created_at',
-      header: 'When',
+      header: 'WHEN',
       sortKey: 'created_at',
       cell: (log) => (
         <span className='tabular whitespace-nowrap'>{formatDateTime(log.created_at)}</span>
@@ -80,7 +80,7 @@ export function GalleryAuditPage() {
     },
     {
       key: 'user_name',
-      header: 'User',
+      header: 'USER',
       sortKey: 'user_name',
       cell: (log) => (
         <div className='grid'>
@@ -91,13 +91,13 @@ export function GalleryAuditPage() {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: 'ACTION',
       sortKey: 'action',
       cell: (log) => <span className='font-medium'>{auditActionLabel(log.action)}</span>,
     },
     {
       key: 'result',
-      header: 'Result',
+      header: 'RESULT',
       cell: (log) =>
         log.result === 'success' ? (
           <Badge tone='success' dot>
@@ -111,7 +111,7 @@ export function GalleryAuditPage() {
     },
     {
       key: 'details',
-      header: 'Details',
+      header: 'DETAILS',
       className: 'w-[28rem]',
       cell: (log) => <Details log={log} />,
     },
@@ -172,6 +172,14 @@ export function GalleryAuditPage() {
       <GalleryTabs active='/gallery/audit' />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Audit log</h2>
+          {audit.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {audit.data.total} {audit.data.total === 1 ? 'entry' : 'entries'}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={audit.data ? `${audit.data.total} entries` : ''}
           onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
@@ -181,6 +189,8 @@ export function GalleryAuditPage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search user or action'
             label='Search audit log'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='audit-action'
@@ -208,27 +218,15 @@ export function GalleryAuditPage() {
             ]}
             onChange={(result) => setSearch({ result: result as GalleryAuditSearch['result'] })}
           />
-          <div className='flex items-center gap-2'>
-            <Input
-              type='date'
-              aria-label='From date'
-              placeholder='From'
-              value={search.from ?? ''}
-              max={search.to}
-              className='w-36'
-              onChange={(event) => setSearch({ from: event.target.value || undefined })}
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <Input
-              type='date'
-              aria-label='To date'
-              placeholder='To'
-              value={search.to ?? ''}
-              min={search.from}
-              className='w-36'
-              onChange={(event) => setSearch({ to: event.target.value || undefined })}
-            />
-          </div>
+          <DateRangePicker
+            id='gallery-audit-date-range'
+            value={{ from: search.from, to: search.to }}
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+            placeholder='Date range'
+            className='w-full sm:w-auto'
+          />
         </ListToolbar>
         <DataTable
           rows={audit.data?.items ?? []}
@@ -245,9 +243,11 @@ export function GalleryAuditPage() {
             description: filtered ? 'Try another filter or clear them.' : undefined,
           }}
           card={(log) => (
-            <div className='grid gap-1'>
+            <div className='table-typography grid gap-1'>
               <div className='flex items-start justify-between gap-2'>
-                <span className='font-semibold'>{auditActionLabel(log.action)}</span>
+                <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {auditActionLabel(log.action)}
+                </span>
                 <Badge tone={log.result === 'success' ? 'success' : 'danger'} dot>
                   {log.result === 'success' ? 'Success' : 'Failure'}
                 </Badge>

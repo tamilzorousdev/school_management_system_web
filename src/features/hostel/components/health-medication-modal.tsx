@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, X } from 'lucide-react'
+import { CloseXIcon, PlusIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { DatePicker } from '@/components/common/date-picker'
@@ -200,7 +200,7 @@ export function MedicationModal({
                 onChange={setNextTime}
               />
               <Button type='button' variant='outline' size='sm' onClick={addTime}>
-                <Plus />
+                <PlusIcon />
                 Add time
               </Button>
             </div>
@@ -224,7 +224,7 @@ export function MedicationModal({
                         )
                       }
                     >
-                      <X className='size-3' />
+                      <CloseXIcon className='size-3' />
                     </button>
                   </span>
                 ))}

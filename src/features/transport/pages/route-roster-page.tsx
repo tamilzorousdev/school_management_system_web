@@ -1,15 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  Download,
-  MapPin,
-  Moon,
-  Pencil,
-  Printer,
-  SearchX,
-  Sun,
-  UsersRound,
-} from 'lucide-react'
+import { ArrowLeft, Moon, SearchX, Sun } from 'lucide-react'
+import { DownloadIcon, EditIcon, MapPinLocationIcon, PrinterIcon, UsersIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -134,16 +125,16 @@ export function RouteRosterPage() {
         actions={
           <div className='flex flex-wrap gap-2 print:hidden'>
             <Button variant='outline' onClick={() => window.print()}>
-              <Printer />
+              <PrinterIcon />
               Print
             </Button>
             <Button variant='outline' onClick={() => exportCsv(data)} disabled={!riders}>
-              <Download />
+              <DownloadIcon />
               CSV
             </Button>
             <Button variant='outline' asChild>
               <Link to='/transport/routes/$routeId' params={{ routeId: data.id }}>
-                <Pencil />
+                <EditIcon />
                 Route builder
               </Link>
             </Button>
@@ -171,7 +162,7 @@ export function RouteRosterPage() {
       {data.stops.length === 0 ? (
         <Card>
           <EmptyState
-            icon={MapPin}
+            icon={MapPinLocationIcon}
             title='This route has no stops yet'
             description='Add stops in the route builder, then assign students to them.'
           />
@@ -283,7 +274,7 @@ function StudentList({
       </h3>
       {students.length === 0 ? (
         <p className='flex items-center gap-1.5 text-sm text-muted-foreground'>
-          <UsersRound className='size-4' />
+          <UsersIcon className='size-4' />
           Nobody
         </p>
       ) : (

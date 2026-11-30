@@ -1,4 +1,4 @@
-import { BookOpen, ListChecks } from 'lucide-react'
+import { ListIcon, OpenBookIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -117,7 +117,7 @@ export function StudyTodayTab({
           />
         ) : (
           <EmptyState
-            icon={ListChecks}
+            icon={ListIcon}
             title='Choose a study session'
             description='Pick a session above or a schedule and date to mark study attendance.'
           />
@@ -151,7 +151,7 @@ function SessionCard({
       <div className='flex items-start justify-between gap-2'>
         <div className='grid min-w-0 gap-0.5'>
           <span className='flex items-center gap-2 truncate font-semibold'>
-            <BookOpen className='size-4 shrink-0 text-primary' />
+            <OpenBookIcon className='size-4 shrink-0 text-primary' />
             {session.name}
           </span>
           <span className='truncate text-xs text-muted-foreground'>

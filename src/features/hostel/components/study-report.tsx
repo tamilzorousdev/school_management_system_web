@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { BarChart3, CircleOff } from 'lucide-react'
+import { CircleOff } from 'lucide-react'
+import { ChartBarIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -40,40 +41,40 @@ export function StudyReportTab({
   const columns: Column<StudyReportRow>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       sortKey: 'name',
       cell: (row) => <StudentLink row={row} />,
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm'>{row.hostel_name}</span>,
     },
     {
       key: 'sessions',
-      header: 'Sessions',
+      header: 'SESSIONS',
       sortKey: 'sessions',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.sessions}</span>,
     },
     {
       key: 'present',
-      header: 'Present',
+      header: 'PRESENT',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{row.present}</span>,
     },
     {
       key: 'late',
-      header: 'Late',
+      header: 'LATE',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{row.late}</span>,
     },
     {
       key: 'absent',
-      header: 'Absent',
+      header: 'ABSENT',
       sortKey: 'absent',
       align: 'right',
       cell: (row) => (
@@ -84,14 +85,14 @@ export function StudyReportTab({
     },
     {
       key: 'excused',
-      header: 'Excused',
+      header: 'EXCUSED',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <span className='tabular'>{row.excused}</span>,
     },
     {
       key: 'percent',
-      header: 'Attendance',
+      header: 'ATTENDANCE',
       sortKey: 'percent',
       align: 'right',
       cell: (row) => <PercentBadge row={row} />,
@@ -100,6 +101,9 @@ export function StudyReportTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Study hall report</h2>
+      </div>
       <ListToolbar
         summary={report.data ? `${report.data.total} residents` : ''}
         onClear={
@@ -113,6 +117,8 @@ export function StudyReportTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Search name or admission number'
           label='Search residents'
+                  compact
+          showShortcut={false}
         />
         <DatePicker
           id='study-report-from'
@@ -143,14 +149,14 @@ export function StudyReportTab({
         sort={{ sort: search.sort ?? 'name', order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
-          icon: filtered ? CircleOff : BarChart3,
+          icon: filtered ? CircleOff : ChartBarIcon,
           title: filtered ? 'No residents match' : 'No residents',
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Residents staying in the hostel appear here with their study attendance.',
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <StudentLink row={row} />
               <PercentBadge row={row} />

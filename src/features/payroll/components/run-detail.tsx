@@ -1,19 +1,6 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BadgeCheck,
-  CalendarDays,
-  Eye,
-  FileDown,
-  HandCoins,
-  Lock,
-  MinusCircle,
-  RefreshCw,
-  Trash2,
-  UsersRound,
-  Wallet,
-} from 'lucide-react'
+import { ArrowLeft, MinusCircle } from 'lucide-react'
+import { AlertTriangleIcon, CalendarIcon, CheckCircleIcon, DownloadIcon, EyeIcon, HandRupeeIcon, LockIcon, RefreshIcon, TrashIcon, UsersIcon, WalletIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
@@ -148,7 +135,7 @@ export function RunDetail({
       label: 'Staff paid',
       value: data.staff_count,
       hint: `${data.working_days} working days`,
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: 'primary',
     },
     {
@@ -156,7 +143,7 @@ export function RunDetail({
       label: 'Gross pay',
       value: wholeRupees(data.total_gross),
       hint: rupees(data.total_gross),
-      icon: HandCoins,
+      icon: HandRupeeIcon,
       tone: 'info',
     },
     {
@@ -172,7 +159,7 @@ export function RunDetail({
       label: 'Net pay',
       value: wholeRupees(data.total_net),
       hint: rupees(data.total_net),
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'success',
     },
   ]
@@ -189,7 +176,7 @@ export function RunDetail({
           setViewingSlip(slip)
         }}
       >
-        <Eye className='size-3.5' />
+        <EyeIcon className='size-3.5' />
         Payslip
       </Button>
       <Button
@@ -202,7 +189,7 @@ export function RunDetail({
           void openSlip(slip)
         }}
       >
-        <FileDown className='size-3.5' />
+        <DownloadIcon className='size-3.5' />
         PDF
       </Button>
     </div>
@@ -279,14 +266,14 @@ export function RunDetail({
           </Button>
           <h2 className='text-lg font-extrabold tracking-tight'>{data.month_label} payroll</h2>
           <Badge tone={RUN_STATUS[data.status].tone}>
-            {draft ? <CalendarDays className='size-3' /> : <Lock className='size-3' />}
+            {draft ? <CalendarIcon className='size-3' /> : <LockIcon className='size-3' />}
             {RUN_STATUS[data.status].label}
           </Badge>
         </div>
         {canChange && (
           <div className='flex flex-wrap items-center gap-2'>
             <Button variant='outline' onClick={() => void doRerun()} loading={rerun.isPending}>
-              <RefreshCw />
+              <RefreshIcon />
               Re-run
             </Button>
             <Button
@@ -294,11 +281,11 @@ export function RunDetail({
               className='text-destructive hover:bg-destructive/10'
               onClick={() => setConfirming('delete')}
             >
-              <Trash2 />
+              <TrashIcon />
               Delete draft
             </Button>
             <Button onClick={() => setConfirming('finalize')}>
-              <BadgeCheck />
+              <CheckCircleIcon />
               Finalise
             </Button>
           </div>
@@ -317,7 +304,7 @@ export function RunDetail({
           className='grid gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm'
         >
           <div className='flex items-start gap-2.5 font-semibold text-warning'>
-            <AlertTriangle className='mt-0.5 size-4 shrink-0' />
+            <AlertTriangleIcon className='mt-0.5 size-4 shrink-0' />
             <span>
               {staffText(data.missing.length)} left out of this run because no salary is set.
               {canChange && ' Set their salary, then re-run.'}
@@ -374,7 +361,7 @@ export function RunDetail({
           loading={run.isFetching}
           onRowClick={(slip) => setViewingSlip(slip)}
           empty={{
-            icon: Wallet,
+            icon: WalletIcon,
             title: 'No payslips in this run',
             description: 'Set salaries for your staff, then re-run this month.',
           }}

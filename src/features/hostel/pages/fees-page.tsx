@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  BedDouble,
-  CalendarRange,
-  CircleOff,
-  IndianRupee,
-  PiggyBank,
-  Receipt,
-  ReceiptText,
-  UserRoundX,
-  Wallet,
-} from 'lucide-react'
+import { BedDouble, CircleOff, PiggyBank, UserRoundX } from 'lucide-react'
+import { CalendarIcon, ReceiptIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -88,7 +79,7 @@ export function HostelFeesPage() {
       label: 'Collected',
       value: rupees(data?.collected ?? 0),
       hint: `of ${rupees(data?.billed ?? 0)} billed`,
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'success',
     },
     {
@@ -96,7 +87,7 @@ export function HostelFeesPage() {
       label: 'Outstanding',
       value: rupees(data?.outstanding ?? 0),
       hint: 'Billed and not paid yet',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: (data?.outstanding ?? 0) > 0 ? 'warning' : 'neutral',
     },
     {
@@ -119,7 +110,7 @@ export function HostelFeesPage() {
       label: 'Not billed yet',
       value: data?.unbilled_residents ?? 0,
       hint: 'Residents missing a due instalment',
-      icon: ReceiptText,
+      icon: ReceiptIcon,
       tone: (data?.unbilled_residents ?? 0) > 0 ? 'warning' : 'neutral',
       onClick: canFees ? () => setBilling(true) : undefined,
     },
@@ -136,7 +127,7 @@ export function HostelFeesPage() {
   const columns: Column<DuesRow>[] = [
     {
       key: 'name',
-      header: 'Student',
+      header: 'STUDENT',
       sortKey: 'name',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -147,7 +138,7 @@ export function HostelFeesPage() {
     },
     {
       key: 'bed',
-      header: 'Hostel / bed',
+      header: 'HOSTEL / BED',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid gap-0.5'>
@@ -158,21 +149,21 @@ export function HostelFeesPage() {
     },
     {
       key: 'billed',
-      header: 'Billed',
+      header: 'BILLED',
       sortKey: 'billed',
       align: 'right',
       cell: (row) => <span className='tabular'>{rupees(row.billed)}</span>,
     },
     {
       key: 'paid',
-      header: 'Paid',
+      header: 'PAID',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{rupees(row.paid)}</span>,
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: 'BALANCE',
       sortKey: 'balance',
       align: 'right',
       cell: (row) => (
@@ -183,7 +174,7 @@ export function HostelFeesPage() {
     },
     {
       key: 'flags',
-      header: 'Notes',
+      header: 'NOTES',
       cell: (row) => (
         <div className='flex flex-wrap gap-1'>
           {row.unbilled > 0 && <Badge tone='warning'>{row.unbilled} not billed</Badge>}
@@ -207,13 +198,13 @@ export function HostelFeesPage() {
           <>
             <Button variant='outline' asChild>
               <Link to='/fees' search={{ tab: 'dues' }}>
-                <IndianRupee />
+                <RupeeCircleIcon />
                 Collect in Fees
               </Link>
             </Button>
             {canFees && (
               <Button onClick={() => setBilling(true)}>
-                <Receipt />
+                <ReceiptIcon />
                 Bill hostel fees
               </Button>
             )}
@@ -234,15 +225,18 @@ export function HostelFeesPage() {
           {
             value: 'dues',
             label: 'Dues',
-            icon: IndianRupee,
+            icon: RupeeCircleIcon,
             count: data?.residents_with_dues || undefined,
           },
-          { value: 'schedule', label: 'Instalments', icon: CalendarRange },
+          { value: 'schedule', label: 'Instalments', icon: CalendarIcon },
         ]}
       />
 
       {tab === 'dues' ? (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Hostel dues</h2>
+          </div>
           <ListToolbar
             summary={
               dues.data
@@ -260,6 +254,8 @@ export function HostelFeesPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search name or admission number'
               label='Search hostel dues'
+                          compact
+              showShortcut={false}
             />
             <HostelSelect
               id='fees-hostel'
@@ -296,7 +292,7 @@ export function HostelFeesPage() {
               setSearch({ sort: next.sort as HostelFeesSearch['sort'], order: next.order })
             }
             empty={{
-              icon: filtered ? CircleOff : Receipt,
+              icon: filtered ? CircleOff : ReceiptIcon,
               title: filtered ? 'No residents match these filters' : 'No hostel fees yet',
               description: filtered
                 ? 'Try another name or hostel, or clear the filters.'
@@ -304,7 +300,7 @@ export function HostelFeesPage() {
               action:
                 !filtered && canFees ? (
                   <Button onClick={() => setBilling(true)}>
-                    <Receipt />
+                    <ReceiptIcon />
                     Bill hostel fees
                   </Button>
                 ) : undefined,

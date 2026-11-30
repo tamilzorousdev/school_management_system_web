@@ -1,4 +1,5 @@
-import { Gavel, IndianRupee, Repeat, ShieldAlert } from 'lucide-react'
+import { Gavel, Repeat, ShieldAlert } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +23,7 @@ const categories = (row: RepeatResident) => (
 const columns: Column<RepeatResident>[] = [
   {
     key: 'resident',
-    header: 'Resident',
+    header: 'RESIDENT',
     cell: (row) => (
       <ResidentCell
         admissionId={row.admission_id}
@@ -33,19 +34,19 @@ const columns: Column<RepeatResident>[] = [
   },
   {
     key: 'cases',
-    header: 'Cases',
+    header: 'CASES',
     align: 'right',
     cell: (row) => <span className='font-bold'>{row.cases}</span>,
   },
   {
     key: 'serious',
-    header: 'Major or critical',
+    header: 'MAJOR OR CRITICAL',
     align: 'right',
     cell: (row) => row.major_or_critical,
   },
   {
     key: 'last',
-    header: 'Last incident',
+    header: 'LAST INCIDENT',
     hideBelow: 'lg',
     cell: (row) => formatDate(row.last_incident_on),
   },
@@ -76,7 +77,7 @@ export function DisciplineReportView({ params }: { params: ReportParams }) {
               label='Fines'
               value={data.fines.count}
               hint={`${rupees(data.fines.amount)} in all`}
-              icon={IndianRupee}
+              icon={RupeeCircleIcon}
               tone='neutral'
             />
             <StatCard

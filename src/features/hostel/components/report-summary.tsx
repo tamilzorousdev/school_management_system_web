@@ -1,16 +1,5 @@
-import {
-  ClipboardList,
-  DoorOpen,
-  Gavel,
-  HeartPulse,
-  IndianRupee,
-  ListChecks,
-  LogOut,
-  Percent,
-  TimerOff,
-  UsersRound,
-  Wrench,
-} from 'lucide-react'
+import { ClipboardList, Gavel, Percent, TimerOff } from 'lucide-react'
+import { HeartPulseIcon, ListIcon, LogOutIcon, OpenDoorPanelIcon, RupeeCircleIcon, UsersIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { rupees } from '@/features/fees/labels'
 import { formatDate } from '@/lib/format'
 import { useSummaryReport, type ReportParams } from '../api-reports'
@@ -37,7 +26,7 @@ export function SummaryReportView({
                 label='Residents'
                 value={data.residents}
                 hint={`${data.beds} beds in all`}
-                icon={UsersRound}
+                icon={UsersIcon}
                 onOpen={() => onOpen('occupancy')}
               />
               <StatLink
@@ -51,7 +40,7 @@ export function SummaryReportView({
                 label='Open leaves'
                 value={data.open_leaves}
                 hint={`${data.out_now} residents out now`}
-                icon={LogOut}
+                icon={LogOutIcon}
                 tone={data.out_now > 0 ? 'warning' : 'primary'}
                 onOpen={() => onOpen('leaves')}
               />
@@ -59,7 +48,7 @@ export function SummaryReportView({
                 label='Visitors inside'
                 value={data.visitors_inside}
                 hint='Checked in and not left'
-                icon={DoorOpen}
+                icon={OpenDoorPanelIcon}
                 tone='neutral'
                 onOpen={() => onOpen('visitors')}
               />
@@ -75,7 +64,7 @@ export function SummaryReportView({
                 label='Open maintenance tickets'
                 value={data.open_tickets}
                 hint='Not done or cancelled'
-                icon={Wrench}
+                icon={WrenchToolsIcon}
                 tone={data.open_tickets > 0 ? 'warning' : 'success'}
                 onOpen={() => onOpen('complaints')}
               />
@@ -83,7 +72,7 @@ export function SummaryReportView({
                 label='In the sick bay'
                 value={data.sick_bay_now}
                 hint='Residents resting now'
-                icon={HeartPulse}
+                icon={HeartPulseIcon}
                 tone={data.sick_bay_now > 0 ? 'danger' : 'neutral'}
                 onOpen={() => onOpen('health')}
               />
@@ -91,7 +80,7 @@ export function SummaryReportView({
                 label='Hostel rent due'
                 value={rupees(data.outstanding_fees)}
                 hint={`${data.residents_with_dues} residents owe · academic year being viewed`}
-                icon={IndianRupee}
+                icon={RupeeCircleIcon}
                 tone={data.outstanding_fees > 0 ? 'warning' : 'success'}
                 onOpen={() => onOpen('fees')}
               />
@@ -108,7 +97,7 @@ export function SummaryReportView({
                 label='Roll call present'
                 value={percent(data.attendance_percent)}
                 hint='Present and late, out of those marked in the hostel'
-                icon={ListChecks}
+                icon={ListIcon}
                 tone='success'
                 onOpen={() => onOpen('attendance')}
               />

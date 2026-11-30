@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Pencil, TimerReset } from 'lucide-react'
+import { TimerReset } from 'lucide-react'
+import { EditIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
@@ -51,7 +52,7 @@ export function LateFeeCard({ access }: { access: FeeAccess }) {
             aria-label='Edit late fee and reminders'
             onClick={() => setEditing(true)}
           >
-            <Pencil />
+            <EditIcon />
           </Button>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Search, X } from 'lucide-react'
+import { AlertTriangleIcon, CloseXIcon, SearchIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
@@ -110,13 +110,13 @@ export function AssignStudentsModal({
             role='alert'
             className='flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive'
           >
-            <AlertTriangle className='mt-0.5 size-4 shrink-0' />
+            <AlertTriangleIcon className='mt-0.5 size-4 shrink-0' />
             {problem}
           </p>
         )}
         <div className='grid gap-3 sm:grid-cols-[1fr_12rem]'>
           <div className='relative'>
-            <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
+            <SearchIcon className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               type='search'
               autoFocus
@@ -232,7 +232,7 @@ export function AssignStudentsModal({
                       setChosen((prev) => prev.filter((entry) => entry.id !== item.id))
                     }
                   >
-                    <X className='size-3' />
+                    <CloseXIcon className='size-3' />
                   </button>
                 </li>
               ))}

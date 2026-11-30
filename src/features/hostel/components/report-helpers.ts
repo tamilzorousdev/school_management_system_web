@@ -1,16 +1,14 @@
+import { type ComponentType } from 'react'
+import { BedDouble, Gavel, UtensilsCrossed } from 'lucide-react'
 import {
-  BarChart3,
-  BedDouble,
-  Gavel,
-  HeartPulse,
-  IndianRupee,
-  ListChecks,
-  LogOut,
-  DoorOpen,
-  UtensilsCrossed,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+  ChartBarIcon,
+  HeartPulseIcon,
+  ListIcon,
+  LogOutIcon,
+  OpenDoorPanelIcon,
+  RupeeCircleIcon,
+  WrenchToolsIcon,
+} from '@/components/common/icon'
 import type { ExportableReport } from '../api-reports'
 import type { OptionalModule } from '../api'
 import type { HostelReport } from '../search'
@@ -29,12 +27,12 @@ export const BAR_TONE: Record<BarTone, string> = {
 
 export const REPORT_META: Record<
   HostelReport,
-  { label: string; description: string; icon: LucideIcon; module?: OptionalModule }
+  { label: string; description: string; icon: ComponentType<{ className?: string }>; module?: OptionalModule }
 > = {
   summary: {
     label: 'Summary',
     description: 'Headline numbers from every report',
-    icon: BarChart3,
+    icon: ChartBarIcon,
   },
   occupancy: {
     label: 'Occupancy',
@@ -44,22 +42,22 @@ export const REPORT_META: Record<
   attendance: {
     label: 'Roll call',
     description: 'Present %, slots, daily trend and absentees',
-    icon: ListChecks,
+    icon: ListIcon,
   },
   leaves: {
     label: 'Leave & passes',
     description: 'Leaves and outings, who raised them, late returns',
-    icon: LogOut,
+    icon: LogOutIcon,
   },
   visitors: {
     label: 'Visitors',
     description: 'Visits per day, relations, denied and unknown visitors',
-    icon: DoorOpen,
+    icon: OpenDoorPanelIcon,
   },
   fees: {
     label: 'Fees',
     description: 'Rent billed and collected, deposits, top dues',
-    icon: IndianRupee,
+    icon: RupeeCircleIcon,
   },
   discipline: {
     label: 'Discipline',
@@ -69,7 +67,7 @@ export const REPORT_META: Record<
   complaints: {
     label: 'Complaints',
     description: 'Complaints and maintenance tickets, SLA and cost',
-    icon: Wrench,
+    icon: WrenchToolsIcon,
   },
   mess: {
     label: 'Mess',
@@ -80,7 +78,7 @@ export const REPORT_META: Record<
   health: {
     label: 'Health',
     description: 'Health logs, sick bay stays and medication doses',
-    icon: HeartPulse,
+    icon: HeartPulseIcon,
     module: 'medical',
   },
 }

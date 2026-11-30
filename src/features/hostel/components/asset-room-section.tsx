@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Plus, Sofa, Trash2 } from 'lucide-react'
+import { Sofa } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ErrorState } from '@/components/common/display'
@@ -29,7 +30,7 @@ export function RoomAssetsSection({ room }: { room: AssetRoom }) {
         <h3 className='text-sm font-bold'>Furniture &amp; fittings</h3>
         {canEdit && (
           <Button size='sm' variant='outline' onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Add item
           </Button>
         )}
@@ -135,7 +136,7 @@ function AssetRow({
             aria-label={`Remove ${asset.item_name}`}
             onClick={onRemove}
           >
-            <Trash2 />
+            <TrashIcon />
           </Button>
         </div>
       ) : (

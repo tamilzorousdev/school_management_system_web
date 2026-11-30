@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, MoonStar, Plus, TriangleAlert } from 'lucide-react'
+import { MoonStar } from 'lucide-react'
+import { AlertTriangleIcon, CheckCircleIcon, PlusIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -9,7 +10,6 @@ import { DatePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
 import { ListToolbar } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -43,14 +43,14 @@ export function DutyRoundsTab({
   const columns: Column<NightRound>[] = [
     {
       key: 'time',
-      header: 'Time',
+      header: 'TIME',
       cell: (row) => (
         <span className='tabular font-semibold'>{formatTime(row.round_at).slice(0, 5)}</span>
       ),
     },
     {
       key: 'where',
-      header: 'Where',
+      header: 'WHERE',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
           <span>{row.hostel_name}</span>
@@ -60,19 +60,22 @@ export function DutyRoundsTab({
     },
     {
       key: 'by',
-      header: 'By',
+      header: 'BY',
       hideBelow: 'lg',
       cell: (row) => <span className='text-sm'>{row.user_name}</span>,
     },
     {
       key: 'result',
-      header: 'Result',
+      header: 'RESULT',
       cell: (row) => <RoundResult row={row} />,
     },
   ]
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Night rounds</h2>
+      </div>
       <ListToolbar
         summary={
           rounds.data
@@ -89,9 +92,8 @@ export function DutyRoundsTab({
           onChange={(value: string) => onDateChange(value && value !== today ? value : undefined)}
         />
         <Button size='sm' onClick={() => setLogging(true)}>
-          <Plus />
+          <PlusIcon />
           Log round
-          <Kbd id='hostel.create' inverted />
         </Button>
       </ListToolbar>
       <DataTable
@@ -107,13 +109,13 @@ export function DutyRoundsTab({
           description: 'Staff on night duty log each round with anything they found.',
           action: (
             <Button onClick={() => setLogging(true)}>
-              <Plus />
+              <PlusIcon />
               Log round
             </Button>
           ),
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <div className='grid gap-0.5'>
                 <span className='tabular font-semibold'>
@@ -137,14 +139,14 @@ function RoundResult({ row }: { row: NightRound }) {
   if (row.all_ok)
     return (
       <Badge tone='success'>
-        <CheckCircle2 className='size-3' />
+        <CheckCircleIcon className='size-3' />
         All in order
       </Badge>
     )
   return (
     <div className='grid justify-items-start gap-1'>
       <Badge tone='warning'>
-        <TriangleAlert className='size-3' />
+        <AlertTriangleIcon className='size-3' />
         Issues found
       </Badge>
       {row.issues && <span className='text-sm'>{row.issues}</span>}

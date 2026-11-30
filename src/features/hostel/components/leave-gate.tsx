@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { CheckCircle2, DoorOpen, LogIn, LogOut, ScanLine, XCircle } from 'lucide-react'
+import { LogIn, ScanLine, XCircle } from 'lucide-react'
+import { CheckCircleIcon, LogOutIcon, OpenDoorPanelIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DetailList } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -96,12 +97,12 @@ export function LeaveGatePanel({
   const columns: Column<Leave>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.bed ?? undefined} />,
     },
     {
       key: 'pass',
-      header: 'Pass',
+      header: 'PASS',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-mono text-xs'>{row.leave_no}</span>
@@ -111,7 +112,7 @@ export function LeaveGatePanel({
     },
     {
       key: 'left',
-      header: 'Left',
+      header: 'LEFT',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-xs text-muted-foreground'>{formatDateTime(row.departed_at)}</span>
@@ -119,7 +120,7 @@ export function LeaveGatePanel({
     },
     {
       key: 'back',
-      header: 'Due back',
+      header: 'DUE BACK',
       cell: (row) => (
         <div className='flex flex-wrap items-center gap-1'>
           <span className='text-xs'>{formatDateTime(row.expected_return_at)}</span>
@@ -129,7 +130,7 @@ export function LeaveGatePanel({
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (row) =>
         canOperate ? (
@@ -194,7 +195,7 @@ export function LeaveGatePanel({
           >
             <div className='flex items-start gap-3'>
               {result.ok ? (
-                <CheckCircle2 className='size-10 shrink-0 text-success' />
+                <CheckCircleIcon className='size-10 shrink-0 text-success' />
               ) : (
                 <XCircle className='size-10 shrink-0 text-destructive' />
               )}
@@ -256,7 +257,7 @@ export function LeaveGatePanel({
                   loading={gate.isPending}
                   onClick={() => void move(result.leave, 'out')}
                 >
-                  <LogOut />
+                  <LogOutIcon />
                   Mark out
                 </Button>
               )}
@@ -294,7 +295,7 @@ export function LeaveGatePanel({
           onRetry={() => outNow.refetch()}
           onRowClick={onOpen}
           empty={{
-            icon: DoorOpen,
+            icon: OpenDoorPanelIcon,
             title: 'Everyone is in',
             description: 'Students marked out on a pass show here until they come back.',
           }}

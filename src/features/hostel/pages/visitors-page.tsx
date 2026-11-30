@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  CalendarDays,
-  CircleOff,
-  DoorOpen,
-  LogOut,
-  Plus,
-  ShieldBan,
-  UserRoundCheck,
-  UsersRound,
-  UserX,
-} from 'lucide-react'
+import { CircleOff, ShieldBan, UserRoundCheck, UserX } from 'lucide-react'
+import { CalendarIcon, LogOutIcon, OpenDoorPanelIcon, PlusIcon, UsersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState } from '@/components/common/display'
@@ -19,7 +10,6 @@ import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-t
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -108,9 +98,8 @@ export function VisitorsPage() {
       actions={
         canVisitor ? (
           <Button onClick={() => setCheckingIn(true)}>
-            <Plus />
+            <PlusIcon />
             Check in visitor
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -122,7 +111,7 @@ export function VisitorsPage() {
       <Page>
         {header}
         <EmptyState
-          icon={DoorOpen}
+          icon={OpenDoorPanelIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -145,7 +134,7 @@ export function VisitorsPage() {
       label: 'Inside now',
       value: inside.data?.total ?? 0,
       hint: 'Not checked out yet',
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: 'primary',
       active: onlyInside,
       onClick: () =>
@@ -158,7 +147,7 @@ export function VisitorsPage() {
       label: 'Visits today',
       value: todayVisits.data?.total ?? 0,
       hint: 'Checked in today',
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'info',
       active: onlyToday,
       onClick: () =>
@@ -198,19 +187,19 @@ export function VisitorsPage() {
   const columns: Column<Visit>[] = [
     {
       key: 'visitor',
-      header: 'Visitor',
+      header: 'VISITOR',
       cell: (row) => <VisitorCell visit={row} />,
     },
     {
       key: 'people',
-      header: 'People',
+      header: 'PEOPLE',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <span className='tabular'>{row.people_count}</span>,
     },
     {
       key: 'student',
-      header: 'Visiting',
+      header: 'VISITING',
       cell: (row) => (
         <div className='grid gap-1'>
           <StudentCell student={row.student} />
@@ -229,7 +218,7 @@ export function VisitorsPage() {
     },
     {
       key: 'in',
-      header: 'In',
+      header: 'IN',
       sortKey: 'in_at',
       cell: (row) => (
         <span className='text-xs text-muted-foreground'>{formatDateTime(row.in_at)}</span>
@@ -237,7 +226,7 @@ export function VisitorsPage() {
     },
     {
       key: 'out',
-      header: 'Out',
+      header: 'OUT',
       sortKey: 'out_at',
       hideBelow: 'lg',
       cell: (row) => (
@@ -246,12 +235,12 @@ export function VisitorsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <VisitBadges visit={row} />,
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (row) =>
         canVisitor && row.status === 'inside' ? (
@@ -261,7 +250,7 @@ export function VisitorsPage() {
             loading={checkOut.isPending && checkOut.variables === row.id}
             onClick={() => doCheckOut(row)}
           >
-            <LogOut />
+            <LogOutIcon />
             Check out
           </Button>
         ) : null,
@@ -282,7 +271,7 @@ export function VisitorsPage() {
         value={tab}
         onChange={(next) => switchTab(next)}
         tabs={[
-          { value: 'visits', label: 'Visits', icon: DoorOpen },
+          { value: 'visits', label: 'Visits', icon: OpenDoorPanelIcon },
           {
             value: 'blocklist',
             label: 'Blocked numbers',
@@ -296,6 +285,9 @@ export function VisitorsPage() {
         <VisitBlocklistPanel />
       ) : (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Visitors</h2>
+          </div>
           <ListToolbar
             summary={visits.data ? `${visits.data.total} visits` : ''}
             onClear={
@@ -309,6 +301,8 @@ export function VisitorsPage() {
               onChange={(value) => setSearch({ search: value || undefined })}
               placeholder='Search visitor, mobile, student or visit number'
               label='Search visits'
+                          compact
+              showShortcut={false}
             />
             <HostelSelect
               id='visits-hostel'
@@ -343,7 +337,7 @@ export function VisitorsPage() {
             sort={{ sort: search.sort ?? 'created_at', order: search.order ?? 'desc' }}
             onSortChange={(next) => setSearch(next as Partial<VisitorsSearch>)}
             empty={{
-              icon: filtered ? CircleOff : DoorOpen,
+              icon: filtered ? CircleOff : OpenDoorPanelIcon,
               title: filtered ? 'No visits match these filters' : 'No visitors yet',
               description: filtered
                 ? 'Try another name or date, or clear the filters.'
@@ -351,7 +345,7 @@ export function VisitorsPage() {
               action:
                 canVisitor && !filtered ? (
                   <Button onClick={() => setCheckingIn(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Check in visitor
                   </Button>
                 ) : undefined,
@@ -378,7 +372,7 @@ export function VisitorsPage() {
                       loading={checkOut.isPending && checkOut.variables === row.id}
                       onClick={() => doCheckOut(row)}
                     >
-                      <LogOut />
+                      <LogOutIcon />
                       Check out
                     </Button>
                   )}

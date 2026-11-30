@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CircleOff, Plus, Shirt } from 'lucide-react'
+import { CircleOff, Shirt } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -109,7 +109,7 @@ function LaundryBody() {
   const columns: Column<LaundryBatch>[] = [
     {
       key: 'batch',
-      header: 'Batch',
+      header: 'BATCH',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-mono text-sm font-semibold'>{row.batch_no}</span>
@@ -121,7 +121,7 @@ function LaundryBody() {
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
@@ -134,19 +134,19 @@ function LaundryBody() {
     },
     {
       key: 'residents',
-      header: 'Residents',
+      header: 'RESIDENTS',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <span className='tabular'>{row.students}</span>,
     },
     {
       key: 'clothes',
-      header: 'Clothes',
+      header: 'CLOTHES',
       cell: (row) => <ClothesCell batch={row} />,
     },
     {
       key: 'dates',
-      header: 'Sent / back',
+      header: 'SENT / BACK',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='text-xs text-muted-foreground'>
@@ -156,7 +156,7 @@ function LaundryBody() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={LAUNDRY_STATUS[row.status].tone} dot>
           {LAUNDRY_STATUS[row.status].label}
@@ -174,9 +174,8 @@ function LaundryBody() {
         actions={
           canEdit ? (
             <Button onClick={() => setCreating(true)}>
-              <Plus />
+              <PlusIcon />
               New batch
-              <Kbd id='hostel.create' inverted />
             </Button>
           ) : undefined
         }
@@ -188,6 +187,9 @@ function LaundryBody() {
       )}
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Laundry batches</h2>
+        </div>
         <ListToolbar
           summary={batches.data ? `${batches.data.total} batches` : ''}
           onClear={
@@ -234,13 +236,13 @@ function LaundryBody() {
             action:
               canEdit && !filtered ? (
                 <Button onClick={() => setCreating(true)}>
-                  <Plus />
+                  <PlusIcon />
                   New batch
                 </Button>
               ) : undefined,
           }}
           card={(row) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='grid gap-0.5'>
                   <span className='font-mono text-sm font-semibold'>{row.batch_no}</span>

@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -51,7 +50,7 @@ export function StudySchedulesTab({
           aria-label={`Edit ${row.name}`}
           onClick={() => setEditing(row)}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant='ghost'
@@ -59,7 +58,7 @@ export function StudySchedulesTab({
           aria-label={`Delete ${row.name}`}
           onClick={() => setRemoving(row)}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     ) : null
@@ -67,7 +66,7 @@ export function StudySchedulesTab({
   const columns: Column<StudySchedule>[] = [
     {
       key: 'name',
-      header: 'Schedule',
+      header: 'SCHEDULE',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='truncate font-semibold'>{row.name}</span>
@@ -77,13 +76,13 @@ export function StudySchedulesTab({
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'lg',
       cell: (row) => <span className='text-sm'>{row.hostel_name}</span>,
     },
     {
       key: 'when',
-      header: 'When',
+      header: 'WHEN',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
           <span>{daysText(row.days)}</span>
@@ -95,13 +94,13 @@ export function StudySchedulesTab({
     },
     {
       key: 'supervisor',
-      header: 'Supervisor',
+      header: 'SUPERVISOR',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm'>{row.supervisor_name ?? '—'}</span>,
     },
     {
       key: 'active',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={row.active ? 'success' : 'neutral'}>{row.active ? 'Active' : 'Off'}</Badge>
       ),
@@ -116,9 +115,8 @@ export function StudySchedulesTab({
         <span className='tabular text-xs text-muted-foreground'>{rows.length} schedules</span>
         {canEdit && (
           <Button size='sm' className='ml-auto' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add schedule
-            <Kbd id='hostel.create' inverted />
           </Button>
         )}
       </div>
@@ -130,18 +128,18 @@ export function StudySchedulesTab({
         error={schedules.isError ? schedules.error.message : null}
         onRetry={() => schedules.refetch()}
         empty={{
-          icon: CalendarClock,
+          icon: CalendarIcon,
           title: 'No study schedules',
           description: 'Add study hours for a hostel, a block or a study hall.',
           action: canEdit ? (
             <Button onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add schedule
             </Button>
           ) : undefined,
         }}
         card={(row) => (
-          <div className='flex items-start justify-between gap-3'>
+          <div className='table-typography flex items-start justify-between gap-3'>
             <div className='grid min-w-0 gap-1'>
               <span className='truncate font-semibold'>{row.name}</span>
               <span className='text-xs text-muted-foreground'>

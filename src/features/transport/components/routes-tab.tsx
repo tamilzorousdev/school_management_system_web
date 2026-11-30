@@ -1,18 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeftRight,
-  Map as MapIcon,
-  PenLine,
-  Plus,
-  Radio,
-  Route as RouteIcon,
-  Undo2,
-  UsersRound,
-} from 'lucide-react'
+import { ArrowLeftRight, Map as MapIcon, Radio, Undo2 } from 'lucide-react'
+import { EditIcon, PlusIcon, RoutePathIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { TrashIcon } from '@/components/common/icon'
 import { ListToolbar } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -114,7 +105,7 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
             navigate({ to: '/transport/routes/$routeId/students', params: { routeId: route.id } })
           }
         >
-          <UsersRound className='size-3.5' />
+          <UsersIcon className='size-3.5' />
           Students
         </Button>
         {canManage && route.is_active && route.vehicle && !route.swap_today && (
@@ -146,7 +137,7 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
               className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
               onClick={() => setEditing(route)}
             >
-              <PenLine className='size-4' />
+              <EditIcon className='size-4' />
             </Button>
             <Button
               size='icon-sm'
@@ -245,7 +236,7 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
         />
         {canManage && (
           <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-            <Plus className='size-3.5' />
+            <PlusIcon className='size-3.5' />
             New route
           </Button>
         )}
@@ -258,12 +249,12 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
         error={routes.isError ? routes.error.message : null}
         onRetry={() => routes.refetch()}
         empty={{
-          icon: RouteIcon,
+          icon: RoutePathIcon,
           title: 'No routes yet',
           description: 'Create a route, then add its stops on the map.',
           action: canManage && (
             <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-              <Plus className='size-3.5' />
+              <PlusIcon className='size-3.5' />
               New route
             </Button>
           ),

@@ -1,5 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CalendarClock, Lock, Settings2, SlidersHorizontal, Tags } from 'lucide-react'
+import { Tags } from 'lucide-react'
+import { CalendarIcon, LockIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -32,7 +33,7 @@ export function GallerySettingsPage() {
       <Page>
         <PageHeader eyebrow='Gallery' title='Gallery settings' />
         <EmptyState
-          icon={Settings2}
+          icon={SettingsSlidersIcon}
           title='No access to gallery settings'
           description='Ask the school admin for the gallery permission.'
         />
@@ -57,10 +58,10 @@ export function GallerySettingsPage() {
         value={search.tab}
         onChange={(tab) => setSearch({ tab, page: 1 })}
         tabs={[
-          { value: 'settings', label: 'Settings', icon: SlidersHorizontal },
+          { value: 'settings', label: 'Settings', icon: SettingsSlidersIcon },
           { value: 'categories', label: 'Categories', icon: Tags },
-          { value: 'retention', label: 'Retention policies', icon: CalendarClock },
-          { value: 'holds', label: 'Retention holds', icon: Lock },
+          { value: 'retention', label: 'Retention policies', icon: CalendarIcon },
+          { value: 'holds', label: 'Retention holds', icon: LockIcon },
         ]}
       />
 

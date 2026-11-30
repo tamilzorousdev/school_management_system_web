@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Ban, BedSingle, CircleCheck, MoreHorizontal, Pencil, Trash2, Wrench } from 'lucide-react'
+import { Ban, BedSingle } from 'lucide-react'
+import { CheckCircleIcon, EditIcon, MoreHorizontalIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -40,10 +41,10 @@ import { BedDots } from './room-parts'
 
 type BedTarget = 'vacant' | 'blocked' | 'maintenance'
 
-const BED_ACTIONS: { status: BedTarget; label: string; icon: typeof Ban }[] = [
-  { status: 'vacant', label: 'Make vacant', icon: CircleCheck },
+const BED_ACTIONS: { status: BedTarget; label: string; icon: ComponentType<{ className?: string }> }[] = [
+  { status: 'vacant', label: 'Make vacant', icon: CheckCircleIcon },
   { status: 'blocked', label: 'Block', icon: Ban },
-  { status: 'maintenance', label: 'Under maintenance', icon: Wrench },
+  { status: 'maintenance', label: 'Under maintenance', icon: WrenchToolsIcon },
 ]
 
 export function RoomSheet({ roomId, onClose }: { roomId?: number; onClose: () => void }) {
@@ -106,7 +107,7 @@ function RoomBody({ room, onDeleted }: { room: RoomDetail; onDeleted: () => void
         {canManage && (
           <div className='flex flex-wrap gap-2'>
             <Button size='sm' variant='outline' onClick={() => setEditing(true)}>
-              <Pencil />
+              <EditIcon />
               Edit
             </Button>
             <DropdownMenu>
@@ -138,7 +139,7 @@ function RoomBody({ room, onDeleted }: { room: RoomDetail; onDeleted: () => void
               aria-label={`Delete room ${room.room_no}`}
               onClick={() => setDeleting(true)}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         )}
@@ -237,7 +238,7 @@ function BedRow({ bed, canManage }: { bed: Bed; canManage: boolean }) {
               aria-label={`Actions for bed ${bed.bed_no}`}
               loading={update.isPending}
             >
-              {!update.isPending && <MoreHorizontal />}
+              {!update.isPending && <MoreHorizontalIcon />}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>

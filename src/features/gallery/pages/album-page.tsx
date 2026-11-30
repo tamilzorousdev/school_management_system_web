@@ -1,29 +1,7 @@
 import { useRef, useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  Archive,
-  ArrowLeft,
-  CheckSquare,
-  CircleOff,
-  Clock4,
-  Download,
-  Film,
-  ImageUp,
-  Images,
-  Lock,
-  LockOpen,
-  MoreHorizontal,
-  Pencil,
-  Play,
-  Send,
-  Share2,
-  Square,
-  Star,
-  Trash2,
-  Undo2,
-  Video,
-  X,
-} from 'lucide-react'
+import { Archive, ArrowLeft, CheckSquare, CircleOff, Film, ImageUp, Images, LockOpen, Share2, Square, Undo2, Video } from 'lucide-react'
+import { ClockIcon, CloseXIcon, DownloadIcon, EditIcon, LockIcon, MoreHorizontalIcon, PlayIcon, SendIcon, StarIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, EmptyState, ErrorState } from '@/components/common/display'
@@ -269,13 +247,13 @@ export function AlbumPage() {
             <Badge tone={status.tone}>{status.label}</Badge>
             {data.is_featured && (
               <Badge tone='warning'>
-                <Star className='size-3' aria-hidden />
+                <StarIcon className='size-3' aria-hidden />
                 Featured
               </Badge>
             )}
             {data.on_hold && (
               <Badge tone='info'>
-                <Lock className='size-3' aria-hidden />
+                <LockIcon className='size-3' aria-hidden />
                 On hold
               </Badge>
             )}
@@ -291,7 +269,7 @@ export function AlbumPage() {
                   setPublishOpen(true)
                 }}
               >
-                <Send />
+                <SendIcon />
                 Publish
               </Button>
             )}
@@ -312,7 +290,7 @@ export function AlbumPage() {
             )}
             {manage && !readOnly && (
               <Button variant='outline' onClick={() => setEditOpen(true)}>
-                <Pencil />
+                <EditIcon />
                 Edit
               </Button>
             )}
@@ -320,7 +298,7 @@ export function AlbumPage() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant='outline' size='icon' aria-label='More album actions'>
-                    <MoreHorizontal />
+                    <MoreHorizontalIcon />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align='end'>
@@ -333,7 +311,7 @@ export function AlbumPage() {
                         )
                       }
                     >
-                      <Star />
+                      <StarIcon />
                       {data.is_featured ? 'Remove from featured' : 'Feature album'}
                     </DropdownMenuItem>
                   )}
@@ -361,7 +339,7 @@ export function AlbumPage() {
                       <DropdownMenuItem
                         onSelect={() => setHoldTarget({ album_id: id, name: data.title })}
                       >
-                        <Lock />
+                        <LockIcon />
                         Apply retention hold
                       </DropdownMenuItem>
                     ))}
@@ -372,7 +350,7 @@ export function AlbumPage() {
                         destructive
                         onSelect={() => setPending({ kind: 'delete-album' })}
                       >
-                        <Trash2 />
+                        <TrashIcon />
                         Delete album
                       </DropdownMenuItem>
                     </>
@@ -471,7 +449,7 @@ export function AlbumPage() {
                 setSelected([])
               }}
             >
-              {selecting ? <X /> : <CheckSquare />}
+              {selecting ? <CloseXIcon /> : <CheckSquare />}
               {selecting ? 'Cancel selection' : 'Select'}
             </Button>
           )}
@@ -494,7 +472,7 @@ export function AlbumPage() {
                 disabled={!selected.length}
                 onClick={() => setPending({ kind: 'delete-selected' })}
               >
-                <Trash2 />
+                <TrashIcon />
                 Delete {selected.length || ''}
               </Button>
             </>
@@ -634,7 +612,7 @@ export function AlbumPage() {
                   setPublishOpen(false)
               }}
             >
-              <Send />
+              <SendIcon />
               Publish
             </Button>
           </DialogFooter>
@@ -743,7 +721,7 @@ function MediaTile({
       </button>
       {item.media_type === 'video' && (
         <span className='pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-foreground/75 px-1.5 py-0.5 text-[10px] font-semibold text-background'>
-          <Play className='size-3' aria-hidden />
+          <PlayIcon className='size-3' aria-hidden />
           {formatDuration(item.duration_seconds) || <Video className='size-3' aria-hidden />}
         </span>
       )}
@@ -751,13 +729,13 @@ function MediaTile({
         {isCover && <Badge className='bg-card/90 text-[10px]'>Cover</Badge>}
         {item.status === 'pending_deletion' && (
           <Badge tone='danger' className='bg-card/90 text-[10px]'>
-            <Clock4 className='size-3' aria-hidden />
+            <ClockIcon className='size-3' aria-hidden />
             {item.trash_at ? `Trash ${formatDate(item.trash_at)}` : 'Scheduled'}
           </Badge>
         )}
         {item.on_hold && (
           <Badge tone='info' className='bg-card/90 text-[10px]'>
-            <Lock className='size-3' aria-hidden />
+            <LockIcon className='size-3' aria-hidden />
             Hold
           </Badge>
         )}
@@ -804,13 +782,13 @@ function TileMenu({
           aria-label={`Actions for ${item.title || item.original_name}`}
           className='size-7 bg-card/90 opacity-100 backdrop-blur transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 sm:data-[state=open]:opacity-100'
         >
-          <MoreHorizontal />
+          <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>
         {manage && (
           <DropdownMenuItem onSelect={onCaption}>
-            <Pencil />
+            <EditIcon />
             Edit caption
           </DropdownMenuItem>
         )}
@@ -829,7 +807,7 @@ function TileMenu({
         {item.download_url && (
           <DropdownMenuItem asChild>
             <a href={item.download_url} download={item.original_name}>
-              <Download />
+              <DownloadIcon />
               Download
             </a>
           </DropdownMenuItem>
@@ -842,7 +820,7 @@ function TileMenu({
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onSelect={onHold}>
-              <Lock />
+              <LockIcon />
               Apply hold
             </DropdownMenuItem>
           ))}
@@ -850,7 +828,7 @@ function TileMenu({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem destructive onSelect={onDelete}>
-              <Trash2 />
+              <TrashIcon />
               Delete
             </DropdownMenuItem>
           </>

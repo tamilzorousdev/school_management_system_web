@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, MessageSquareText, Star } from 'lucide-react'
+import { CircleOff } from 'lucide-react'
+import { MessageIcon, StarIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -55,7 +56,7 @@ export function MessFeedbackView({
     label: MEAL[item.meal],
     value: item.average !== null ? `${item.average}/5` : '—',
     hint: `${item.count} ${item.count === 1 ? 'rating' : 'ratings'}${item.low ? ` · ${item.low} low` : ''}`,
-    icon: Star,
+    icon: StarIcon,
     tone:
       item.average === null
         ? 'neutral'
@@ -71,7 +72,7 @@ export function MessFeedbackView({
   const columns: Column<MessFeedback>[] = [
     {
       key: 'meal',
-      header: 'Meal',
+      header: 'MEAL',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{MEAL[row.meal]}</span>
@@ -82,7 +83,7 @@ export function MessFeedbackView({
     { key: 'rating', header: 'Rating', cell: (row) => <RatingStars rating={row.rating} /> },
     {
       key: 'comment',
-      header: 'Comment',
+      header: 'COMMENT',
       cell: (row) => (
         <span className='line-clamp-2 text-sm'>
           {row.comment ?? <span className='text-muted-foreground'>No comment</span>}
@@ -91,13 +92,13 @@ export function MessFeedbackView({
     },
     {
       key: 'by',
-      header: 'From',
+      header: 'FROM',
       hideBelow: 'lg',
       cell: (row) => <FeedbackBy row={row} />,
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm'>{row.hostel_name}</span>,
     },
@@ -145,6 +146,9 @@ export function MessFeedbackView({
       <InsightCards items={cards} loading={summary.isPending} />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Mess feedback</h2>
+        </div>
         <ListToolbar
           summary={feedback.data ? `${feedback.data.total} ratings` : ''}
           onClear={
@@ -183,14 +187,14 @@ export function MessFeedbackView({
           error={feedback.isError ? feedback.error.message : null}
           onRetry={() => feedback.refetch()}
           empty={{
-            icon: filtered ? CircleOff : MessageSquareText,
+            icon: filtered ? CircleOff : MessageIcon,
             title: filtered ? 'No ratings match these filters' : 'No ratings in these dates',
             description: filtered
               ? 'Try another filter or clear the filters.'
               : 'Parents rate meals in the Parent app.',
           }}
           card={(row) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='grid gap-0.5'>
                   <span className='font-semibold'>
