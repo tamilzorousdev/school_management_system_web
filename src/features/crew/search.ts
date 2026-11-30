@@ -23,6 +23,7 @@ export const crewSearchSchema = z.object({
   expiry_state: z.enum(['expired', 'due_soon', 'missing']).optional().catch(undefined),
   vehicle_id: id,
   unassigned: flag,
+  documents_pending: flag,
   status: z.enum(['active', 'on_leave', 'resigned']).optional().catch(undefined),
 })
 

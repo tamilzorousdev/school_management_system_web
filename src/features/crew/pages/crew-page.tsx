@@ -6,6 +6,7 @@ import {
   Bell,
   Clock,
   Eye,
+  FileClock,
   Plus,
   ShieldCheck,
   Smartphone,
@@ -134,6 +135,16 @@ export function CrewPage() {
       active: search.expiry_state === 'due_soon',
       onClick: () =>
         setSearch({ expiry_state: search.expiry_state === 'due_soon' ? undefined : 'due_soon' }),
+    },
+    {
+      key: 'documents',
+      label: 'Uploads to verify',
+      value: data?.documents_pending ?? 0,
+      hint: data?.documents_pending ? 'Crew documents waiting' : 'Nothing waiting',
+      icon: FileClock,
+      tone: data?.documents_pending ? 'warning' : 'success',
+      active: Boolean(search.documents_pending),
+      onClick: () => setSearch({ documents_pending: search.documents_pending ? undefined : true }),
     },
   ]
 
@@ -304,6 +315,7 @@ export function CrewPage() {
     search.expiry_state ||
     search.vehicle_id ||
     search.unassigned ||
+    search.documents_pending ||
     search.status
   )
 

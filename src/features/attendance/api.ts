@@ -373,6 +373,38 @@ export interface DecisionInput {
   note?: string | null
 }
 
+export type MissedPunchStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+
+export interface MissedPunch {
+  id: number
+  staff: Ref
+  department: string | null
+  date: string
+  check_in_time: string | null
+  check_out_time: string | null
+  reason: string
+  status: MissedPunchStatus
+  decided_by: Ref | null
+  decided_at: string | null
+  decision_note: string | null
+  created_at: string
+}
+
+export interface MissedPunchInsights {
+  pending: number
+  approved_recent: number
+  rejected_recent: number
+}
+
+export interface MissedPunchParams {
+  page: number
+  limit: number
+  search?: string
+  status?: MissedPunchStatus
+  sort?: 'created_at' | 'date'
+  order?: 'asc' | 'desc'
+}
+
 export const attendanceKeys = {
   all: ['attendance'] as const,
   board: (date: string, slot: AttendanceSlot = { session: 'morning' }) =>
@@ -391,6 +423,10 @@ export const attendanceKeys = {
     [...attendanceKeys.all, 'staff-leaves', params] as const,
   balances: (userId: number) => [...attendanceKeys.all, 'balances', userId] as const,
   leaveTypes: () => [...attendanceKeys.all, 'leave-types'] as const,
+  missedPunches: () => [...attendanceKeys.all, 'missed-punches'] as const,
+  missedPunchList: (params: MissedPunchParams) =>
+    [...attendanceKeys.missedPunches(), 'list', params] as const,
+  missedPunchInsights: () => [...attendanceKeys.missedPunches(), 'insights'] as const,
 }
 
 export const attendanceApi = {
@@ -442,6 +478,14 @@ export const attendanceApi = {
   createLeaveType: (input: LeaveTypeInput) => api.post<LeaveType>('/admin/leave-types', input),
   updateLeaveType: (id: number, input: Partial<LeaveTypeInput>) =>
     api.patch<LeaveType>(`/admin/leave-types/${id}`, input),
+  missedPunches: (params: MissedPunchParams) =>
+    api.get<Paginated<MissedPunch>>('/admin/staff-attendance/missed-punches', { ...params }),
+  missedPunchInsights: () =>
+    api.get<MissedPunchInsights>('/admin/staff-attendance/missed-punches/insights'),
+  approveMissedPunch: (id: number, note?: string | null) =>
+    api.post<MissedPunch>(`/admin/staff-attendance/missed-punches/${id}/approve`, { note }),
+  rejectMissedPunch: (id: number, note: string) =>
+    api.post<MissedPunch>(`/admin/staff-attendance/missed-punches/${id}/reject`, { note }),
 }
 
 export function useAttendanceBoard(date: string, slot: AttendanceSlot = { session: 'morning' }) {
@@ -526,6 +570,21 @@ export function useLeaveTypes(enabled = true) {
     queryKey: attendanceKeys.leaveTypes(),
     queryFn: attendanceApi.leaveTypes,
     enabled,
+  })
+}
+
+export function useMissedPunches(params: MissedPunchParams) {
+  return useQuery({
+    queryKey: attendanceKeys.missedPunchList(params),
+    queryFn: () => attendanceApi.missedPunches(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useMissedPunchInsights() {
+  return useQuery({
+    queryKey: attendanceKeys.missedPunchInsights(),
+    queryFn: attendanceApi.missedPunchInsights,
   })
 }
 
