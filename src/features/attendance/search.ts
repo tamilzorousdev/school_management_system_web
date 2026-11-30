@@ -1,6 +1,12 @@
 import { z } from 'zod'
 
-export const ATTENDANCE_TABS = ['students', 'staff', 'leave', 'leave_types'] as const
+export const ATTENDANCE_TABS = [
+  'students',
+  'staff',
+  'leave',
+  'missed_punches',
+  'leave_types',
+] as const
 export type AttendanceTab = (typeof ATTENDANCE_TABS)[number]
 
 export const LEAVE_KINDS = ['student', 'staff'] as const
@@ -38,6 +44,12 @@ export const attendanceSearchSchema = z.object({
   staff_search: z.string().trim().max(100).optional().catch(undefined),
   staff_status: z
     .enum(['present', 'late', 'on_leave', 'not_checked_in'])
+    .optional()
+    .catch(undefined),
+  mp_page: z.coerce.number().int().min(1).optional().catch(undefined),
+  mp_search: z.string().trim().max(100).optional().catch(undefined),
+  mp_status: z
+    .enum(['pending', 'approved', 'rejected', 'cancelled'])
     .optional()
     .catch(undefined),
 })

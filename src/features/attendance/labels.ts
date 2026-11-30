@@ -2,6 +2,7 @@ import type { BadgeTone } from '@/components/ui/badge'
 import { config } from '@/config/env'
 import type {
   AttendanceStatus,
+  MissedPunchStatus,
   PunchSource,
   StaffAttendanceStatus,
   StaffBoardStatus,
@@ -51,6 +52,13 @@ export const STUDENT_LEAVE_STATUS: Record<StudentLeaveStatus, { label: string; t
 export const STAFF_LEAVE_STATUS: Record<StaffLeaveStatus, { label: string; tone: BadgeTone }> = {
   pending_hod: { label: 'Waiting for HOD', tone: 'warning' },
   pending_principal: { label: 'Waiting for principal', tone: 'warning' },
+  approved: { label: 'Approved', tone: 'success' },
+  rejected: { label: 'Rejected', tone: 'danger' },
+  cancelled: { label: 'Cancelled', tone: 'neutral' },
+}
+
+export const MISSED_PUNCH_STATUS: Record<MissedPunchStatus, { label: string; tone: BadgeTone }> = {
+  pending: { label: 'Waiting', tone: 'warning' },
   approved: { label: 'Approved', tone: 'success' },
   rejected: { label: 'Rejected', tone: 'danger' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
