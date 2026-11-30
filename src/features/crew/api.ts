@@ -26,6 +26,15 @@ export interface CrewCheck {
   expiry: ExpiryState
   clear: boolean
   problem: string | null
+  renewal: CrewRenewal | null
+}
+
+export interface CrewRenewal {
+  document_id: number
+  status: 'pending' | 'rejected'
+  expiry_date: string | null
+  remarks: string | null
+  uploaded_at: string
 }
 
 export interface CrewListItem {
@@ -86,6 +95,7 @@ export interface CrewInsights {
   blocked: number
   due_soon: number
   unassigned: number
+  documents_pending: number
 }
 
 export interface CrewFields {

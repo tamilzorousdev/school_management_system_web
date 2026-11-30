@@ -53,10 +53,10 @@ export function ClearanceTab({
   )
   const failing = member.checks.filter((check) => !check.clear).length
 
-  const verifyNow = async (check: CrewCheck) => {
-    if (!check.document_id) return
+  const verifyNow = async (check: CrewCheck, documentId = check.document_id) => {
+    if (!documentId) return
     try {
-      await verify.mutateAsync(check.document_id)
+      await verify.mutateAsync(documentId)
       alerts.success(`${check.label} verified`)
     } catch (error) {
       alerts.error(toApiError(error).message)
@@ -120,6 +120,20 @@ export function ClearanceTab({
                   </Badge>
                   <ExpiryBadge item={check.expiry} withKind={false} />
                   {check.expiry.date && <span>valid till {formatDate(check.expiry.date)}</span>}
+                  {check.renewal?.status === 'pending' && (
+                    <Badge tone='info'>
+                      Renewal waiting
+                      {check.renewal.expiry_date
+                        ? ` · valid till ${formatDate(check.renewal.expiry_date)}`
+                        : ''}
+                    </Badge>
+                  )}
+                  {check.renewal?.status === 'rejected' && (
+                    <Badge tone='danger'>
+                      Renewal rejected
+                      {check.renewal.remarks ? `: ${check.renewal.remarks}` : ''}
+                    </Badge>
+                  )}
                 </span>
                 {check.problem && (
                   <span className='text-xs font-medium text-warning'>{check.problem}</span>
@@ -150,6 +164,18 @@ export function ClearanceTab({
                     >
                       <BadgeCheck className='size-3.5 stroke-[1.75]' />
                       Mark verified
+                    </Button>
+                  )}
+                  {check.renewal?.status === 'pending' && (
+                    <Button
+                      size='sm'
+                      variant='secondary'
+                      className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                      loading={verify.isPending && verify.variables === check.renewal.document_id}
+                      onClick={() => verifyNow(check, check.renewal?.document_id)}
+                    >
+                      <BadgeCheck className='size-3.5 stroke-[1.75]' />
+                      Verify renewal
                     </Button>
                   )}
                   {(check.expiry.state === 'missing' || check.expiry.state === 'expired') && (
