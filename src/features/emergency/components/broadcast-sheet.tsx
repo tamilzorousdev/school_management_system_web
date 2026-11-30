@@ -1,17 +1,6 @@
 import { useState } from 'react'
-import {
-  Ban,
-  Check,
-  CircleStop,
-  Clock,
-  Download,
-  MessageSquareText,
-  RefreshCcw,
-  ShieldCheck,
-  Siren,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { Ban, CircleStop } from 'lucide-react'
+import { CheckIcon, ClockIcon, CloseXIcon, DownloadIcon, MegaphoneIcon, MessageIcon, RefreshIcon, ShieldCheckIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { FormField } from '@/components/common/form-field'
@@ -273,7 +262,7 @@ export function BroadcastSheet({
             <SheetHeader>
               <div className='flex items-start gap-3'>
                 <span className='grid size-11 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive'>
-                  <Siren className='size-5' />
+                  <MegaphoneIcon className='size-5' />
                 </span>
                 <div className='grid min-w-0 gap-0.5'>
                   <SheetTitle className='break-words'>{data.title}</SheetTitle>
@@ -345,11 +334,11 @@ export function BroadcastSheet({
                   {canApprove && (
                     <>
                       <Button size='sm' onClick={() => setStep('approve')}>
-                        <Check />
+                        <CheckIcon />
                         Approve
                       </Button>
                       <Button size='sm' variant='outline' onClick={() => setStep('reject')}>
-                        <X />
+                        <CloseXIcon />
                         Reject
                       </Button>
                     </>
@@ -385,7 +374,7 @@ export function BroadcastSheet({
                     }
                     onClick={() => void runResend('not_acknowledged')}
                   >
-                    <RefreshCcw />
+                    <RefreshIcon />
                     Send again to not acknowledged
                   </Button>
                   <Button
@@ -397,7 +386,7 @@ export function BroadcastSheet({
                     loading={resend.isPending && Boolean(resend.variables?.channels)}
                     onClick={() => void runResend('not_acknowledged', ['sms'])}
                   >
-                    <MessageSquareText />
+                    <MessageIcon />
                     SMS only to not acknowledged
                   </Button>
                   <Button
@@ -410,12 +399,12 @@ export function BroadcastSheet({
                     loading={resend.isPending && resend.variables?.target === 'failed'}
                     onClick={() => void runResend('failed')}
                   >
-                    <RefreshCcw />
+                    <RefreshIcon />
                     Retry failed
                   </Button>
                   {data.category !== 'all_clear' && (
                     <Button size='sm' onClick={() => onAllClear(data)}>
-                      <ShieldCheck />
+                      <ShieldCheckIcon />
                       Send all clear
                     </Button>
                   )}
@@ -438,7 +427,7 @@ export function BroadcastSheet({
                     className='text-destructive hover:bg-destructive/10'
                     onClick={() => setStep('remove')}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                     Remove from the history
                   </Button>
                 </div>
@@ -470,7 +459,7 @@ export function BroadcastSheet({
                       }
                     }}
                   >
-                    <Download />
+                    <DownloadIcon />
                     Export CSV
                   </Button>
                 </div>
@@ -490,7 +479,7 @@ export function BroadcastSheet({
                   loading={recipients.isPending}
                   error={recipients.error?.message}
                   onRetry={() => void recipients.refetch()}
-                  empty={{ icon: Siren, title: 'Nobody here', description: 'Try another filter.' }}
+                  empty={{ icon: MegaphoneIcon, title: 'Nobody here', description: 'Try another filter.' }}
                   card={(row) => (
                     <div className='grid gap-1.5'>
                       <span className='font-semibold'>{row.name}</span>
@@ -600,7 +589,7 @@ function Timing({ broadcast }: { broadcast: EmergencyBroadcast }) {
     <ul className='grid gap-1 rounded-lg border bg-muted/20 p-3 text-sm'>
       {lines.map((line) => (
         <li key={line} className='flex items-start gap-2'>
-          <Clock className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
+          <ClockIcon className='mt-0.5 size-4 shrink-0 text-muted-foreground' />
           {line}
         </li>
       ))}

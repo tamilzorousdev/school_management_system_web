@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageSquareText, Smartphone, UsersRound, X } from 'lucide-react'
+import { CloseXIcon, MessageIcon, SmartphoneIcon, UsersIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -227,7 +227,7 @@ export function ComposeModal({
                 )
               }
             >
-              <X className='size-3' />
+              <CloseXIcon className='size-3' />
             </button>
           </Badge>
         ))}
@@ -581,16 +581,16 @@ export function ComposeModal({
             ) : (
               <>
                 <span className='flex items-center gap-1.5 font-semibold'>
-                  <UsersRound className='size-4' />
+                  <UsersIcon className='size-4' />
                   Goes to {count.recipients} people: {count.parents} parents, {count.staff} staff
                 </span>
                 <span className='flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground'>
                   <span className='flex items-center gap-1'>
-                    <Smartphone className='size-3.5' />
+                    <SmartphoneIcon className='size-3.5' />
                     {count.with_app} in the app
                   </span>
                   <span className='flex items-center gap-1'>
-                    <MessageSquareText className='size-3.5' />
+                    <MessageIcon className='size-3.5' />
                     {count.with_mobile} by SMS ({count.sms_only} SMS only)
                   </span>
                   {count.unreachable > 0 && (

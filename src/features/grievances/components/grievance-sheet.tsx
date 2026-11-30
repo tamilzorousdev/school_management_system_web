@@ -1,18 +1,6 @@
 import { useState } from 'react'
-import {
-  AlertCircle,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock,
-  Download,
-  FileText,
-  MessageSquare,
-  Paperclip,
-  Send,
-  Shield,
-  User,
-  UserCheck,
-} from 'lucide-react'
+import { UserCheck } from 'lucide-react'
+import { AlertCircleIcon, CheckCircleIcon, ClockIcon, DocumentTextIcon, DownloadIcon, EscalateIcon, MessageIcon, PaperclipIcon, SendIcon, ShieldCheckIcon, UserOutlineIcon } from '@/components/common/icon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -100,7 +88,7 @@ export function GrievanceSheet({
     : { text: '', tone: 'neutral' as const, breached: false }
 
   const categoryInfo = grievance ? GRIEVANCE_CATEGORY[grievance.category] : null
-  const CategoryIcon = categoryInfo?.icon ?? AlertCircle
+  const CategoryIcon = categoryInfo?.icon ?? AlertCircleIcon
 
   return (
     <>
@@ -129,7 +117,7 @@ export function GrievanceSheet({
                   </div>
 
                   <Badge tone={sla.tone} dot={sla.breached}>
-                    <Clock className='mr-1 size-3' />
+                    <ClockIcon className='mr-1 size-3' />
                     {sla.text}
                   </Badge>
                 </div>
@@ -149,7 +137,7 @@ export function GrievanceSheet({
                     variant='outline'
                     onClick={() => handleStatusChange('acknowledged')}
                   >
-                    <CheckCircle2 className='size-4' />
+                    <CheckCircleIcon className='size-4' />
                     Acknowledge
                   </Button>
                 )}
@@ -169,7 +157,7 @@ export function GrievanceSheet({
                     variant='outline'
                     onClick={() => handleStatusChange('action_taken')}
                   >
-                    <CheckCircle2 className='size-4' />
+                    <CheckCircleIcon className='size-4' />
                     Mark action taken
                   </Button>
                 )}
@@ -179,7 +167,7 @@ export function GrievanceSheet({
                     size='sm'
                     onClick={() => setResolveOpen(true)}
                   >
-                    <CheckCircle2 className='size-4' />
+                    <CheckCircleIcon className='size-4' />
                     Resolve ticket
                   </Button>
                 )}
@@ -192,7 +180,7 @@ export function GrievanceSheet({
                       variant='destructive'
                       onClick={() => setEscalateOpen(true)}
                     >
-                      <ArrowUpRight className='size-4' />
+                      <EscalateIcon className='size-4' />
                       Escalate
                     </Button>
                   )}
@@ -201,13 +189,13 @@ export function GrievanceSheet({
               <div className='grid gap-4 sm:grid-cols-2'>
                 <Card className='p-4'>
                   <div className='flex items-center gap-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider'>
-                    <User className='size-4' />
+                    <UserOutlineIcon className='size-4' />
                     Complainant Details
                   </div>
                   <div className='mt-2 grid gap-1'>
                     {grievance.is_anonymous ? (
                       <div className='flex items-center gap-2'>
-                        <Shield className='size-4 text-warning' />
+                        <ShieldCheckIcon className='size-4 text-warning' />
                         <span className='font-bold text-sm'>Anonymous Complainant</span>
                       </div>
                     ) : (
@@ -287,7 +275,7 @@ export function GrievanceSheet({
                 {grievance.attachments && grievance.attachments.length > 0 && (
                   <div className='mt-4 border-t pt-3'>
                     <span className='text-xs font-semibold text-muted-foreground flex items-center gap-1.5'>
-                      <Paperclip className='size-3.5' />
+                      <PaperclipIcon className='size-3.5' />
                       Attachments ({grievance.attachments.length})
                     </span>
                     <div className='mt-2 grid gap-2'>
@@ -300,10 +288,10 @@ export function GrievanceSheet({
                           className='flex items-center justify-between rounded border p-2 text-xs hover:bg-muted/30 transition'
                         >
                           <div className='flex items-center gap-2 truncate'>
-                            <FileText className='size-4 text-primary shrink-0' />
+                            <DocumentTextIcon className='size-4 text-primary shrink-0' />
                             <span className='truncate font-medium'>{att.file_name}</span>
                           </div>
-                          <Download className='size-3.5 text-muted-foreground shrink-0' />
+                          <DownloadIcon className='size-3.5 text-muted-foreground shrink-0' />
                         </a>
                       ))}
                     </div>
@@ -314,7 +302,7 @@ export function GrievanceSheet({
               {grievance.resolution_summary && (
                 <Card className='border-success/30 bg-success/5 p-4'>
                   <div className='flex items-center gap-1.5 text-xs font-semibold text-success uppercase tracking-wider'>
-                    <CheckCircle2 className='size-4' />
+                    <CheckCircleIcon className='size-4' />
                     Official Resolution Summary
                   </div>
                   <p className='mt-2 text-sm leading-relaxed whitespace-pre-wrap'>
@@ -350,7 +338,7 @@ export function GrievanceSheet({
                         : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    <Shield className='size-3.5' />
+                    <ShieldCheckIcon className='size-3.5' />
                     Internal Notes ({grievance.internal_notes?.length ?? 0})
                   </button>
                 </div>
@@ -397,7 +385,7 @@ export function GrievanceSheet({
                           size='sm'
                           disabled={addingNote || !internalNote.trim()}
                         >
-                          <Send className='size-3.5' />
+                          <SendIcon className='size-3.5' />
                           {addingNote ? 'Saving...' : 'Add Note'}
                         </Button>
                       </div>
@@ -416,7 +404,7 @@ export function GrievanceSheet({
                         <Card key={note.id} className='p-3 bg-muted/20 border-dashed'>
                           <div className='flex items-center justify-between text-xs text-muted-foreground'>
                             <span className='font-semibold text-foreground flex items-center gap-1.5'>
-                              <MessageSquare className='size-3' />
+                              <MessageIcon className='size-3' />
                               {note.actor_name ?? 'Staff member'}
                             </span>
                             <span>{timeAgo(note.created_at)}</span>

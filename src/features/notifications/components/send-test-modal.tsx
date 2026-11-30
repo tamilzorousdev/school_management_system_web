@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Search } from 'lucide-react'
+import { CheckIcon, SearchIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Avatar } from '@/components/common/avatar'
 import { Input } from '@/components/ui/input'
@@ -67,7 +67,7 @@ export function SendTestModal({
         }}
       >
         <div className='relative'>
-          <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
+          <SearchIcon className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
           <Input
             autoFocus
             type='search'
@@ -111,7 +111,7 @@ export function SendTestModal({
                     </span>
                     <RoleBadges roles={user.roles} max={2} />
                   </span>
-                  {active && <Check className='size-4 text-primary' />}
+                  {active && <CheckIcon className='size-4 text-primary' />}
                 </button>
               )
             })

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, ListChecks, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { EditIcon, ListIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -81,7 +82,7 @@ export function ReadyMessagesModal({
         ) : (
           <div className='grid gap-3'>
             <Button className='justify-self-start' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add a ready message
             </Button>
             {templates.isPending ? (
@@ -89,7 +90,7 @@ export function ReadyMessagesModal({
             ) : templates.isError ? (
               <ErrorState message={templates.error.message} onRetry={() => templates.refetch()} />
             ) : !rows.length ? (
-              <EmptyState icon={ListChecks} title='No ready messages yet' className='py-6' />
+              <EmptyState icon={ListIcon} title='No ready messages yet' className='py-6' />
             ) : (
               <ul className='grid max-h-[60vh] divide-y overflow-y-auto rounded-xl border'>
                 {rows.map((item) => (
@@ -125,7 +126,7 @@ export function ReadyMessagesModal({
                         aria-label={`Edit ${item.title}`}
                         onClick={() => setEditing(item)}
                       >
-                        <Pencil />
+                        <EditIcon />
                       </Button>
                       <Button
                         size='icon'
@@ -134,7 +135,7 @@ export function ReadyMessagesModal({
                         className='text-destructive hover:bg-destructive/10'
                         onClick={() => setRemoving(item)}
                       >
-                        <Trash2 />
+                        <TrashIcon />
                       </Button>
                     </span>
                   </li>

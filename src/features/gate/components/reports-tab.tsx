@@ -1,4 +1,5 @@
-import { BarChart3, DoorOpen, Hand, LogOut, Siren, UsersRound } from 'lucide-react'
+import { DoorOpen, Hand } from 'lucide-react'
+import { ChartBarIcon, LogOutIcon, MegaphoneIcon, UsersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -86,7 +87,7 @@ export function ReportsTab({ search, setSearch }: GateTabProps) {
       label: 'Students released',
       value: formatNumber(sum(days, 'released')),
       hint: 'Left with their pickup',
-      icon: LogOut,
+      icon: LogOutIcon,
       tone: 'success',
     },
     {
@@ -94,7 +95,7 @@ export function ReportsTab({ search, setSearch }: GateTabProps) {
       label: 'Released by hand',
       value: formatNumber(sum(days, 'manual')),
       hint: `${sum(days, 'emergencies')} emergencies`,
-      icon: sum(days, 'manual') ? Hand : Siren,
+      icon: sum(days, 'manual') ? Hand : MegaphoneIcon,
       tone: 'warning',
     },
     {
@@ -102,7 +103,7 @@ export function ReportsTab({ search, setSearch }: GateTabProps) {
       label: 'Visitors',
       value: formatNumber(sum(days, 'visitors')),
       hint: 'Came in',
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: 'info',
     },
   ]
@@ -156,7 +157,7 @@ export function ReportsTab({ search, setSearch }: GateTabProps) {
           rowKey={(row) => row.date}
           loading={report.isFetching}
           empty={{
-            icon: BarChart3,
+            icon: ChartBarIcon,
             title: 'No gate activity in these dates',
             description: 'Choose a wider date range.',
           }}

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Ban, CalendarCheck, Pencil, Send, Trash2, UsersRound } from 'lucide-react'
+import { Ban } from 'lucide-react'
+import { CalendarIcon, EditIcon, SendIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -89,7 +90,7 @@ export function EventSheet({
             <SheetHeader>
               <div className='flex items-center gap-3'>
                 <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
-                  <CalendarCheck className='size-5' />
+                  <CalendarIcon className='size-5' />
                 </span>
                 <div className='grid min-w-0 gap-0.5'>
                   <SheetTitle className='break-words'>{data.title}</SheetTitle>
@@ -115,13 +116,13 @@ export function EventSheet({
                 <div className='flex flex-wrap gap-2 rounded-lg border bg-muted/30 p-3'>
                   {data.status === 'draft' && (
                     <Button size='sm' onClick={() => setConfirm('publish')}>
-                      <Send />
+                      <SendIcon />
                       Publish
                     </Button>
                   )}
                   {data.status !== 'cancelled' && (
                     <Button size='sm' variant='outline' onClick={() => onEdit(data)}>
-                      <Pencil />
+                      <EditIcon />
                       Edit
                     </Button>
                   )}
@@ -144,7 +145,7 @@ export function EventSheet({
                     className='text-destructive'
                     onClick={() => setConfirm('delete')}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                     Delete
                   </Button>
                 </div>
@@ -387,7 +388,7 @@ function Responses({ eventId }: { eventId: number }) {
           error={responses.isError ? responses.error.message : null}
           onRetry={() => responses.refetch()}
           empty={{
-            icon: UsersRound,
+            icon: UsersIcon,
             title: filtered ? 'Nobody matches these filters' : 'No students invited',
           }}
           card={(row) => (

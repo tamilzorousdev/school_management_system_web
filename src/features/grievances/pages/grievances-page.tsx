@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  FileQuestion,
-  Plus,
-  ShieldAlert,
-  UserCheck,
-} from 'lucide-react'
+import { ShieldAlert, UserCheck } from 'lucide-react'
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, ClockIcon, DocumentQuestionIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -83,7 +75,7 @@ export function GrievancesPage() {
       label: 'Open tickets',
       value: data?.total_open ?? 0,
       hint: 'Awaiting resolution',
-      icon: AlertCircle,
+      icon: AlertCircleIcon,
       tone: 'info',
       active: !search.status && !search.sla_breached,
       onClick: () => setSearch({ status: undefined, sla_breached: undefined }),
@@ -93,7 +85,7 @@ export function GrievancesPage() {
       label: 'SLA Breached / Urgent',
       value: data?.sla_breached ?? 0,
       hint: 'Immediate action needed',
-      icon: AlertTriangle,
+      icon: AlertTriangleIcon,
       tone: 'danger',
       active: Boolean(search.sla_breached),
       onClick: () =>
@@ -107,7 +99,7 @@ export function GrievancesPage() {
       label: 'Under investigation',
       value: data?.in_progress ?? 0,
       hint: 'Assigned to officers',
-      icon: Clock,
+      icon: ClockIcon,
       tone: 'warning',
       active: search.status === 'in_progress',
       onClick: () =>
@@ -121,7 +113,7 @@ export function GrievancesPage() {
       label: 'Resolved this month',
       value: data?.resolved_this_month ?? 0,
       hint: data?.avg_resolution_hours ? `Avg ~${data.avg_resolution_hours}h` : 'Closed cases',
-      icon: CheckCircle2,
+      icon: CheckCircleIcon,
       tone: 'success',
       active: search.status === 'resolved',
       onClick: () =>
@@ -223,7 +215,7 @@ export function GrievancesPage() {
         const sla = formatSlaCountdown(item.sla_due_at, item.status)
         return (
           <Badge tone={sla.tone} dot={sla.breached}>
-            <Clock className='mr-1 size-3' />
+            <ClockIcon className='mr-1 size-3' />
             {sla.text}
           </Badge>
         )
@@ -262,7 +254,7 @@ export function GrievancesPage() {
         description='Formal tracking, assignment, and SLA resolution for parent and staff concerns.'
         actions={
           <Button onClick={() => setCreateOpen(true)} className='gap-2'>
-            <Plus className='size-4' />
+            <PlusIcon className='size-4' />
             Log grievance
           </Button>
         }
@@ -330,7 +322,7 @@ export function GrievancesPage() {
             rowKey={(item) => item.id}
             loading={list.isLoading}
             empty={{
-              icon: FileQuestion,
+              icon: DocumentQuestionIcon,
               title: 'No grievances found',
               description: 'No complaints or grievances match your search or filter settings.',
               action: (
@@ -380,7 +372,7 @@ export function GrievancesPage() {
                   <div className='flex items-center justify-between border-t pt-2 text-xs text-muted-foreground'>
                     <span>{item.is_anonymous ? 'Anonymous' : item.complainant_name}</span>
                     <Badge tone={sla.tone} dot={sla.breached}>
-                      <Clock className='mr-1 size-3' />
+                      <ClockIcon className='mr-1 size-3' />
                       {sla.text}
                     </Badge>
                   </div>

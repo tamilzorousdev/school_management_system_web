@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2 } from 'lucide-react'
+import { CheckCircleIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
@@ -145,7 +145,7 @@ function InviteResult({ visit }: { visit: Visit }) {
   return (
     <div className='grid gap-4'>
       <p className='flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success'>
-        <CheckCircle2 className='mt-0.5 size-4 shrink-0' />
+        <CheckCircleIcon className='mt-0.5 size-4 shrink-0' />
         Sent by SMS to {visit.mobile}. {visit.name} shows the slip number or the code at the gate.
       </p>
       <div className='grid gap-3 rounded-lg border bg-muted/40 p-4 sm:grid-cols-2'>

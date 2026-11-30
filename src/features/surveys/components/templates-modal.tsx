@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, FileStack, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, FileStack } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -164,7 +165,7 @@ export function TemplatesModal({
           <div className='grid gap-3'>
             <div className='flex flex-wrap gap-2'>
               <Button type='button' variant='outline' size='sm' onClick={() => open(null)}>
-                <Plus />
+                <PlusIcon />
                 New ready-made form
               </Button>
               {current && current.questions.length > 0 && (
@@ -207,7 +208,7 @@ export function TemplatesModal({
                       aria-label={`Edit ${template.title}`}
                       onClick={() => open(template)}
                     >
-                      <Pencil />
+                      <EditIcon />
                     </Button>
                     <Button
                       type='button'
@@ -217,7 +218,7 @@ export function TemplatesModal({
                       className='text-destructive hover:text-destructive'
                       onClick={() => setRemoving(template)}
                     >
-                      <Trash2 />
+                      <TrashIcon />
                     </Button>
                   </li>
                 ))}

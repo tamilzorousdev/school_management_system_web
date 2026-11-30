@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRightIcon } from '@/components/common/icon'
 import { cn } from '@/lib/utils'
 import type { Meeting, MeetingPerson } from '../api'
 import { PARTY_LABEL } from '../labels'
@@ -21,7 +21,7 @@ export function MeetingPeople({ meeting, className }: { meeting: Meeting; classN
       aria-label={`${meeting.from.name} booked with ${meeting.to.name}`}
     >
       <Person person={meeting.from} />
-      <ArrowRight className='size-4 shrink-0 text-muted-foreground' aria-hidden />
+      <ArrowRightIcon className='size-4 shrink-0 text-muted-foreground' aria-hidden />
       <Person person={meeting.to} />
     </span>
   )

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, Check, ImageIcon, Printer, X } from 'lucide-react'
+import { Ban } from 'lucide-react'
+import { CheckIcon, CloseXIcon, ImageIcon, PrinterIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
@@ -56,7 +57,7 @@ export function PassDetailModal({
           <div className='flex flex-wrap justify-end gap-2'>
             {pass?.status === 'approved' && (
               <Button variant='outline' onClick={() => printGatePass(pass, school)}>
-                <Printer />
+                <PrinterIcon />
                 Print slip
               </Button>
             )}
@@ -69,7 +70,7 @@ export function PassDetailModal({
             {decidable && (
               <>
                 <Button variant='destructive' onClick={() => setDecision(false)}>
-                  <X />
+                  <CloseXIcon />
                   Reject
                 </Button>
                 <Button
@@ -77,7 +78,7 @@ export function PassDetailModal({
                   disabled={waitingConsent}
                   title={waitingConsent ? 'The parent must agree first' : undefined}
                 >
-                  <Check />
+                  <CheckIcon />
                   Approve
                 </Button>
               </>

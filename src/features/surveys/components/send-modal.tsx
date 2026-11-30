@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UsersRound } from 'lucide-react'
+import { UsersIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DatePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
@@ -142,7 +142,7 @@ export function SendModal({
           ) : (
             <>
               <span className='flex items-center gap-1.5 font-semibold' data-testid='survey-count'>
-                <UsersRound className='size-4' />
+                <UsersIcon className='size-4' />
                 Goes to {count.people} {count.people === 1 ? 'person' : 'people'} with the app
                 {count.recipients !== count.people &&
                   ` · ${count.recipients} answers, one per child`}

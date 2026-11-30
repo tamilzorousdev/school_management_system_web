@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Archive, FileText, Megaphone, Pencil, Send, Trash2, UsersRound } from 'lucide-react'
+import { Archive } from 'lucide-react'
+import { DocumentTextIcon, EditIcon, MegaphoneIcon, SendIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
@@ -82,7 +83,7 @@ export function AnnouncementSheet({
             <SheetHeader>
               <div className='flex items-center gap-3'>
                 <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
-                  <Megaphone className='size-5' />
+                  <MegaphoneIcon className='size-5' />
                 </span>
                 <div className='grid min-w-0 gap-0.5'>
                   <SheetTitle className='break-words'>{data.title}</SheetTitle>
@@ -111,13 +112,13 @@ export function AnnouncementSheet({
                       loading={publish.isPending}
                       onClick={() => run(() => publish.mutateAsync(data.id), 'Announcement sent')}
                     >
-                      <Send />
+                      <SendIcon />
                       Send now
                     </Button>
                   )}
                   {editable && (
                     <Button size='sm' variant='outline' onClick={() => onEdit(data)}>
-                      <Pencil />
+                      <EditIcon />
                       Edit
                     </Button>
                   )}
@@ -133,7 +134,7 @@ export function AnnouncementSheet({
                     className='text-destructive'
                     onClick={() => setConfirm('delete')}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                     Delete
                   </Button>
                 </div>
@@ -159,7 +160,7 @@ export function AnnouncementSheet({
                             )
                           }
                         >
-                          <FileText className='size-4 shrink-0 text-muted-foreground' />
+                          <DocumentTextIcon className='size-4 shrink-0 text-muted-foreground' />
                           <span className='grid min-w-0'>
                             <span className='truncate text-sm font-semibold'>{file.name}</span>
                             <span className='text-xs text-muted-foreground'>
@@ -364,7 +365,7 @@ function Readers({ announcementId }: { announcementId: number }) {
           error={readers.isError ? readers.error.message : null}
           onRetry={() => readers.refetch()}
           empty={{
-            icon: UsersRound,
+            icon: UsersIcon,
             title: filtered
               ? 'Nobody matches these filters'
               : params.state === 'read'

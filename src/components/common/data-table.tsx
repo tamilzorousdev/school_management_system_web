@@ -135,7 +135,7 @@ export function DataTable<T>({
       <div className='hidden md:block'>
         <Table>
           <TableHeader>
-            <TableRow className='hover:bg-transparent'>
+            <TableRow className='h-10 bg-[#F5F7F6] hover:bg-[#F5F7F6] dark:bg-slate-900/60 dark:hover:bg-slate-900/60'>
               {columns.map((column) => (
                 <TableHead
                   key={column.key}

@@ -1,25 +1,19 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  CalendarClock,
-  CircleCheck,
-  ImageIcon,
-  Pause,
-  Pencil,
-  Plus,
-  Trash2,
-  Undo2,
-} from 'lucide-react'
+import { Undo2 } from 'lucide-react'
+import { CalendarIcon, CheckCircleIcon, EditIcon, ImageIcon, PauseIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Badge } from '@/components/ui/badge'
+import { SegmentedControl } from '@/components/common/segmented-control'
+import type { BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { can, useMe } from '@/features/auth/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
@@ -45,6 +39,12 @@ const CARD_TONE: Record<BannerState, Insight['tone']> = {
   ended: 'neutral',
   paused: 'warning',
 }
+
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
 
 export function AppBannersPage() {
   const search = route.useSearch()
@@ -81,10 +81,10 @@ export function AppBannersPage() {
     onClick: () => setSearch({ state: search.state === state ? undefined : state }),
   })
   const cards: Insight[] = [
-    card('live', CircleCheck, 'Showing in the apps today'),
-    card('scheduled', CalendarClock, 'Start on a later date'),
+    card('live', CheckCircleIcon, 'Showing in the apps today'),
+    card('scheduled', CalendarIcon, 'Start on a later date'),
     card('ended', ImageIcon, 'Past their last day'),
-    card('paused', Pause, 'Hidden by the office'),
+    card('paused', PauseIcon, 'Hidden by the office'),
   ]
   const filtered = Boolean(search.state || search.audience || search.search)
   const rows = list.data?.items ?? []
@@ -97,39 +97,63 @@ export function AppBannersPage() {
         description='Banners for the home screen of the Staff app and the Parent app: events, holidays and notices, with or without an image, shown between two dates.'
         actions={
           canManage && (
-            <Button onClick={() => setEditing('new')}>
-              <Plus />
+            <Button size='sm' onClick={() => setEditing('new')}>
+              <PlusIcon />
               Add banner
             </Button>
           )
         }
       />
       <InsightCards items={cards} loading={!counts} />
+      <ListToolbar
+        summary={
+          list.data ? `${list.data.total} ${list.data.total === 1 ? 'banner' : 'banners'}` : ''
+        }
+        onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
+      >
+        <SearchBox
+          value={search.search ?? ''}
+          onChange={(value) => setSearch({ search: value || undefined })}
+          placeholder='Title or message'
+          label='Search banners'
+        />
+        <FilterSelect
+          id='banner-audience-filter'
+          label='Filter by app'
+          allLabel='Every app'
+          value={search.audience}
+          options={(Object.keys(AUDIENCE_LABELS) as BannerAudience[]).map((value) => ({
+            value,
+            label: AUDIENCE_LABELS[value],
+          }))}
+          onChange={(value) => setSearch({ audience: value as BannerAudience | undefined })}
+        />
+      </ListToolbar>
       <Card className='overflow-hidden'>
-        <ListToolbar
-          summary={
-            list.data ? `${list.data.total} ${list.data.total === 1 ? 'banner' : 'banners'}` : ''
-          }
-          onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
-        >
-          <SearchBox
-            value={search.search ?? ''}
-            onChange={(value) => setSearch({ search: value || undefined })}
-            placeholder='Title or message'
-            label='Search banners'
-          />
-          <FilterSelect
-            id='banner-audience-filter'
-            label='Filter by app'
-            allLabel='Every app'
-            value={search.audience}
-            options={(Object.keys(AUDIENCE_LABELS) as BannerAudience[]).map((value) => ({
-              value,
-              label: AUDIENCE_LABELS[value],
-            }))}
-            onChange={(value) => setSearch({ audience: value as BannerAudience | undefined })}
-          />
-        </ListToolbar>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>Banners</h2>
+            <SegmentedControl
+              label='Filter banners'
+              value={search.state ?? 'all'}
+              onChange={(value) =>
+                setSearch({ state: value === 'all' ? undefined : (value as BannerState) })
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'live', label: 'Live' },
+                { value: 'scheduled', label: 'Scheduled' },
+                { value: 'paused', label: 'Paused' },
+                { value: 'ended', label: 'Ended' },
+              ]}
+            />
+          </div>
+          <span className='text-xs text-muted-foreground'>
+            {list.data
+              ? `${list.data.total} ${list.data.total === 1 ? 'banner' : 'banners'}`
+              : 'Showing on the app home screen'}
+          </span>
+        </div>
         {list.isError ? (
           <ErrorState message={list.error.message} onRetry={() => list.refetch()} />
         ) : !list.data ? (
@@ -149,8 +173,8 @@ export function AppBannersPage() {
             }
             action={
               canManage && !filtered ? (
-                <Button onClick={() => setEditing('new')}>
-                  <Plus />
+                <Button size='sm' onClick={() => setEditing('new')}>
+                  <PlusIcon />
                   Add banner
                 </Button>
               ) : undefined
@@ -161,7 +185,7 @@ export function AppBannersPage() {
             {rows.map((banner) => (
               <li
                 key={banner.id}
-                className='grid content-start overflow-hidden rounded-xl border bg-card'
+                className='grid content-start overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-xs'
               >
                 <div className='aspect-[3/1] w-full overflow-hidden bg-muted'>
                   {banner.image ? (
@@ -176,30 +200,37 @@ export function AppBannersPage() {
                     </div>
                   )}
                 </div>
-                <div className='grid gap-2 p-3'>
+                <div className='grid gap-2.5 p-3.5'>
                   <div className='flex items-start justify-between gap-2'>
-                    <span className='min-w-0 font-semibold'>{banner.title}</span>
-                    <Badge tone={STATE_TONE[banner.state]} className='shrink-0'>
-                      {STATE_LABELS[banner.state]}
-                    </Badge>
+                    <span className='min-w-0 text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                      {banner.title}
+                    </span>
+                    <StatusPill
+                      tone={toPillTone(STATE_TONE[banner.state])}
+                      label={STATE_LABELS[banner.state]}
+                    />
                   </div>
                   {banner.message && (
-                    <p className='text-sm text-muted-foreground'>{banner.message}</p>
+                    <p className='text-[12.5px] leading-[18px] text-slate-500 dark:text-slate-400'>
+                      {banner.message}
+                    </p>
                   )}
                   <div className='flex flex-wrap gap-1.5 text-xs'>
-                    <Badge tone='neutral'>{AUDIENCE_LABELS[banner.audience]}</Badge>
-                    <Badge tone='neutral'>
-                      {formatDate(banner.starts_on)} – {formatDate(banner.ends_on)}
-                    </Badge>
-                    {banner.link_url && <Badge tone='info'>Opens a link</Badge>}
+                    <StatusPill tone='neutral' label={AUDIENCE_LABELS[banner.audience]} />
+                    <StatusPill
+                      tone='neutral'
+                      label={`${formatDate(banner.starts_on)} – ${formatDate(banner.ends_on)}`}
+                    />
+                    {banner.link_url && <StatusPill tone='info' label='Opens a link' />}
                   </div>
                   {canManage && (
-                    <div className='flex justify-end gap-1'>
+                    <div className='flex justify-end gap-1 border-t border-slate-100 pt-2 dark:border-slate-800'>
                       <Button
                         size='sm'
                         variant='ghost'
                         aria-label={`${banner.is_active ? 'Pause' : 'Resume'} ${banner.title}`}
                         loading={toggle.isPending && toggle.variables?.id === banner.id}
+                        className='text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
                         onClick={async () => {
                           try {
                             await toggle.mutateAsync(banner)
@@ -209,25 +240,28 @@ export function AppBannersPage() {
                           }
                         }}
                       >
-                        {banner.is_active ? <Pause /> : <Undo2 />}
+                        {banner.is_active ? <PauseIcon /> : <Undo2 />}
                         {banner.is_active ? 'Pause' : 'Resume'}
                       </Button>
                       <Button
                         size='icon-sm'
                         variant='ghost'
+                        title='Edit banner'
                         aria-label={`Edit ${banner.title}`}
+                        className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                         onClick={() => setEditing(banner)}
                       >
-                        <Pencil />
+                        <EditIcon className='size-4' />
                       </Button>
                       <Button
                         size='icon-sm'
                         variant='ghost'
+                        title='Delete banner'
                         aria-label={`Delete ${banner.title}`}
-                        className='text-destructive hover:bg-destructive/10'
+                        className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
                         onClick={() => setRemoving(banner)}
                       >
-                        <Trash2 />
+                        <TrashIcon className='size-4' />
                       </Button>
                     </div>
                   )}

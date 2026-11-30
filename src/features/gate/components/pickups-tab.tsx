@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { Pencil, Plus, Power, Trash2, UserCheck, UserSearch } from 'lucide-react'
+import { Power, UserCheck, UserSearch } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { ListToolbar } from '@/components/common/list-toolbar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { today } from '@/features/attendance/labels'
 import { useStudent } from '@/features/students/api'
 import { useDebouncedValue } from '@/hooks/use-debounce'
@@ -28,13 +29,14 @@ import { PickupFormModal } from './pickup-form-modal'
 type Confirm = { pickup: AuthorisedPickup; action: 'toggle' | 'remove' }
 
 function ValidBadge({ pickup }: { pickup: AuthorisedPickup }) {
-  if (!pickup.is_active) return <Badge tone='neutral'>Switched off</Badge>
+  if (!pickup.is_active) return <StatusPill tone='neutral' label='Switched off' />
   if (pickup.valid_until && pickup.valid_until < today())
-    return <Badge tone='danger'>Ended {formatDate(pickup.valid_until)}</Badge>
+    return <StatusPill tone='danger' label={`Ended ${formatDate(pickup.valid_until)}`} />
   return (
-    <Badge tone='success' dot>
-      {pickup.valid_until ? `Until ${formatDate(pickup.valid_until)}` : 'No end date'}
-    </Badge>
+    <StatusPill
+      tone='success'
+      label={pickup.valid_until ? `Until ${formatDate(pickup.valid_until)}` : 'No end date'}
+    />
   )
 }
 
@@ -85,7 +87,7 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
             openEdit(pickup)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant='ghost'
@@ -110,23 +112,27 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
             setConfirm({ pickup, action: 'remove' })
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     )
 
   const columns: Column<AuthorisedPickup>[] = [
-    { key: 'person', header: 'Person', cell: (pickup) => <PersonCell person={pickup} /> },
-    { key: 'valid', header: 'Can pick up', cell: (pickup) => <ValidBadge pickup={pickup} /> },
+    { key: 'person', header: 'PERSON', cell: (pickup) => <PersonCell person={pickup} /> },
+    { key: 'valid', header: 'CAN PICK UP', cell: (pickup) => <ValidBadge pickup={pickup} /> },
     {
       key: 'added_by',
-      header: 'Added by',
+      header: 'ADDED BY',
       hideBelow: 'lg',
-      cell: (pickup) => <span className='text-sm'>{pickup.added_by?.name ?? '—'}</span>,
+      cell: (pickup) => (
+        <span className='text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {pickup.added_by?.name ?? '—'}
+        </span>
+      ),
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-32',
       cell: actions,
@@ -164,7 +170,7 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
           />
           {studentId && canManage && (
             <Button variant='outline' onClick={() => onAddingChange(true)}>
-              <Plus />
+              <PlusIcon />
               Add pickup person
             </Button>
           )}
@@ -204,7 +210,7 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
                   'Parents registered in the app can always pick up. Save grandparents, drivers or others here with a photo for the gate.',
                 action: canManage && (
                   <Button onClick={() => onAddingChange(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Add pickup person
                   </Button>
                 ),

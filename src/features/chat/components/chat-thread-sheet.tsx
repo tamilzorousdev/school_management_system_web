@@ -1,18 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import {
-  CheckCheck,
-  Clock,
-  Eye,
-  EyeOff,
-  Flag,
-  MessagesSquare,
-  Paperclip,
-  Plus,
-  ShieldCheck,
-  Trash2,
-  Users,
-  X,
-} from 'lucide-react'
+import { CheckCheck } from 'lucide-react'
+import { ChatBubbleDotsIcon, ClockIcon, CloseXIcon, EyeIcon, EyeOffIcon, FlagIcon, PaperclipIcon, PlusIcon, ShieldCheckIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
@@ -105,9 +93,9 @@ export function ChatThreadSheet({
               <div className='flex items-center gap-3'>
                 <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
                   {data.is_group ? (
-                    <Users className='size-5' />
+                    <UsersIcon className='size-5' />
                   ) : (
-                    <MessagesSquare className='size-5' />
+                    <ChatBubbleDotsIcon className='size-5' />
                   )}
                 </span>
                 <div className='grid min-w-0 gap-0.5'>
@@ -140,7 +128,7 @@ export function ChatThreadSheet({
             </SheetHeader>
             <SheetBody className='grid content-start gap-6'>
               <p className='flex items-center gap-2 rounded-lg border border-info/25 bg-info/10 p-3 text-xs text-info'>
-                <ShieldCheck className='size-4 shrink-0' />
+                <ShieldCheckIcon className='size-4 shrink-0' />
                 Opening this conversation is recorded. Hidden text is shown here for the office
                 only.
               </p>
@@ -151,7 +139,7 @@ export function ChatThreadSheet({
                   actions={
                     <div className='flex flex-wrap gap-2'>
                       <Button variant='outline' size='sm' onClick={() => setAddingMembers(true)}>
-                        <Plus className='mr-1 size-3' /> Add member
+                        <PlusIcon className='mr-1 size-3' /> Add member
                       </Button>
                       <Button
                         variant='ghost'
@@ -159,7 +147,7 @@ export function ChatThreadSheet({
                         className='text-destructive hover:bg-destructive/10'
                         onClick={() => setDeletingGroup(true)}
                       >
-                        <Trash2 className='mr-1 size-3' /> Delete group
+                        <TrashIcon className='mr-1 size-3' /> Delete group
                       </Button>
                     </div>
                   }
@@ -176,7 +164,7 @@ export function ChatThreadSheet({
                             className='-mr-1 rounded p-0.5 hover:bg-destructive/10 hover:text-destructive'
                             onClick={() => setRemovingMember(m)}
                           >
-                            <X className='size-3' />
+                            <CloseXIcon className='size-3' />
                           </button>
                         </Badge>
                       ))
@@ -244,7 +232,7 @@ export function ChatThreadSheet({
                           )}
                           {message.held_for_office_hours && (
                             <span className='inline-flex items-center gap-0.5 text-warning'>
-                              <Clock className='size-3' />
+                              <ClockIcon className='size-3' />
                               waiting for office hours
                             </span>
                           )}
@@ -308,13 +296,13 @@ export function ChatThreadSheet({
                             rel='noreferrer'
                             className='inline-flex items-center gap-1.5 text-primary hover:underline'
                           >
-                            <Paperclip className='size-3.5' />
+                            <PaperclipIcon className='size-3.5' />
                             {message.file.name}
                           </a>
                         )}
                         {message.flagged && (
                           <span className='rounded-md bg-destructive/10 px-2 py-1 text-xs text-destructive'>
-                            <Flag className='mr-1 inline size-3' />
+                            <FlagIcon className='mr-1 inline size-3' />
                             Reported by {message.flagged_by?.name}: {message.flag_reason}
                           </span>
                         )}
@@ -347,12 +335,12 @@ export function ChatThreadSheet({
                                   run(() => unhide.mutateAsync(message.id), 'Message shown again')
                                 }
                               >
-                                <Eye />
+                                <EyeIcon />
                                 Show again
                               </Button>
                             ) : (
                               <Button size='sm' variant='ghost' onClick={() => setHiding(message)}>
-                                <EyeOff />
+                                <EyeOffIcon />
                                 Hide
                               </Button>
                             )}

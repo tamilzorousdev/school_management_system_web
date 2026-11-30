@@ -1,21 +1,11 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  Activity,
-  BarChart3,
-  DoorOpen,
-  History,
-  Plus,
-  Settings,
-  ShieldAlert,
-  UserCheck,
-  UsersRound,
-  type LucideIcon,
-} from 'lucide-react'
+import type { ComponentType } from 'react'
+import { Activity, DoorOpen, History, ShieldAlert, UserCheck } from 'lucide-react'
+import { ChartBarIcon, PlusIcon, SettingsSlidersIcon, UsersIcon } from '@/components/common/icon'
 import { PageTabs } from '@/components/common/page-tabs'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { can, useMe } from '@/features/auth/api'
 import { BlockedTab } from '../components/blocked-tab'
@@ -34,7 +24,7 @@ const TABS: Record<
   GateTab,
   {
     label: string
-    icon: LucideIcon
+    icon: ComponentType<{ className?: string }>
     description: string
     add?: { label: string; tab: GateTab }
   }
@@ -55,7 +45,7 @@ const TABS: Record<
   },
   visitors: {
     label: 'Visitors',
-    icon: UsersRound,
+    icon: UsersIcon,
     description: 'Visitor passes, walk-ins, pre-invited guests and check-in / check-out history.',
     add: { label: 'Invite visitor', tab: 'visitors' },
   },
@@ -81,13 +71,13 @@ const TABS: Record<
   },
   reports: {
     label: 'Reports',
-    icon: BarChart3,
+    icon: ChartBarIcon,
     description:
       'Daily volumes, release methods, visitor peak hours, emergency counts and Excel downloads.',
   },
   settings: {
     label: 'Settings',
-    icon: Settings,
+    icon: SettingsSlidersIcon,
     description:
       'Gate grace window, emergency wait limit, auto checkout time, and visitor photo/ID rules.',
   },
@@ -151,9 +141,8 @@ export function GatePage() {
         actions={
           add && (
             <Button onClick={startAdding}>
-              <Plus />
+              <PlusIcon />
               {add.label}
-              <Kbd id='gate.create' inverted />
             </Button>
           )
         }

@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertTriangle, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
+import { AlertTriangleIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
@@ -260,7 +261,7 @@ function PassForm({
           <StudentCell student={card.student} />
           {card.absent_today && (
             <p className='flex items-center gap-2 text-sm font-medium text-warning'>
-              <AlertTriangle className='size-4 shrink-0' />
+              <AlertTriangleIcon className='size-4 shrink-0' />
               Marked absent today
             </p>
           )}

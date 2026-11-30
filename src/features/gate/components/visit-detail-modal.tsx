@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, Check, LogOut, X } from 'lucide-react'
+import { Ban } from 'lucide-react'
+import { CheckIcon, CloseXIcon, LogOutIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
@@ -50,7 +51,7 @@ export function VisitDetailModal({
           <div className='flex flex-wrap justify-end gap-2'>
             {canManage && visit?.status === 'inside' && (
               <Button onClick={() => setConfirm('out')}>
-                <LogOut />
+                <LogOutIcon />
                 Check out
               </Button>
             )}
@@ -63,11 +64,11 @@ export function VisitDetailModal({
             {canManage && visit?.status === 'waiting' && (
               <>
                 <Button variant='destructive' onClick={() => setDecision(false)}>
-                  <X />
+                  <CloseXIcon />
                   Decline
                 </Button>
                 <Button onClick={() => setDecision(true)}>
-                  <Check />
+                  <CheckIcon />
                   Allow
                 </Button>
               </>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { ArrowLeft, BarChart3, FileStack, Lock, Save, Send } from 'lucide-react'
+import { ArrowLeft, FileStack } from 'lucide-react'
+import { ChartBarIcon, LockIcon, SaveIcon, SendIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ErrorState } from '@/components/common/display'
@@ -48,7 +49,7 @@ const draftOf = (survey?: Survey): SurveyDraft =>
 function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p className='flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm'>
-      <Lock className='mt-0.5 size-4 shrink-0 text-warning' />
+      <LockIcon className='mt-0.5 size-4 shrink-0 text-warning' />
       <span>{children}</span>
     </p>
   )
@@ -135,7 +136,7 @@ function Builder({ survey, sendOnOpen }: { survey?: Survey; sendOnOpen: boolean 
         params={{ surveyId: String(survey.id) }}
         search={{ tab: 'results', page: 1 }}
       >
-        <BarChart3 />
+        <ChartBarIcon />
         Results
       </Link>
     </Button>
@@ -171,13 +172,13 @@ function Builder({ survey, sendOnOpen }: { survey?: Survey; sendOnOpen: boolean 
                 loading={saving}
                 onClick={() => void save(false)}
               >
-                <Save />
+                <SaveIcon />
                 {isDraft ? 'Save draft' : 'Save changes'}
               </Button>
             )}
             {canManage && isDraft && (
               <Button disabled={saving} onClick={() => void save(true)}>
-                <Send />
+                <SendIcon />
                 Save and send
               </Button>
             )}
