@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Clock, MoonStar, Pencil, Plus, Trash2 } from 'lucide-react'
+import { MoonStar } from 'lucide-react'
+import { ClockIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -9,7 +10,6 @@ import { DataTable, type Column } from '@/components/common/data-table'
 import { FormField } from '@/components/common/form-field'
 import { TimePicker } from '@/components/common/time-picker'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -50,7 +50,7 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
           aria-label={`Edit ${row.name}`}
           onClick={() => setEditing(row)}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant='ghost'
@@ -58,7 +58,7 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
           aria-label={`Delete ${row.name}`}
           onClick={() => setRemoving(row)}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     ) : null
@@ -66,7 +66,7 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
   const columns: Column<DutyShift>[] = [
     {
       key: 'name',
-      header: 'Shift',
+      header: 'SHIFT',
       cell: (row) => (
         <span className='flex items-center gap-1.5 font-semibold'>
           {row.name}
@@ -76,12 +76,12 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
     },
     {
       key: 'start',
-      header: 'Starts',
+      header: 'STARTS',
       cell: (row) => <span className='tabular'>{timeLabel(row.start_time.slice(0, 5))}</span>,
     },
     {
       key: 'end',
-      header: 'Ends',
+      header: 'ENDS',
       cell: (row) => (
         <span className='tabular'>
           {timeLabel(row.end_time.slice(0, 5))}
@@ -93,13 +93,13 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
     },
     {
       key: 'night',
-      header: 'Night duty',
+      header: 'NIGHT DUTY',
       hideBelow: 'lg',
       cell: (row) => (row.is_night ? 'Yes' : 'No'),
     },
     {
       key: 'active',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={row.active ? 'success' : 'neutral'}>{row.active ? 'Active' : 'Off'}</Badge>
       ),
@@ -114,9 +114,8 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
         <span className='tabular text-xs text-muted-foreground'>{rows.length} shifts</span>
         {canManage && (
           <Button size='sm' className='ml-auto' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add shift
-            <Kbd id='hostel.create' inverted />
           </Button>
         )}
       </div>
@@ -128,12 +127,12 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
         error={shifts.isError ? shifts.error.message : null}
         onRetry={() => shifts.refetch()}
         empty={{
-          icon: Clock,
+          icon: ClockIcon,
           title: 'No shifts yet',
           description: 'Add shifts like Morning, Evening and Night to build the duty roster.',
           action: canManage ? (
             <Button onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add shift
             </Button>
           ) : undefined,

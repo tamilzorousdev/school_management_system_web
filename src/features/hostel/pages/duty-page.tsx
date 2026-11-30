@@ -1,6 +1,8 @@
+import { type ComponentType } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { BarChart3, CalendarClock, CalendarDays, Clock, MoonStar, Repeat2, Sun } from 'lucide-react'
+import { MoonStar, Repeat2, Sun } from 'lucide-react'
+import { CalendarIcon, ChartBarIcon, ClockIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -23,13 +25,13 @@ const route = getRouteApi('/_app/hostel/duty')
 
 type Tab = DutySearch['tab']
 
-const TABS: { value: Tab; label: string; icon: typeof Sun }[] = [
+const TABS: { value: Tab; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { value: 'today', label: 'Today', icon: Sun },
-  { value: 'roster', label: 'Roster', icon: CalendarDays },
-  { value: 'shifts', label: 'Shifts', icon: Clock },
+  { value: 'roster', label: 'Roster', icon: CalendarIcon },
+  { value: 'shifts', label: 'Shifts', icon: ClockIcon },
   { value: 'swaps', label: 'Swaps', icon: Repeat2 },
   { value: 'rounds', label: 'Night rounds', icon: MoonStar },
-  { value: 'report', label: 'Report', icon: BarChart3 },
+  { value: 'report', label: 'Report', icon: ChartBarIcon },
 ]
 
 export function DutyPage() {
@@ -76,7 +78,7 @@ export function DutyPage() {
       <Page>
         {header}
         <EmptyState
-          icon={CalendarClock}
+          icon={CalendarIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />

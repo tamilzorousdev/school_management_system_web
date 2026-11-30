@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { FileDown, Gavel, IndianRupee, ReceiptIndianRupee } from 'lucide-react'
+import { Gavel } from 'lucide-react'
+import { DownloadIcon, ReceiptIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -128,7 +129,7 @@ export function StudentFeesTab({ studentId }: { studentId: number }) {
                   </Button>
                 )}
                 <Button size='sm' onClick={() => setCollecting(true)}>
-                  <IndianRupee />
+                  <RupeeCircleIcon />
                   Record payment
                 </Button>
               </span>
@@ -169,7 +170,7 @@ export function StudentFeesTab({ studentId }: { studentId: number }) {
                       aria-label={`Advance receipt ${advance.receipt_no}`}
                       onClick={() => openAdvanceReceipt(advance.collection_id)}
                     >
-                      <FileDown />
+                      <DownloadIcon />
                       Receipt
                     </Button>
                   </span>
@@ -228,7 +229,7 @@ export function StudentFeesTab({ studentId }: { studentId: number }) {
                           setPaying(invoice)
                         }}
                       >
-                        <IndianRupee />
+                        <RupeeCircleIcon />
                         Pay
                       </Button>
                     )}
@@ -239,7 +240,7 @@ export function StudentFeesTab({ studentId }: { studentId: number }) {
           </ul>
         ) : (
           <EmptyState
-            icon={ReceiptIndianRupee}
+            icon={ReceiptIcon}
             title='No invoices yet'
             description='Invoices appear here once the office raises them from the Fees page.'
           />

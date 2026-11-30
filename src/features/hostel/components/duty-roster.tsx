@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, MoonStar, Plus, X } from 'lucide-react'
+import { MoonStar } from 'lucide-react'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseXIcon, PlusIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -108,7 +108,7 @@ export function DutyRosterTab({
     if (!lines.length)
       return (
         <EmptyState
-          icon={Clock}
+          icon={ClockIcon}
           title='No shifts yet'
           description='Add the duty shifts (morning, evening, night) in the Shifts tab first.'
         />
@@ -215,7 +215,7 @@ export function DutyRosterTab({
             aria-label='Previous week'
             onClick={() => onWeekChange(shiftDate(start, -7))}
           >
-            <ChevronLeft />
+            <ChevronLeftIcon />
           </Button>
           <Button
             variant='outline'
@@ -223,11 +223,11 @@ export function DutyRosterTab({
             aria-label='Next week'
             onClick={() => onWeekChange(shiftDate(start, 7))}
           >
-            <ChevronRight />
+            <ChevronRightIcon />
           </Button>
         </div>
         <span className='flex items-center gap-2 text-sm font-semibold'>
-          <CalendarDays className='size-4 text-muted-foreground' />
+          <CalendarIcon className='size-4 text-muted-foreground' />
           {dayLabel(start)} – {dayLabel(end)}
         </span>
         {start !== thisWeek && (
@@ -240,9 +240,8 @@ export function DutyRosterTab({
         </span>
         {canManage && (
           <Button size='sm' onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Add duties
-            <Kbd id='hostel.create' inverted />
           </Button>
         )}
       </div>
@@ -317,7 +316,7 @@ function DutyChip({
           onClick={onRemove}
           className='grid size-5 shrink-0 place-items-center rounded text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/40'
         >
-          <X className='size-3.5' />
+          <CloseXIcon className='size-3.5' />
         </button>
       )}
     </div>

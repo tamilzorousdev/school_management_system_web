@@ -1,15 +1,14 @@
+import { type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
+import { Shirt, UtensilsCrossed } from 'lucide-react'
 import {
-  BookOpen,
-  CalendarClock,
-  ClipboardCheck,
-  HeartPulse,
-  Lock,
-  Settings2,
-  Shirt,
-  UtensilsCrossed,
-  type LucideIcon,
-} from 'lucide-react'
+  CalendarIcon,
+  ClipboardEditIcon,
+  HeartPulseIcon,
+  LockIcon,
+  OpenBookIcon,
+  SettingsSlidersIcon,
+} from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Button } from '@/components/ui/button'
 import { can, useMe } from '@/features/auth/api'
@@ -29,15 +28,15 @@ export type HostelLifePath =
 const LINKS: {
   to: HostelLifePath
   label: string
-  icon: LucideIcon
+  icon: ComponentType<{ className?: string }>
   module?: OptionalModule
 }[] = [
   { to: '/hostel/mess', label: 'Mess', icon: UtensilsCrossed, module: 'mess' },
-  { to: '/hostel/health', label: 'Health', icon: HeartPulse, module: 'medical' },
-  { to: '/hostel/study', label: 'Study', icon: BookOpen },
-  { to: '/hostel/duty', label: 'Staff duty', icon: CalendarClock, module: 'staff_duty' },
-  { to: '/hostel/lockers', label: 'Lockers', icon: Lock, module: 'lockers' },
-  { to: '/hostel/inspections', label: 'Inspections', icon: ClipboardCheck },
+  { to: '/hostel/health', label: 'Health', icon: HeartPulseIcon, module: 'medical' },
+  { to: '/hostel/study', label: 'Study', icon: OpenBookIcon },
+  { to: '/hostel/duty', label: 'Staff duty', icon: CalendarIcon, module: 'staff_duty' },
+  { to: '/hostel/lockers', label: 'Lockers', icon: LockIcon, module: 'lockers' },
+  { to: '/hostel/inspections', label: 'Inspections', icon: ClipboardEditIcon },
   { to: '/hostel/laundry', label: 'Laundry', icon: Shirt, module: 'laundry' },
 ]
 
@@ -82,14 +81,14 @@ export function ModuleOffState({ module }: { module: OptionalModule }) {
   const me = useMe().data
   return (
     <EmptyState
-      icon={Settings2}
+      icon={SettingsSlidersIcon}
       title={`${MODULE_LABELS[module].label} is turned off`}
       description='Turn it on in Hostel setup → Settings to use these screens here and in the apps.'
       action={
         can(me, 'hostel.settings') ? (
           <Button asChild variant='outline'>
             <Link to='/hostel/setup' search={{ tab: 'settings' }}>
-              <Settings2 />
+              <SettingsSlidersIcon />
               Open hostel settings
             </Link>
           </Button>

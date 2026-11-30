@@ -19,12 +19,12 @@ export function LaundryMissingSection({
   const columns: Column<LaundryMissingRow>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'batch',
-      header: 'Batch',
+      header: 'BATCH',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-mono text-sm'>{row.batch_no}</span>
@@ -36,7 +36,7 @@ export function LaundryMissingSection({
     },
     {
       key: 'counts',
-      header: 'Gave / back',
+      header: 'GAVE / BACK',
       hideBelow: 'lg',
       align: 'right',
       cell: (row) => (
@@ -47,7 +47,7 @@ export function LaundryMissingSection({
     },
     {
       key: 'missing',
-      header: 'Missing',
+      header: 'MISSING',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <Badge tone='danger' className='justify-self-start'>
@@ -100,7 +100,7 @@ export function LaundryMissingSection({
           description: 'Every returned batch came back complete.',
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <StudentCell student={row.student} />
               <Badge tone='danger' className='shrink-0'>

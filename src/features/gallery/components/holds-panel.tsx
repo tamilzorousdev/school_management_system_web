@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Lock, LockOpen, Plus } from 'lucide-react'
+import { LockOpen } from 'lucide-react'
+import { LockIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
@@ -54,7 +55,7 @@ export function HoldsPanel({
   const columns: Column<RetentionHold>[] = [
     {
       key: 'target',
-      header: 'Protected',
+      header: 'PROTECTED',
       cell: (hold) => (
         <div className='grid'>
           {target(hold)}
@@ -66,12 +67,12 @@ export function HoldsPanel({
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       cell: (hold) => <span className='text-sm'>{hold.reason}</span>,
     },
     {
       key: 'until',
-      header: 'Until',
+      header: 'UNTIL',
       cell: (hold) => (
         <Badge tone={hold.keep_until ? 'info' : 'neutral'}>
           {hold.keep_until ? formatDate(hold.keep_until) : KIND_LABELS[hold.kind]}
@@ -80,7 +81,7 @@ export function HoldsPanel({
     },
     {
       key: 'applied',
-      header: 'Applied',
+      header: 'APPLIED',
       hideBelow: 'lg',
       cell: (hold) => (
         <div className='grid'>
@@ -93,7 +94,7 @@ export function HoldsPanel({
       ? [
           {
             key: 'released',
-            header: 'Released',
+            header: 'RELEASED',
             cell: (hold: RetentionHold) => (
               <div className='grid'>
                 <span>{hold.released_at ? formatDateTime(hold.released_at) : '—'}</span>
@@ -107,7 +108,7 @@ export function HoldsPanel({
       : []),
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (hold) =>
         canConfigure &&
@@ -143,7 +144,7 @@ export function HoldsPanel({
           />
           {canConfigure && (
             <Button size='sm' onClick={() => setAdding(true)}>
-              <Plus />
+              <PlusIcon />
               Add hold
             </Button>
           )}
@@ -157,7 +158,7 @@ export function HoldsPanel({
         error={holds.isError ? holds.error.message : null}
         onRetry={() => holds.refetch()}
         empty={{
-          icon: Lock,
+          icon: LockIcon,
           title: view === 'active' ? 'No active holds' : 'No ended holds',
           description: view === 'active' ? 'Everything follows the retention rules.' : undefined,
         }}

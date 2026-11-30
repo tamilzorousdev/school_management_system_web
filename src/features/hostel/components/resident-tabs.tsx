@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  CalendarCheck,
-  Gavel,
-  IndianRupee,
-  ListChecks,
-  LogOut,
-  Receipt,
-  Wallet,
-} from 'lucide-react'
+import { CalendarCheck, Gavel } from 'lucide-react'
+import { ArrowRightIcon, ListIcon, LogOutIcon, ReceiptIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState, StatCard } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -161,7 +153,7 @@ export function ResidentOverview({ admission }: { admission: AdmissionDetail }) 
                   </div>
                   <span className='tabular flex items-center gap-1.5 text-sm'>
                     {move.from_bed ?? 'No bed'}
-                    <ArrowRight className='size-3 text-muted-foreground' />
+                    <ArrowRightIcon className='size-3 text-muted-foreground' />
                     <span className='font-semibold'>{move.to_bed}</span>
                   </span>
                   {move.reason && <p className='text-xs text-muted-foreground'>{move.reason}</p>}
@@ -193,7 +185,7 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
   const columns: Column<Charge>[] = [
     {
       key: 'label',
-      header: 'Charge',
+      header: 'CHARGE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{row.label}</span>
@@ -203,7 +195,7 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
     },
     {
       key: 'invoice',
-      header: 'Invoice',
+      header: 'INVOICE',
       hideBelow: 'lg',
       cell: (row) => (
         <Link
@@ -217,12 +209,12 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
     },
     {
       key: 'due_date',
-      header: 'Due',
+      header: 'DUE',
       cell: (row) => <span className='text-muted-foreground'>{formatDate(row.due_date)}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={invoiceBadge(row.invoice_status).tone} dot>
           {invoiceBadge(row.invoice_status).label}
@@ -231,20 +223,20 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'AMOUNT',
       align: 'right',
       cell: (row) => <span className='tabular'>{rupees(row.amount)}</span>,
     },
     {
       key: 'paid',
-      header: 'Paid',
+      header: 'PAID',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{rupees(row.paid)}</span>,
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: 'BALANCE',
       align: 'right',
       cell: (row) => (
         <span className={row.balance > 0 ? 'tabular font-semibold text-warning' : 'tabular'}>
@@ -265,13 +257,13 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
               ? `${data.room_type}${data.annual_fee !== null ? ` · ${rupees(data.annual_fee)} a year` : ''}`
               : 'No room type yet'
           }
-          icon={Receipt}
+          icon={ReceiptIcon}
           loading={fees.isPending}
         />
         <StatCard
           label='Paid'
           value={rupees(data?.paid ?? 0)}
-          icon={Wallet}
+          icon={WalletIcon}
           tone='success'
           loading={fees.isPending}
         />
@@ -279,7 +271,7 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
           label='Balance'
           value={rupees(data?.balance ?? 0)}
           hint={data && data.dues > 0 ? `${rupees(data.dues)} due now` : 'Nothing overdue'}
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           tone={(data?.balance ?? 0) > 0 ? 'warning' : 'success'}
           loading={fees.isPending}
         />
@@ -297,7 +289,7 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
             {canFees && !closed && <BillNowButton admissionId={admission.id} />}
             <Button variant='outline' size='sm' asChild>
               <Link to='/fees' search={{ tab: 'dues', search: admission.student.admission_no }}>
-                <IndianRupee />
+                <RupeeCircleIcon />
                 Collect in Fees
               </Link>
             </Button>
@@ -313,7 +305,7 @@ export function ResidentFeesTab({ admission }: { admission: AdmissionDetail }) {
               columns={columns}
               rowKey={(row) => row.id}
               empty={{
-                icon: Receipt,
+                icon: ReceiptIcon,
                 title: 'Nothing billed yet',
                 description: admission.bed
                   ? 'Hostel fee instalments are billed as they fall due.'
@@ -387,13 +379,13 @@ export function ResidentRollTab({ admissionId }: { admissionId: number }) {
   const columns: Column<RollHistoryItem>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: 'DATE',
       cell: (row) => <span className='font-semibold'>{formatDate(row.date)}</span>,
     },
     { key: 'slot', header: 'Roll call', cell: (row) => ROLL_SLOT[row.slot] },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={ROLL_STATUS[row.status].tone} dot>
           {ROLL_STATUS[row.status].label}
@@ -402,19 +394,19 @@ export function ResidentRollTab({ admissionId }: { admissionId: number }) {
     },
     {
       key: 'method',
-      header: 'How',
+      header: 'HOW',
       hideBelow: 'lg',
       cell: (row) => <span className='text-muted-foreground'>{METHOD[row.method]}</span>,
     },
     {
       key: 'note',
-      header: 'Note',
+      header: 'NOTE',
       hideBelow: 'xl',
       cell: (row) => <span className='text-muted-foreground'>{row.note ?? '—'}</span>,
     },
     {
       key: 'marked_at',
-      header: 'Marked',
+      header: 'MARKED',
       hideBelow: 'lg',
       cell: (row) => <span className='text-muted-foreground'>{formatDateTime(row.marked_at)}</span>,
     },
@@ -433,14 +425,14 @@ export function ResidentRollTab({ admissionId }: { admissionId: number }) {
         <StatCard
           label='Absent'
           value={count('absent')}
-          icon={ListChecks}
+          icon={ListIcon}
           tone={count('absent') > 0 ? 'danger' : 'neutral'}
           loading={history.isPending}
         />
         <StatCard
           label='Late'
           value={count('late')}
-          icon={ListChecks}
+          icon={ListIcon}
           tone={count('late') > 0 ? 'warning' : 'neutral'}
           loading={history.isPending}
         />
@@ -448,7 +440,7 @@ export function ResidentRollTab({ admissionId }: { admissionId: number }) {
           label='Away'
           value={count('on_leave') + count('outing')}
           hint='On leave or outing'
-          icon={LogOut}
+          icon={LogOutIcon}
           tone='neutral'
           loading={history.isPending}
         />
@@ -462,7 +454,7 @@ export function ResidentRollTab({ admissionId }: { admissionId: number }) {
           error={history.isError ? history.error.message : null}
           onRetry={() => history.refetch()}
           empty={{
-            icon: ListChecks,
+            icon: ListIcon,
             title: 'No roll calls yet',
             description: 'Morning, evening and night roll calls appear here once marked.',
           }}
@@ -495,7 +487,7 @@ export function ResidentLeavesTab({ admission }: { admission: AdmissionDetail })
   const columns: Column<Leave>[] = [
     {
       key: 'leave',
-      header: 'Leave',
+      header: 'LEAVE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{LEAVE_KIND[row.kind]}</span>
@@ -505,7 +497,7 @@ export function ResidentLeavesTab({ admission }: { admission: AdmissionDetail })
     },
     {
       key: 'dates',
-      header: 'Dates',
+      header: 'DATES',
       cell: (row) => (
         <span className='text-muted-foreground'>
           {formatDate(row.from_date)}
@@ -515,13 +507,13 @@ export function ResidentLeavesTab({ admission }: { admission: AdmissionDetail })
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'lg',
       cell: (row) => <span className='line-clamp-2 text-sm'>{row.reason}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <div className='flex flex-wrap gap-1'>
           <Badge tone={LEAVE_STATUS[row.status].tone} dot>
@@ -544,7 +536,7 @@ export function ResidentLeavesTab({ admission }: { admission: AdmissionDetail })
             search={{ tab: 'leaves', page: 1, search: admission.student.admission_no }}
           >
             Open leave & passes
-            <ArrowRight />
+            <ArrowRightIcon />
           </Link>
         </Button>
       }
@@ -558,7 +550,7 @@ export function ResidentLeavesTab({ admission }: { admission: AdmissionDetail })
           error={leaves.isError ? leaves.error.message : null}
           onRetry={() => leaves.refetch()}
           empty={{
-            icon: LogOut,
+            icon: LogOutIcon,
             title: 'No leave yet',
             description: 'Home leave, outings and medical leave appear here.',
           }}
@@ -602,7 +594,7 @@ export function ResidentConductTab({ admission }: { admission: AdmissionDetail }
   const columns: Column<DisciplineCase>[] = [
     {
       key: 'case',
-      header: 'Case',
+      header: 'CASE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{DISCIPLINE_CATEGORY[row.category]}</span>
@@ -612,21 +604,21 @@ export function ResidentConductTab({ admission }: { admission: AdmissionDetail }
     },
     {
       key: 'incident_at',
-      header: 'When',
+      header: 'WHEN',
       cell: (row) => (
         <span className='text-muted-foreground'>{formatDateTime(row.incident_at)}</span>
       ),
     },
     {
       key: 'severity',
-      header: 'Severity',
+      header: 'SEVERITY',
       cell: (row) => (
         <Badge tone={SEVERITY[row.severity].tone}>{SEVERITY[row.severity].label}</Badge>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: 'ACTION',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-muted-foreground'>
@@ -637,7 +629,7 @@ export function ResidentConductTab({ admission }: { admission: AdmissionDetail }
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={CASE_STATUS[row.status].tone} dot>
           {CASE_STATUS[row.status].label}
@@ -660,7 +652,7 @@ export function ResidentConductTab({ admission }: { admission: AdmissionDetail }
             search={{ page: 1, search: admission.student.admission_no }}
           >
             Open discipline
-            <ArrowRight />
+            <ArrowRightIcon />
           </Link>
         </Button>
       }

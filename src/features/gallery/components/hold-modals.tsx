@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronLeft, ChevronRight, Film, Images } from 'lucide-react'
+import { Film, Images } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -382,7 +383,7 @@ function MediaChooser({
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
-            <ChevronLeft />
+            <ChevronLeftIcon />
           </Button>
           <span className='tabular'>
             {page} of {pages}
@@ -394,7 +395,7 @@ function MediaChooser({
             disabled={page >= pages}
             onClick={() => setPage(page + 1)}
           >
-            <ChevronRight />
+            <ChevronRightIcon />
           </Button>
         </div>
       )}

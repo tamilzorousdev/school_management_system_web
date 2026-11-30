@@ -1,4 +1,5 @@
-import { DoorOpen, ShieldAlert, UserRoundSearch, UsersRound } from 'lucide-react'
+import { ShieldAlert, UserRoundSearch } from 'lucide-react'
+import { OpenDoorPanelIcon, UsersIcon } from '@/components/common/icon'
 import { StatCard } from '@/components/common/display'
 import { useVisitorsReport, type ReportParams } from '../api-reports'
 import { humanize, minutesText, shortDate } from './report-helpers'
@@ -15,7 +16,7 @@ export function VisitorsReportView({ params }: { params: ReportParams }) {
               label='Visits'
               value={data.visits}
               hint={`${data.people} people · average stay ${minutesText(data.average_visit_minutes)}`}
-              icon={UsersRound}
+              icon={UsersIcon}
             />
             <StatCard
               label='Turned away'
@@ -35,7 +36,7 @@ export function VisitorsReportView({ params }: { params: ReportParams }) {
               label='Inside now'
               value={data.inside_now}
               hint='Checked in and not left yet'
-              icon={DoorOpen}
+              icon={OpenDoorPanelIcon}
               tone='neutral'
             />
           </StatGrid>

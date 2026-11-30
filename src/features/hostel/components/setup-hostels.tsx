@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Building2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BuildingIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -32,7 +32,7 @@ import {
   type HostelStatus,
 } from '../api'
 import { HOSTEL_GENDER, HOSTEL_STATUS, labelOptions } from '../labels'
-import { StaffPicker } from './pickers'
+import { WardenPicker } from './pickers'
 import { FormAlert } from './setup-form-parts'
 import {
   applyApiError,
@@ -85,7 +85,7 @@ export function SetupHostels() {
   const columns: Column<Hostel>[] = [
     {
       key: 'name',
-      header: 'Hostel',
+      header: 'HOSTEL',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate font-bold'>{row.name}</span>
@@ -95,12 +95,12 @@ export function SetupHostels() {
     },
     {
       key: 'gender',
-      header: 'For',
+      header: 'FOR',
       cell: (row) => HOSTEL_GENDER[row.gender],
     },
     {
       key: 'warden',
-      header: 'Warden',
+      header: 'WARDEN',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -113,7 +113,7 @@ export function SetupHostels() {
     },
     {
       key: 'structure',
-      header: 'Blocks · rooms · beds',
+      header: 'BLOCKS · ROOMS · BEDS',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='tabular text-sm'>
@@ -123,7 +123,7 @@ export function SetupHostels() {
     },
     {
       key: 'occupied',
-      header: 'Occupied',
+      header: 'OCCUPIED',
       cell: (row) => (
         <span className='tabular text-sm'>
           {row.occupied_beds}/{row.bed_count}
@@ -132,7 +132,7 @@ export function SetupHostels() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={HOSTEL_STATUS[row.status].tone} dot>
           {HOSTEL_STATUS[row.status].label}
@@ -143,7 +143,7 @@ export function SetupHostels() {
       ? [
           {
             key: 'actions',
-            header: <span className='sr-only'>Actions</span>,
+            header: 'ACTION',
             align: 'right' as const,
             cell: (row: Hostel) => (
               <HostelActions
@@ -169,7 +169,7 @@ export function SetupHostels() {
           </div>
           {canManage && (
             <Button onClick={() => setForm({ hostel: null })}>
-              <Plus />
+              <PlusIcon />
               Add hostel
             </Button>
           )}
@@ -183,12 +183,12 @@ export function SetupHostels() {
           onRetry={() => hostels.refetch()}
           onRowClick={canManage ? (row) => setForm({ hostel: row }) : undefined}
           empty={{
-            icon: Building2,
+            icon: BuildingIcon,
             title: 'No hostels yet',
             description: 'Add the first hostel, then its blocks, floors, room types and rooms.',
             action: canManage ? (
               <Button onClick={() => setForm({ hostel: null })}>
-                <Plus />
+                <PlusIcon />
                 Add hostel
               </Button>
             ) : undefined,
@@ -236,7 +236,11 @@ export function SetupHostels() {
         title='Delete hostel?'
         description={
           deleting
-            ? `${deleting.name} can be deleted only when it has no blocks and no residents.`
+            ? deleting.occupied_beds > 0
+              ? `${deleting.name} still has ${deleting.occupied_beds} occupied ${deleting.occupied_beds === 1 ? 'bed' : 'beds'}. Check out all residents before deleting.`
+              : deleting.block_count > 0
+                ? `This will also remove ${deleting.block_count} ${deleting.block_count === 1 ? 'block' : 'blocks'} and ${deleting.room_count} ${deleting.room_count === 1 ? 'room' : 'rooms'} in ${deleting.name}.`
+                : `${deleting.name} will be permanently removed.`
             : ''
         }
         confirmText='Delete'
@@ -266,16 +270,16 @@ function HostelActions({
           aria-label={`Actions for ${hostel.name}`}
           onClick={(event) => event.stopPropagation()}
         >
-          <MoreHorizontal />
+          <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent onClick={(event) => event.stopPropagation()}>
         <DropdownMenuItem onSelect={onEdit}>
-          <Pencil />
+          <EditIcon />
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem destructive onSelect={onDelete}>
-          <Trash2 />
+          <TrashIcon />
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -448,7 +452,7 @@ function HostelForm({
             control={control}
             name='warden_user_id'
             render={({ field }) => (
-              <StaffPicker
+              <WardenPicker
                 id='hostel-warden'
                 label='Warden'
                 value={field.value}

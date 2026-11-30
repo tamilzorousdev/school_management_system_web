@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Bell, Bus, IdCard, ShieldCheck } from 'lucide-react'
+import { BellIcon, BusFrontIcon, IdCardInfoIcon, ShieldCheckIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -46,7 +46,7 @@ export function ExpiriesTab({ canManage }: { canManage: boolean }) {
         </div>
         {canManage && (
           <Button variant='primary' size='sm' onClick={send} loading={check.isPending}>
-            <Bell className='size-3.5' />
+            <BellIcon className='size-3.5' />
             Send alerts now
           </Button>
         )}
@@ -71,7 +71,7 @@ export function ExpiriesTab({ canManage }: { canManage: boolean }) {
         </div>
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={ShieldCheck}
+          icon={ShieldCheckIcon}
           title='Nothing ends in the next 30 days'
           description='Every bus document and crew document is valid for at least a month.'
         />
@@ -79,7 +79,7 @@ export function ExpiriesTab({ canManage }: { canManage: boolean }) {
         <ul className='grid divide-y'>
           {rows.map((item) => {
             const person = item.staff_id !== null
-            const Icon = person ? IdCard : Bus
+            const Icon = person ? IdCardInfoIcon : BusFrontIcon
             return (
               <li
                 key={`${item.kind}-${item.ref_id}`}

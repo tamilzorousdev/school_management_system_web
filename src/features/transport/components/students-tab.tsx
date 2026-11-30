@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowRightLeft,
-  CircleOff,
-  ListOrdered,
-  Pause,
-  Play,
-  Plus,
-  UsersRound,
-} from 'lucide-react'
-import { TrashIcon } from '@/components/common/icon'
+import { ArrowRightLeft, CircleOff } from 'lucide-react'
+import { ListIcon, PauseIcon, PlayIcon, PlusIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { FormField } from '@/components/common/form-field'
 import { Textarea } from '@/components/ui/input'
@@ -95,7 +87,7 @@ export function StudentsTab({
             aria-label={`Make ${rider.student.full_name}'s bus pass active`}
             onClick={() => void activate(rider)}
           >
-            <Play className='size-3.5' />
+            <PlayIcon className='size-3.5' />
             Activate pass
           </Button>
         ) : (
@@ -105,7 +97,7 @@ export function StudentsTab({
             aria-label={`Put ${rider.student.full_name}'s bus pass on hold`}
             onClick={() => setHolding(rider)}
           >
-            <Pause className='size-3.5' />
+            <PauseIcon className='size-3.5' />
             Hold pass
           </Button>
         )}
@@ -307,14 +299,14 @@ export function StudentsTab({
         {filters.route_id && (
           <Button variant='outline' size='sm' asChild>
             <Link to='/transport/routes/$routeId/students' params={{ routeId: filters.route_id }}>
-              <ListOrdered className='size-3.5' />
+              <ListIcon className='size-3.5' />
               Route list
             </Link>
           </Button>
         )}
         {canManage && (
           <Button variant='primary' size='sm' onClick={() => setAdding(true)}>
-            <Plus className='size-3.5' />
+            <PlusIcon className='size-3.5' />
             Assign student
           </Button>
         )}
@@ -329,14 +321,14 @@ export function StudentsTab({
         sort={{ sort: filters.sort, order: filters.order ?? 'asc' }}
         onSortChange={(next) => onChange(next as Partial<Filters>)}
         empty={{
-          icon: filtered ? CircleOff : UsersRound,
+          icon: filtered ? CircleOff : UsersIcon,
           title: filtered ? 'No students match these filters' : 'No students on the bus yet',
           description: filtered
             ? 'Try another name, or clear the filters.'
             : 'Assign students to a route and stop, or add them from the route builder.',
           action: !filtered && canManage && (
             <Button variant='primary' size='sm' onClick={() => setAdding(true)}>
-              <Plus className='size-3.5' />
+              <PlusIcon className='size-3.5' />
               Assign student
             </Button>
           ),

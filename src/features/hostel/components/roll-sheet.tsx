@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BellRing, CheckCheck, CircleOff, Flag, ListChecks, PartyPopper, Save } from 'lucide-react'
+import { BellRing, CheckCheck, CircleOff, Flag, PartyPopper } from 'lucide-react'
+import { ListIcon, SaveIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { SegmentedControl } from '@/components/common/segmented-control'
@@ -143,23 +144,23 @@ export function RollSheetView({
   const columns: Column<RollEntry>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'room',
-      header: 'Room / bed',
+      header: 'ROOM / BED',
       cell: (row) => <RoomText entry={row} />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       hideBelow: 'lg',
       cell: (row) => <StatusCell entry={row} pending={pending[row.admission_id]} />,
     },
     {
       key: 'mark',
-      header: 'Mark',
+      header: 'MARK',
       cell: (row) => (
         <MarkButtons
           name={row.student.name}
@@ -229,7 +230,7 @@ export function RollSheetView({
           error={sheet.isError ? sheet.error.message : null}
           onRetry={() => sheet.refetch()}
           empty={{
-            icon: unmarked ? CircleOff : ListChecks,
+            icon: unmarked ? CircleOff : ListIcon,
             title: unmarked ? 'Everyone is marked' : 'No residents to mark',
             description: unmarked
               ? 'Turn off "Only unmarked" to see the whole list.'
@@ -265,7 +266,7 @@ export function RollSheetView({
                 Discard
               </Button>
               <Button size='sm' loading={mark.isPending} onClick={() => void save()}>
-                <Save />
+                <SaveIcon />
                 Save {changes.length} {changes.length === 1 ? 'mark' : 'marks'}
               </Button>
             </div>

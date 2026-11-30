@@ -177,6 +177,19 @@ const PRESETS: PresetOption[] = [
   },
 ]
 
+function detectPreset(range: DateRange, todayIso: string): string {
+  if (!range.from) return 'custom'
+  const to = range.to || range.from
+  for (const preset of PRESETS) {
+    if (preset.id === 'custom') continue
+    const expected = preset.getRange(todayIso)
+    if (expected.from === range.from && (expected.to || expected.from) === to) {
+      return preset.id
+    }
+  }
+  return 'custom'
+}
+
 export function DateRangePicker({
   id,
   name,
@@ -203,7 +216,9 @@ export function DateRangePicker({
   const currentRange = value ?? selectedRange
   const [pendingRange, setPendingRange] = React.useState<DateRange>(initialRange)
   const [hoverDate, setHoverDate] = React.useState<string | null>(null)
-  const [activePreset, setActivePreset] = React.useState<string>('last30')
+  const [activePreset, setActivePreset] = React.useState<string>(() =>
+    detectPreset(initialRange, todayIso)
+  )
 
   // Calendar dual-month view state
   const initialDate = parseDate(initialRange.from) || parseDate(todayIso)!
@@ -214,6 +229,7 @@ export function DateRangePicker({
     if (disabled) return
     if (nextOpen) {
       setPendingRange(currentRange)
+      setActivePreset(detectPreset(currentRange, todayIso))
       if (currentRange.from) {
         const p = parseDate(currentRange.from)
         if (p) {
@@ -296,6 +312,7 @@ export function DateRangePicker({
     const empty: DateRange = { from: '', to: '' }
     setSelectedRange(empty)
     setPendingRange(empty)
+    setActivePreset('custom')
     onChange?.(empty)
     setOpen(false)
   }
@@ -564,12 +581,12 @@ export function DateRangePicker({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className="z-50 w-[730px] rounded-xl border border-[#DFE4E1] bg-[#FFFFFF] p-0 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none"
+        className="z-50 w-[730px] overflow-hidden rounded-lg border border-[#DFE4E1] bg-[#FFFFFF] p-0 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none"
       >
-        <div className="flex">
+        <div className="flex min-h-[333px]">
           {/* Left Presets Sidebar */}
-          <div className="w-[160px] shrink-0 border-r border-[#DFE4E1] p-3">
-            <div className="flex flex-col gap-1">
+          <div className="w-[168px] shrink-0 border-r border-[#EDF0EE] bg-[#F5F7F6] px-2 py-3">
+            <div className="flex flex-col gap-0.5">
               {PRESETS.map((preset) => {
                 const isSelected = activePreset === preset.id
                 return (
@@ -592,47 +609,49 @@ export function DateRangePicker({
             </div>
           </div>
 
-          {/* Right Dual Calendar Section */}
-          <div className="flex flex-1 gap-6 p-5">
-            {renderCalendar(viewYear, viewMonth, leftMonthDays, true)}
-            {renderCalendar(nextMonthYear, nextMonthIndex, rightMonthDays, false)}
-          </div>
-        </div>
+          {/* Right Dual Calendar + Footer Section */}
+          <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+            <div className="flex gap-6">
+              {renderCalendar(viewYear, viewMonth, leftMonthDays, true)}
+              {renderCalendar(nextMonthYear, nextMonthIndex, rightMonthDays, false)}
+            </div>
 
-        {/* Bottom Footer */}
-        <div className="flex items-center justify-between border-t border-[#DFE4E1] px-5 py-3">
-          <div className="text-xs text-[#5A6A62]">
-            {pendingRange.from ? (
-              <span>
-                {formatDisplay(pendingRange.from)}
-                {pendingRange.to ? ` – ${formatDisplay(pendingRange.to)}` : ''}
-                {daysCount > 0 ? ` · ${daysCount} day${daysCount > 1 ? 's' : ''}` : ''}
-              </span>
-            ) : (
-              <span>No dates selected</span>
-            )}
-          </div>
+            {/* Bottom Footer */}
+            <div className="flex h-[45px] items-center justify-between gap-2 border-t border-[#EDF0EE] pt-3">
+              <div className="text-[13px] leading-[18px] text-[#535C58]">
+                {pendingRange.from ? (
+                  <span>
+                    {formatDisplay(pendingRange.from)}
+                    {pendingRange.to ? ` – ${formatDisplay(pendingRange.to)}` : ''}
+                    {daysCount > 0 ? ` · ${daysCount} day${daysCount > 1 ? 's' : ''}` : ''}
+                  </span>
+                ) : (
+                  <span>No dates selected</span>
+                )}
+              </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleCancel}
-              className="h-8 border-[#D0D5DD] px-3 font-semibold text-[#344054]"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={!pendingRange.from}
-              onClick={handleApply}
-              className="h-8 px-4 font-semibold text-white"
-            >
-              Apply
-            </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCancel}
+                  className="h-8 gap-1.5 rounded-md border border-[#C6CEC9] bg-[#FFFFFF] px-3 font-semibold text-[#344054] hover:bg-[#F5F7F6]"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={!pendingRange.from}
+                  onClick={handleApply}
+                  className="h-8 gap-1.5 rounded-md bg-[#127D48] px-3 font-semibold text-white hover:bg-[#0f683b]"
+                >
+                  Apply
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </PopoverContent>

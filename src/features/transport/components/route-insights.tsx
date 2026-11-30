@@ -1,4 +1,5 @@
-import { AlertTriangle, Clock, History, ShieldAlert } from 'lucide-react'
+import { History, ShieldAlert } from 'lucide-react'
+import { AlertTriangleIcon, ClockIcon } from '@/components/common/icon'
 import { ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -12,7 +13,7 @@ export function RouteTimingsPanel({ route }: { route: RouteDetail }) {
   return (
     <div className='grid gap-2'>
       <p className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-        <Clock className='size-3.5' />
+        <ClockIcon className='size-3.5' />
         <span className='tabular font-semibold text-foreground'>{routeWindow(route.timings)}</span>
       </p>
       {[...errors, ...warnings].map((item) => (
@@ -24,7 +25,7 @@ export function RouteTimingsPanel({ route }: { route: RouteDetail }) {
               : 'flex items-start gap-1.5 rounded-md bg-warning/10 px-2 py-1.5 text-xs text-warning'
           }
         >
-          <AlertTriangle className='mt-0.5 size-3.5 shrink-0' />
+          <AlertTriangleIcon className='mt-0.5 size-3.5 shrink-0' />
           {item.message}
         </p>
       ))}

@@ -1,15 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  AlertTriangle,
-  Bus,
-  ChevronDown,
-  ChevronRight,
-  CircleOff,
-  IndianRupee,
-  ListOrdered,
-  Wallet,
-} from 'lucide-react'
+import { AlertCircleIcon, AlertTriangleIcon, BusFrontIcon, ChevronDownIcon, ChevronRightIcon, ListIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -73,7 +64,7 @@ export function TransportFeesTab({
       label: 'Bus fee billed',
       value: wholeRupees(totals?.billed ?? 0),
       hint: `${totals?.students ?? 0} students this year`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'primary',
     },
     {
@@ -81,7 +72,7 @@ export function TransportFeesTab({
       label: 'Collected',
       value: wholeRupees(totals?.collected ?? 0),
       hint: 'Bus share of payments received',
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'success',
       active: search.bus_status === 'paid',
       onClick: () => toggleStatus('paid'),
@@ -91,7 +82,7 @@ export function TransportFeesTab({
       label: 'Pending',
       value: wholeRupees(totals?.pending ?? 0),
       hint: 'Billed but not paid yet',
-      icon: Bus,
+      icon: BusFrontIcon,
       tone: totals?.pending ? 'warning' : 'success',
       active: search.bus_status === 'pending',
       onClick: () => toggleStatus('pending'),
@@ -101,7 +92,7 @@ export function TransportFeesTab({
       label: 'Overdue',
       value: wholeRupees(totals?.overdue ?? 0),
       hint: 'Past the due date',
-      icon: AlertTriangle,
+      icon: AlertTriangleIcon,
       tone: totals?.overdue ? 'danger' : 'success',
       active: search.bus_status === 'overdue',
       onClick: () => toggleStatus('overdue'),
@@ -114,7 +105,7 @@ export function TransportFeesTab({
   const columns: Column<TransportFeeRow>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       sortKey: 'name',
       cell: (row) => (
         <span className='grid min-w-0'>
@@ -128,7 +119,7 @@ export function TransportFeesTab({
     },
     {
       key: 'stop',
-      header: 'Route and stop',
+      header: 'ROUTE AND STOP',
       cell: (row) => (
         <span className='grid'>
           <span className='font-semibold'>{row.stop.name}</span>
@@ -141,14 +132,14 @@ export function TransportFeesTab({
     },
     {
       key: 'fee',
-      header: 'A month',
+      header: 'A MONTH',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => <span className='tabular'>{rupees(row.monthly_fee)}</span>,
     },
     {
       key: 'billed',
-      header: 'Billed',
+      header: 'BILLED',
       sortKey: 'billed',
       align: 'right',
       hideBelow: 'xl',
@@ -156,14 +147,14 @@ export function TransportFeesTab({
     },
     {
       key: 'paid',
-      header: 'Paid',
+      header: 'PAID',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <span className='tabular'>{rupees(row.paid)}</span>,
     },
     {
       key: 'pending',
-      header: 'Pending',
+      header: 'PENDING',
       sortKey: 'pending',
       align: 'right',
       cell: (row) => (
@@ -174,7 +165,7 @@ export function TransportFeesTab({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <span className='grid gap-0.5'>
           <Badge tone={TRANSPORT_FEE_STATUS[row.status].tone}>
@@ -191,11 +182,11 @@ export function TransportFeesTab({
   ]
 
   return (
-    <div className='grid gap-6'>
+    <div className='grid gap-4'>
       <InsightCards items={cards} loading={summary.isPending} />
 
       <Card className='overflow-hidden'>
-        <div className='border-b px-4 py-3 sm:px-5'>
+        <div className='border-b px-4 py-3'>
           <h2 className='font-bold'>Route-wise and stop-wise</h2>
           <p className='text-xs text-muted-foreground'>
             This year’s bus fee per route. Open a route to see each stop. Pick a route or stop to
@@ -212,7 +203,7 @@ export function TransportFeesTab({
           </div>
         ) : routes.length === 0 ? (
           <EmptyState
-            icon={Bus}
+            icon={BusFrontIcon}
             title='No routes yet'
             description='Set up routes and stops in Buses and routes first.'
           />
@@ -238,7 +229,7 @@ export function TransportFeesTab({
                         )
                       }
                     >
-                      {expanded ? <ChevronDown /> : <ChevronRight />}
+                      {expanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
                     </Button>
                     <button
                       type='button'
@@ -259,7 +250,7 @@ export function TransportFeesTab({
                         params={{ routeId: route.id }}
                         aria-label={`Student list of ${route.code}`}
                       >
-                        <ListOrdered />
+                        <ListIcon />
                       </Link>
                     </Button>
                   </div>
@@ -297,6 +288,14 @@ export function TransportFeesTab({
       </Card>
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Students on the bus</h2>
+          {list.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {list.data.total} {list.data.total === 1 ? 'student' : 'students'}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={list.data ? `${list.data.total} students` : ''}
           onClear={
@@ -316,6 +315,8 @@ export function TransportFeesTab({
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Student name or admission no.'
             label='Search students on the bus'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='bus-fee-route'
@@ -364,18 +365,20 @@ export function TransportFeesTab({
           sort={{ sort: search.sort, order: search.order ?? 'asc' }}
           onSortChange={(next) => onChange(next as Partial<FeesSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Bus,
+            icon: filtered ? AlertCircleIcon : BusFrontIcon,
             title: filtered ? 'No students match these filters' : 'No students on the bus yet',
             description: filtered
               ? 'Try another name, or clear the filters.'
               : 'Assign students to a route and stop in Buses and routes.',
           }}
           card={(row) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='grid min-w-0'>
-                  <span className='truncate font-bold'>{row.student.full_name}</span>
-                  <span className='truncate text-xs text-muted-foreground'>
+                  <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                    {row.student.full_name}
+                  </span>
+                  <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                     {row.stop.name} · {row.route.name}
                   </span>
                 </span>
@@ -383,7 +386,7 @@ export function TransportFeesTab({
                   {TRANSPORT_FEE_STATUS[row.status].label}
                 </Badge>
               </div>
-              <span className='tabular text-xs text-muted-foreground'>
+              <span className='tabular text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                 {rupees(row.monthly_fee)} a month · billed {rupees(row.billed)} · paid{' '}
                 {rupees(row.paid)}
               </span>

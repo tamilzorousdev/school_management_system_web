@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { IndianRupee } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -109,7 +109,7 @@ function TicketBody({ ticket }: { ticket: TicketDetail }) {
           className='justify-self-start'
           onClick={() => setCharging(true)}
         >
-          <IndianRupee />
+          <RupeeCircleIcon />
           Charge damage to resident
         </Button>
       )}

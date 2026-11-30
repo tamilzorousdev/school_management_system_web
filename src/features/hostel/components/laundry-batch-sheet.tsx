@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCircle2, PackageCheck, Pencil, Save, Shirt, Truck } from 'lucide-react'
+import { PackageCheck, Shirt, Truck } from 'lucide-react'
+import { CheckCircleIcon, EditIcon, SaveIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DetailList, ErrorState } from '@/components/common/display'
@@ -128,24 +129,24 @@ function LaundryBody({ batch }: { batch: LaundryDetail }) {
   const columns: Column<LaundryItem>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.bed ?? undefined} />,
     },
     {
       key: 'given',
-      header: 'Gave',
+      header: 'GAVE',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.items_given}</span>,
     },
     {
       key: 'returned',
-      header: 'Back',
+      header: 'BACK',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.items_returned ?? '—'}</span>,
     },
     {
       key: 'missing',
-      header: 'Missing',
+      header: 'MISSING',
       cell: (row) => <MissingCell item={row} />,
     },
   ]
@@ -166,7 +167,7 @@ function LaundryBody({ batch }: { batch: LaundryDetail }) {
           {batch.status === 'collected' && (
             <>
               <Button size='sm' variant='outline' onClick={startEdit}>
-                <Pencil />
+                <EditIcon />
                 Edit items
               </Button>
               <Button size='sm' onClick={() => setMove('sent')}>
@@ -187,7 +188,7 @@ function LaundryBody({ batch }: { batch: LaundryDetail }) {
           )}
           {batch.status === 'returned' && (
             <Button size='sm' onClick={() => setMove('close')}>
-              <CheckCircle2 />
+              <CheckCircleIcon />
               Close batch
             </Button>
           )}
@@ -241,7 +242,7 @@ function LaundryBody({ batch }: { batch: LaundryDetail }) {
               loading={saveItems.isPending}
               onClick={() => void submitItems()}
             >
-              <Save />
+              <SaveIcon />
               Save items
             </Button>
           </div>

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { CheckIcon } from '@/components/common/icon'
 import { cn } from '@/lib/utils'
 
 export function CheckChips<T extends string>({
@@ -44,7 +44,7 @@ export function CheckChips<T extends string>({
               invalid && !checked && 'border-destructive/60'
             )}
           >
-            <Check className={cn('size-3.5', !checked && 'opacity-0')} />
+            <CheckIcon className={cn('size-3.5', !checked && 'opacity-0')} />
             {option.label}
           </button>
         )

@@ -1,14 +1,6 @@
 import { useState } from 'react'
-import {
-  CheckCircle2,
-  CircleAlert,
-  Copy,
-  FileImage,
-  FileVideo,
-  Loader2,
-  RotateCcw,
-  UploadCloud,
-} from 'lucide-react'
+import { Copy, FileImage, FileVideo, RotateCcw } from 'lucide-react'
+import { AlertCircleIcon, CheckCircleIcon, LoaderIcon, UploadIcon } from '@/components/common/icon'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { alerts } from '@/lib/alerts'
@@ -67,7 +59,7 @@ export function UploadPanel({
         )}
       >
         <span className='grid size-11 place-items-center rounded-full bg-primary/10 text-primary'>
-          <UploadCloud className='size-5' aria-hidden />
+          <UploadIcon className='size-5' aria-hidden />
         </span>
         <span className='text-sm font-semibold'>
           Drop photos and videos here, or{' '}
@@ -180,7 +172,7 @@ function StateIcon({ task }: { task: UploadTask }) {
   if (task.state === 'uploading')
     return (
       <span className='tabular inline-flex shrink-0 items-center gap-1 text-xs text-primary'>
-        <Loader2 className='size-3.5 animate-spin' aria-hidden />
+        <LoaderIcon className='size-3.5 animate-spin' aria-hidden />
         {Math.round(task.progress * 100)}%
       </span>
     )
@@ -189,7 +181,7 @@ function StateIcon({ task }: { task: UploadTask }) {
   if (task.state === 'accepted')
     return (
       <span className='inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-success'>
-        <CheckCircle2 className='size-3.5' aria-hidden />
+        <CheckCircleIcon className='size-3.5' aria-hidden />
         Added
       </span>
     )
@@ -202,7 +194,7 @@ function StateIcon({ task }: { task: UploadTask }) {
     )
   return (
     <span className='inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-destructive'>
-      <CircleAlert className='size-3.5' aria-hidden />
+      <AlertCircleIcon className='size-3.5' aria-hidden />
       {task.state === 'rejected' ? 'Skipped' : 'Failed'}
     </span>
   )

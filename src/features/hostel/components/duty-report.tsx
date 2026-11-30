@@ -1,4 +1,4 @@
-import { BarChart3 } from 'lucide-react'
+import { ChartBarIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { ListToolbar } from '@/components/common/list-toolbar'
@@ -31,18 +31,18 @@ export function DutyReportTab({
   const columns: Column<DutyReportRow>[] = [
     {
       key: 'name',
-      header: 'Staff',
+      header: 'STAFF',
       cell: (row) => <span className='font-semibold'>{row.user_name}</span>,
     },
     {
       key: 'scheduled',
-      header: 'Duties',
+      header: 'DUTIES',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.scheduled}</span>,
     },
     {
       key: 'attended',
-      header: 'Attended',
+      header: 'ATTENDED',
       align: 'right',
       cell: (row) => (
         <span className='tabular'>
@@ -55,13 +55,13 @@ export function DutyReportTab({
     },
     {
       key: 'late',
-      header: 'Late',
+      header: 'LATE',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.late}</span>,
     },
     {
       key: 'absent',
-      header: 'Absent',
+      header: 'ABSENT',
       align: 'right',
       cell: (row) => (
         <span className={row.absent ? 'tabular font-semibold text-destructive' : 'tabular'}>
@@ -71,7 +71,7 @@ export function DutyReportTab({
     },
     {
       key: 'average',
-      header: 'Avg. late',
+      header: 'AVG. LATE',
       align: 'right',
       hideBelow: 'lg',
       cell: (row) => (
@@ -84,6 +84,9 @@ export function DutyReportTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Duty report</h2>
+      </div>
       <ListToolbar
         summary={report.data ? `${rows.length} staff` : ''}
         onClear={from || to ? () => onRangeChange({ from: undefined, to: undefined }) : undefined}
@@ -115,12 +118,12 @@ export function DutyReportTab({
         error={report.isError ? report.error.message : null}
         onRetry={() => report.refetch()}
         empty={{
-          icon: BarChart3,
+          icon: ChartBarIcon,
           title: 'No duties in this period',
           description: 'Pick another date range or put staff on the roster.',
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-center justify-between gap-2'>
               <span className='font-semibold'>{row.user_name}</span>
               <Badge tone={percentTone(attendance(row))}>{attendance(row)}% attended</Badge>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { studentsApi } from '@/features/students/api'
+import { usersApi } from '@/features/users/api'
 import { useDebouncedValue } from '@/hooks/use-debounce'
 import { cn } from '@/lib/utils'
 import { hostelApi, useAvailableBeds, useBlocks, useHostels, useRoomTypes } from '../api'
@@ -272,6 +273,61 @@ export function StudentPicker(props: PickerProps) {
       onSearch={setQuery}
       searchPlaceholder='Search student name or admission number'
       emptyText='No students found'
+    />
+  )
+}
+
+export function WardenPicker(props: PickerProps) {
+  const [query, setQuery] = useState('')
+  const search = useDebouncedValue(query.trim(), 300)
+  const users = useQuery({
+    queryKey: ['users', 'list', { page: 1, limit: 50, status: 'active', search, wardenPicker: true }],
+    queryFn: async () => {
+      const [wardens, assistants] = await Promise.all([
+        usersApi.list({
+          page: 1,
+          limit: 50,
+          status: 'active',
+          role: 'WARDEN',
+          search: search || undefined,
+        }),
+        usersApi.list({
+          page: 1,
+          limit: 50,
+          status: 'active',
+          role: 'ASSISTANT_WARDEN',
+          search: search || undefined,
+        }),
+      ])
+      const seen = new Set<number>()
+      const items = [...wardens.items, ...assistants.items].filter((item) => {
+        if (seen.has(item.id)) return false
+        seen.add(item.id)
+        return true
+      })
+      return { items }
+    },
+    placeholderData: keepPreviousData,
+    meta: { silent: true },
+  })
+  const options = (users.data?.items ?? []).map((item) => ({
+    value: String(item.id),
+    label: item.name,
+    hint: [
+      item.roles.map((role) => role.name).join(', '),
+      item.mobile,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }))
+  return (
+    <SearchCombobox
+      {...props}
+      options={options}
+      loading={users.isFetching}
+      onSearch={setQuery}
+      searchPlaceholder='Search active wardens'
+      emptyText='No active warden or assistant warden found'
     />
   )
 }

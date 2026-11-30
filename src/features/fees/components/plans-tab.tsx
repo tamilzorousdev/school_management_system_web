@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ClipboardCheck, Copy, FilePlus2, Layers, Pencil, Plus, Tags } from 'lucide-react'
+import { ClipboardCheck, Copy, FilePlus2, Layers, Tags } from 'lucide-react'
+import { EditIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -45,34 +46,34 @@ export function PlansTab({
   const columns: Column<FeePlanSummary>[] = [
     {
       key: 'class',
-      header: 'Class',
+      header: 'CLASS',
       cell: (row) => <span className='font-bold'>Class {row.class_name}</span>,
     },
     {
       key: 'students',
-      header: 'Students',
+      header: 'STUDENTS',
       align: 'right',
       cell: (row) => <span className='tabular'>{row.student_count}</span>,
     },
     {
       key: 'installments',
-      header: 'Installments',
+      header: 'INSTALLMENTS',
       cell: (row) => <Installments row={row} />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <PlanState row={row} />,
     },
     {
       key: 'total',
-      header: 'Year total',
+      header: 'YEAR TOTAL',
       align: 'right',
       cell: (row) => <span className='tabular font-bold'>{rupees(row.total)}</span>,
     },
     {
       key: 'actions',
-      header: '',
+      header: 'ACTION',
       align: 'right',
       cell: (row) =>
         canOpen && (
@@ -90,7 +91,7 @@ export function PlansTab({
             {access.approve && row.draft_status === 'pending_approval' ? (
               <ClipboardCheck />
             ) : (
-              <Pencil />
+              <EditIcon />
             )}
             {actionLabel(row, access)}
           </Button>
@@ -106,7 +107,7 @@ export function PlansTab({
             <h2 className='font-bold'>Fee heads</h2>
             {access.configure && (
               <Button size='sm' variant='outline' onClick={() => setHead('new')}>
-                <Plus />
+                <PlusIcon />
                 Add head
               </Button>
             )}
@@ -153,7 +154,7 @@ export function PlansTab({
                       aria-label={`Edit ${item.name}`}
                       onClick={() => setHead(item)}
                     >
-                      <Pencil />
+                      <EditIcon />
                     </Button>
                   )}
                 </li>
@@ -214,12 +215,14 @@ export function PlansTab({
             description: 'Add classes in School setup first.',
           }}
           card={(row) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-center justify-between gap-2'>
-                <span className='font-bold'>Class {row.class_name}</span>
+                <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  Class {row.class_name}
+                </span>
                 <span className='tabular text-sm font-bold'>{rupees(row.total)}</span>
               </div>
-              <span className='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+              <span className='flex flex-wrap items-center gap-2 text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                 {row.student_count} students
                 <PlanState row={row} />
               </span>

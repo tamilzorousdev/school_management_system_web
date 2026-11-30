@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, Plus, UtensilsCrossed, XCircle } from 'lucide-react'
+import { CircleOff, UtensilsCrossed, XCircle } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
@@ -93,12 +94,12 @@ export function MessSkipsView({
   const columns: Column<MessSkip>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.hostel_name} />,
     },
     {
       key: 'dates',
-      header: 'Days',
+      header: 'DAYS',
       cell: (row) => (
         <span className='text-sm whitespace-nowrap'>
           {row.from_date === row.to_date
@@ -109,7 +110,7 @@ export function MessSkipsView({
     },
     {
       key: 'meals',
-      header: 'Meals',
+      header: 'MEALS',
       cell: (row) => (
         <div className='flex flex-wrap gap-1'>
           {row.meals.map((meal) => (
@@ -122,7 +123,7 @@ export function MessSkipsView({
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='line-clamp-2 text-sm text-muted-foreground'>{row.reason ?? '—'}</span>
@@ -130,7 +131,7 @@ export function MessSkipsView({
     },
     {
       key: 'source',
-      header: 'Asked by',
+      header: 'ASKED BY',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
@@ -147,6 +148,9 @@ export function MessSkipsView({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Meal skips</h2>
+      </div>
       <ListToolbar
         summary={skips.data ? `${skips.data.total} skips` : ''}
         onClear={
@@ -204,13 +208,13 @@ export function MessSkipsView({
           action:
             canEdit && !filtered ? (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 Add meal skip
               </Button>
             ) : undefined,
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <StudentCell student={row.student} extra={row.hostel_name} />
               {statusBadge(row)}

@@ -1,4 +1,5 @@
-import { CalendarX, MessageSquareText, Utensils, UtensilsCrossed } from 'lucide-react'
+import { CalendarX, Utensils, UtensilsCrossed } from 'lucide-react'
+import { MessageIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { useMessReport, type MessMeal, type ReportParams } from '../api-reports'
@@ -11,27 +12,27 @@ const rating = (value: number | null) => (value === null ? '—' : `${value}/5`)
 const columns: Column<MessMeal>[] = [
   {
     key: 'meal',
-    header: 'Meal',
+    header: 'MEAL',
     cell: (row) => <span className='font-semibold'>{MEAL[row.meal] ?? row.meal}</span>,
   },
   { key: 'ate', header: 'Ate', align: 'right', cell: (row) => row.ate },
   { key: 'skipped', header: 'Skipped', align: 'right', cell: (row) => row.skipped },
   {
     key: 'percent',
-    header: 'Ate %',
+    header: 'ATE %',
     align: 'right',
     cell: (row) => <span className='font-semibold'>{percent(row.ate_percent)}</span>,
   },
   {
     key: 'requests',
-    header: 'Skip requests',
+    header: 'SKIP REQUESTS',
     align: 'right',
     hideBelow: 'lg',
     cell: (row) => row.skip_requests,
   },
   {
     key: 'feedback',
-    header: 'Feedback',
+    header: 'FEEDBACK',
     align: 'right',
     cell: (row) => `${rating(row.feedback_average)} (${row.feedback_count})`,
   },
@@ -62,7 +63,7 @@ export function MessReportView({ params }: { params: ReportParams }) {
               label='Feedback'
               value={rating(data.feedback_average)}
               hint={`${data.feedback_count} ratings`}
-              icon={MessageSquareText}
+              icon={MessageIcon}
               tone='neutral'
             />
             <StatCard

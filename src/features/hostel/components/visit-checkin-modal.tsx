@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Ban, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react'
+import { Ban, ShieldAlert, ShieldQuestion } from 'lucide-react'
+import { ShieldCheckIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
@@ -191,7 +191,6 @@ export function VisitCheckInModal({ onClose }: { onClose: () => void }) {
           ) : (
             <Button type='submit' form={FORM_ID} loading={save.isPending}>
               Check in
-              <Kbd id='modal.submit' inverted />
             </Button>
           )}
         </DialogFooter>
@@ -378,7 +377,7 @@ function LookupResult({ lookup }: { lookup: LookupState | null }) {
   }
   if (data.known) {
     return (
-      <InfoNote tone='success' icon={ShieldCheck}>
+      <InfoNote tone='success' icon={ShieldCheckIcon}>
         <span className='font-semibold'>
           Known: {data.known_name ?? 'registered contact'}
           {data.known_relation ? ` (${data.known_relation})` : ''}.

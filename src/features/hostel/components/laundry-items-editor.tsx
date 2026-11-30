@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import type { ComboboxOption } from '@/components/common/combobox'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -87,7 +87,7 @@ export function LaundryItemsEditor({
           />
         </div>
         <Button type='button' variant='outline' onClick={add}>
-          <Plus />
+          <PlusIcon />
           Add
         </Button>
         {note && (
@@ -133,7 +133,7 @@ export function LaundryItemsEditor({
                   aria-label={`Remove ${row.name}`}
                   onClick={() => onChange(rows.filter((_item, at) => at !== index))}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                 </Button>
               </li>
             ))}

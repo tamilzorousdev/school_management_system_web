@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCircle2, History, TriangleAlert } from 'lucide-react'
+import { History } from 'lucide-react'
+import { AlertTriangleIcon, CheckCircleIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -67,26 +68,26 @@ export function AuditTab({
   const columns: Column<FeeAuditLog>[] = [
     {
       key: 'when',
-      header: 'When',
+      header: 'WHEN',
       sortKey: 'created_at',
       cell: (row) => <span className='tabular'>{formatDateTime(row.created_at)}</span>,
     },
-    { key: 'what', header: 'What', cell: subject },
+    { key: 'what', header: 'WHAT', cell: subject },
     {
       key: 'action',
-      header: 'Change',
+      header: 'CHANGE',
       cell: (row) => (
         <Badge tone={AUDIT_ACTIONS[row.action].tone}>{AUDIT_ACTIONS[row.action].label}</Badge>
       ),
     },
     {
       key: 'user',
-      header: 'By',
+      header: 'BY',
       cell: (row) => row.user?.name ?? <span className='text-muted-foreground'>Automatic</span>,
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='line-clamp-2 text-muted-foreground'>{row.reason ?? '—'}</span>
@@ -125,6 +126,8 @@ export function AuditTab({
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Reason or person'
             label='Search the audit log'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='audit-entity-filter'
@@ -222,7 +225,7 @@ function BalanceCheck({ onOpenInvoice }: { onOpenInvoice: (invoiceId: number) =>
   if (!mismatches.length) {
     return (
       <Card className='flex items-center gap-3 px-4 py-3'>
-        <CheckCircle2 className='size-5 shrink-0 text-success' />
+        <CheckCircleIcon className='size-5 shrink-0 text-success' />
         <span className='text-sm'>
           <span className='font-semibold'>Balances check out.</span>{' '}
           <span className='text-muted-foreground'>
@@ -235,7 +238,7 @@ function BalanceCheck({ onOpenInvoice }: { onOpenInvoice: (invoiceId: number) =>
   return (
     <Card className='grid gap-3 border-destructive/40 px-4 py-3'>
       <div className='flex items-center gap-3'>
-        <TriangleAlert className='size-5 shrink-0 text-destructive' />
+        <AlertTriangleIcon className='size-5 shrink-0 text-destructive' />
         <span className='text-sm'>
           <span className='font-semibold text-destructive'>
             {mismatches.length === 1

@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { BedDouble, ListChecks, Settings2 } from 'lucide-react'
+import { BedDouble } from 'lucide-react'
+import { ListIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
@@ -71,7 +72,7 @@ export function RollCallPage() {
       <Page>
         {header}
         <EmptyState
-          icon={ListChecks}
+          icon={ListIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -92,7 +93,7 @@ export function RollCallPage() {
             can(me, 'hostel.manage') ? (
               <Button asChild>
                 <Link to='/hostel/setup' search={{ tab: 'hostels' }}>
-                  <Settings2 />
+                  <SettingsSlidersIcon />
                   Set up the hostel
                 </Link>
               </Button>
@@ -193,7 +194,7 @@ export function RollCallPage() {
             />
           ) : (
             <EmptyState
-              icon={ListChecks}
+              icon={ListIcon}
               title='Choose a hostel'
               description='Pick the hostel to take roll call for.'
             />

@@ -1,15 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useBlocker, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  ListOrdered,
-  Pencil,
-  RotateCcw,
-  Save,
-  Route as RouteIcon,
-  UsersRound,
-} from 'lucide-react'
+import { ArrowLeft, RotateCcw } from 'lucide-react'
+import { EditIcon, ListIcon, RoutePathIcon, SaveIcon, UsersIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ErrorState } from '@/components/common/display'
@@ -314,13 +307,13 @@ export function RouteBuilderPage() {
                   })
                 }
               >
-                <UsersRound />
+                <UsersIcon />
                 Student list
               </Button>
             )}
             {canManage && data && (
               <Button variant='outline' onClick={() => setEditingRoute(true)}>
-                <Pencil />
+                <EditIcon />
                 Edit route
               </Button>
             )}
@@ -361,7 +354,7 @@ export function RouteBuilderPage() {
           <div className='grid gap-3 border-b px-4 py-3'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
               <h2 className='flex items-center gap-2 font-bold'>
-                <RouteIcon className='size-4 text-primary' />
+                <RoutePathIcon className='size-4 text-primary' />
                 Stops
               </h2>
               {dirty ? (
@@ -418,7 +411,7 @@ export function RouteBuilderPage() {
                   disabled={!dirty || busy !== null}
                   loading={busy === 'save'}
                 >
-                  <Save />
+                  <SaveIcon />
                   Save stops
                 </Button>
                 <Button
@@ -427,7 +420,7 @@ export function RouteBuilderPage() {
                   disabled={draft.length < 2 || busy !== null}
                   loading={busy === 'order'}
                 >
-                  <ListOrdered />
+                  <ListIcon />
                   Auto order
                 </Button>
                 {dirty && (

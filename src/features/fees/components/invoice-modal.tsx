@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, BadgePercent, CalendarClock, FileDown, IndianRupee, Undo2 } from 'lucide-react'
+import { Ban, BadgePercent, Undo2 } from 'lucide-react'
+import { CalendarIcon, DownloadIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
@@ -82,7 +83,7 @@ export function InvoiceModal({
   const footer = data ? (
     <DialogFooter className='flex-wrap gap-2'>
       <Button variant='outline' className='sm:mr-auto' onClick={() => openInvoicePdf(data.id)}>
-        <FileDown />
+        <DownloadIcon />
         Invoice PDF
       </Button>
       {open && access.adjust && data.paid === 0 && !waiting('cancel') && (
@@ -106,7 +107,7 @@ export function InvoiceModal({
       )}
       {open && access.adjust && data.balance > 0 && !waiting('reschedule') && (
         <Button variant='outline' onClick={() => setRescheduling(true)}>
-          <CalendarClock />
+          <CalendarIcon />
           Due date
         </Button>
       )}
@@ -124,7 +125,7 @@ export function InvoiceModal({
       )}
       {open && access.collect && data.balance > 0 && (
         <Button onClick={() => onRecordPayment(data)}>
-          <IndianRupee />
+          <RupeeCircleIcon />
           Record payment
         </Button>
       )}

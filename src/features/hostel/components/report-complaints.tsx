@@ -1,4 +1,5 @@
-import { ClipboardList, DoorClosed, IndianRupee, Star, Timer, Wrench } from 'lucide-react'
+import { ClipboardList, DoorClosed } from 'lucide-react'
+import { RupeeCircleIcon, StarIcon, TimerIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { StatCard } from '@/components/common/display'
 import { rupees } from '@/features/fees/labels'
 import { useComplaintsReport, type ReportCount, type ReportParams } from '../api-reports'
@@ -44,28 +45,28 @@ export function ComplaintsReportView({ params }: { params: ReportParams }) {
                 label='Resolved on time'
                 value={percent(complaints.sla_met_percent)}
                 hint={`Average ${decimal(complaints.average_resolution_hours, ' h')} to resolve`}
-                icon={Timer}
+                icon={TimerIcon}
                 tone='success'
               />
               <StatCard
                 label='Parent rating'
                 value={complaints.average_rating === null ? '—' : `${complaints.average_rating}/5`}
                 hint={`${complaints.rated} complaints rated`}
-                icon={Star}
+                icon={StarIcon}
                 tone='neutral'
               />
               <StatCard
                 label='Maintenance tickets'
                 value={tickets.total}
                 hint={`${tickets.open} still open · ${tickets.done} done`}
-                icon={Wrench}
+                icon={WrenchToolsIcon}
                 tone={tickets.open > 0 ? 'warning' : 'primary'}
               />
               <StatCard
                 label='Maintenance cost'
                 value={rupees(tickets.total_cost)}
                 hint={`Average ${decimal(tickets.average_days_to_done, ' days')} to finish`}
-                icon={IndianRupee}
+                icon={RupeeCircleIcon}
                 tone='neutral'
               />
               <StatCard

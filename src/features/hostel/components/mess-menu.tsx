@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CalendarHeart, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { CalendarHeart, RotateCcw } from 'lucide-react'
+import { PlusIcon, SaveIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
@@ -212,7 +213,7 @@ function MenuGrid({
                 loading={save.isPending}
                 onClick={() => void submit()}
               >
-                <Save />
+                <SaveIcon />
                 Save menu
               </Button>
             </div>
@@ -244,7 +245,7 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
   const columns: Column<MessOverride>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: 'DATE',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{formatDate(row.menu_date)}</span>
@@ -254,12 +255,12 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
     },
     {
       key: 'items',
-      header: 'Menu',
+      header: 'MENU',
       cell: (row) => <OverrideItems row={row} />,
     },
     {
       key: 'scope',
-      header: 'For',
+      header: 'FOR',
       hideBelow: 'lg',
       cell: (row) => (
         <Badge tone={row.hostel_id ? 'info' : 'neutral'}>{row.hostel_name ?? 'All hostels'}</Badge>
@@ -277,7 +278,7 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
             aria-label={`Remove the ${MEAL[row.meal]} change on ${formatDate(row.menu_date)}`}
             onClick={() => setRemoving(row)}
           >
-            <Trash2 />
+            <TrashIcon />
           </Button>
         ) : null,
     },
@@ -294,7 +295,7 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
         </div>
         {canEdit && (
           <Button size='sm' variant='outline' className='ml-auto' onClick={() => setAdding(true)}>
-            <Plus />
+            <PlusIcon />
             Add date menu
           </Button>
         )}
@@ -329,7 +330,7 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
                   aria-label='Remove this menu change'
                   onClick={() => setRemoving(row)}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                 </Button>
               )}
             </div>

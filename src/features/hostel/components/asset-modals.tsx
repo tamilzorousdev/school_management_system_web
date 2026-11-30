@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Plus, Trash2 } from 'lucide-react'
+import { CheckCircleIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -383,7 +383,7 @@ export function ApplyAssetsModal({
     >
       {result ? (
         <p className='flex items-center gap-2 text-sm font-semibold'>
-          <CheckCircle2 className='size-4 text-success' />
+          <CheckCircleIcon className='size-4 text-success' />
           {result.added} {result.added === 1 ? 'item' : 'items'} added across {result.rooms}{' '}
           {result.rooms === 1 ? 'room' : 'rooms'}
         </p>
@@ -490,7 +490,7 @@ function ApplyAssetsForm({
             disabled={fields.length >= 30}
             onClick={() => append({ item_name: '', quantity: '1' })}
           >
-            <Plus />
+            <PlusIcon />
             Add item
           </Button>
         </div>
@@ -534,7 +534,7 @@ function ApplyAssetsForm({
                 disabled={fields.length === 1}
                 onClick={() => remove(index)}
               >
-                <Trash2 />
+                <TrashIcon />
               </Button>
             </li>
           ))}

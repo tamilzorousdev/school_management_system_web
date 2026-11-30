@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, BedDouble } from 'lucide-react'
+import { BedDouble } from 'lucide-react'
+import { ArrowRightIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -64,7 +65,7 @@ export function StudentHostelTab({ studentId }: { studentId: number }) {
                   search={{ tab: 'overview' }}
                 >
                   Open resident
-                  <ArrowRight />
+                  <ArrowRightIcon />
                 </Link>
               </Button>
             }

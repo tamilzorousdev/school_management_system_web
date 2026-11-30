@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BedSingle, CheckCircle2, LogOut, Pencil } from 'lucide-react'
+import { BedSingle } from 'lucide-react'
+import { CheckCircleIcon, EditIcon, LogOutIcon } from '@/components/common/icon'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -122,12 +123,12 @@ function HealthLogBody({ log }: { log: HealthLog }) {
       {canEdit && open && (
         <div className='flex flex-wrap gap-2'>
           <Button size='sm' variant='outline' onClick={() => setEditing(true)}>
-            <Pencil />
+            <EditIcon />
             Edit
           </Button>
           {log.in_sick_bay ? (
             <Button size='sm' variant='outline' onClick={() => setAction('discharge')}>
-              <LogOut />
+              <LogOutIcon />
               Discharge from sick bay
             </Button>
           ) : (
@@ -142,7 +143,7 @@ function HealthLogBody({ log }: { log: HealthLog }) {
             </Button>
           )}
           <Button size='sm' onClick={() => setAction('close')}>
-            <CheckCircle2 />
+            <CheckCircleIcon />
             Close record
           </Button>
         </div>

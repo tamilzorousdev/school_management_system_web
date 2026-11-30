@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { StarIcon } from '@/components/common/icon'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { TicketUpdate } from '../api'
@@ -9,7 +9,7 @@ export function RatingStars({ rating }: { rating: number | null }) {
   return (
     <span className='inline-flex items-center gap-0.5' aria-label={`Rated ${rating} out of 5`}>
       {Array.from({ length: 5 }, (_, index) => (
-        <Star
+        <StarIcon
           key={index}
           className={cn(
             'size-3.5',

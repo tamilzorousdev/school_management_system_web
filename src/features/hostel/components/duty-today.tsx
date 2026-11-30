@@ -1,14 +1,6 @@
 import { useState } from 'react'
-import {
-  AlarmClock,
-  CalendarCheck,
-  LogIn,
-  LogOut,
-  MoonStar,
-  Repeat2,
-  UserRoundX,
-  Users,
-} from 'lucide-react'
+import { AlarmClock, CalendarCheck, LogIn, MoonStar, Repeat2, UserRoundX } from 'lucide-react'
+import { LogOutIcon, UsersIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { Badge } from '@/components/ui/badge'
@@ -47,17 +39,17 @@ export function DutyTodayTab({ hostelId, canManage }: { hostelId?: number; canMa
   const columns: Column<RosterRow>[] = [
     {
       key: 'staff',
-      header: 'Staff',
+      header: 'STAFF',
       cell: (row) => <StaffCell row={row} />,
     },
     {
       key: 'shift',
-      header: 'Shift',
+      header: 'SHIFT',
       cell: (row) => <ShiftCell row={row} />,
     },
     {
       key: 'place',
-      header: 'Where',
+      header: 'WHERE',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
@@ -70,12 +62,12 @@ export function DutyTodayTab({ hostelId, canManage }: { hostelId?: number; canMa
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <DutyStatus row={row} />,
     },
     {
       key: 'times',
-      header: 'In / out',
+      header: 'IN / OUT',
       hideBelow: 'xl',
       cell: (row) => <InOut row={row} />,
     },
@@ -120,7 +112,7 @@ export function DutyTodayTab({ hostelId, canManage }: { hostelId?: number; canMa
           error={board.isError ? board.error.message : null}
           onRetry={() => board.refetch()}
           empty={{
-            icon: Users,
+            icon: UsersIcon,
             title: 'Nobody is on duty today',
             description: 'Put staff on the roster to see them here.',
           }}
@@ -261,7 +253,7 @@ function MyDutyCard() {
                       loading={checkOut.isPending && checkOut.variables === row.id}
                       onClick={() => void run(row, 'out')}
                     >
-                      <LogOut />
+                      <LogOutIcon />
                       Check out
                     </Button>
                   )}

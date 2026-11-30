@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { Calculator, ReceiptIndianRupee } from 'lucide-react'
+import { Calculator } from 'lucide-react'
+import { EyeIcon, ReceiptIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FormField } from '@/components/common/form-field'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Badge } from '@/components/ui/badge'
+import type { BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { alerts } from '@/lib/alerts'
 import { recentMonths } from '@/features/attendance/labels'
 import { fieldErrorsOf } from '@/features/setup/form-actions'
@@ -15,6 +17,12 @@ import { RUN_STATUS, daysText, rupees, staffText } from '../labels'
 import { RunDetail } from './run-detail'
 
 const LIMIT = 20
+
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
 
 export function RunsTab({
   runId,
@@ -60,49 +68,91 @@ export function RunsTab({
   }
 
   const statusBadge = (run: PayrollRun) => (
-    <Badge tone={RUN_STATUS[run.status].tone}>{RUN_STATUS[run.status].label}</Badge>
+    <StatusPill tone={toPillTone(RUN_STATUS[run.status].tone)} label={RUN_STATUS[run.status].label} />
   )
 
   const columns: Column<PayrollRun>[] = [
     {
       key: 'month',
-      header: 'Month',
-      cell: (run) => <span className='font-bold'>{run.month_label}</span>,
+      header: 'MONTH',
+      cell: (run) => (
+        <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+          {run.month_label}
+        </span>
+      ),
     },
-    { key: 'status', header: 'Status', cell: statusBadge },
+    { key: 'status', header: 'STATUS', cell: statusBadge },
     {
       key: 'staff',
-      header: 'Staff',
+      header: 'STAFF',
       align: 'right',
-      cell: (run) => <span className='tabular'>{run.staff_count}</span>,
+      cell: (run) => (
+        <span className='tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {run.staff_count}
+        </span>
+      ),
     },
     {
       key: 'gross',
-      header: 'Gross',
-      align: 'right',
-      hideBelow: 'lg',
-      cell: (run) => <span className='tabular'>{rupees(run.total_gross)}</span>,
-    },
-    {
-      key: 'deductions',
-      header: 'Deductions',
+      header: 'GROSS',
       align: 'right',
       hideBelow: 'lg',
       cell: (run) => (
-        <span className='tabular text-muted-foreground'>{rupees(run.total_deductions)}</span>
+        <span className='tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {rupees(run.total_gross)}
+        </span>
+      ),
+    },
+    {
+      key: 'deductions',
+      header: 'DEDUCTIONS',
+      align: 'right',
+      hideBelow: 'lg',
+      cell: (run) => (
+        <span className='tabular text-[13px] leading-[18px] text-slate-500 dark:text-slate-400'>
+          {rupees(run.total_deductions)}
+        </span>
       ),
     },
     {
       key: 'net',
-      header: 'Net pay',
+      header: 'NET PAY',
       align: 'right',
-      cell: (run) => <span className='tabular font-bold'>{rupees(run.total_net)}</span>,
+      cell: (run) => (
+        <span className='tabular text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+          {rupees(run.total_net)}
+        </span>
+      ),
     },
     {
       key: 'days',
-      header: 'Working days',
+      header: 'WORKING DAYS',
       align: 'right',
-      cell: (run) => <span className='tabular'>{run.working_days}</span>,
+      cell: (run) => (
+        <span className='tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {run.working_days}
+        </span>
+      ),
+    },
+    {
+      key: 'action',
+      header: 'ACTION',
+      align: 'right',
+      cell: (run) => (
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          aria-label={`View ${run.month_label} payroll run`}
+          title='View payslips'
+          className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
+          onClick={(event) => {
+            event.stopPropagation()
+            onOpenRun(run.id)
+          }}
+        >
+          <EyeIcon className='size-4' />
+        </Button>
+      ),
     },
   ]
 
@@ -134,7 +184,7 @@ export function RunsTab({
                 className='sm:w-full'
               />
             </FormField>
-            <Button onClick={() => void startRun()} loading={runMonth.isPending}>
+            <Button size='sm' onClick={() => void startRun()} loading={runMonth.isPending}>
               <Calculator />
               Run payroll
             </Button>
@@ -171,7 +221,7 @@ export function RunsTab({
             onRetry={() => runs.refetch()}
             onRowClick={(run) => onOpenRun(run.id)}
             empty={{
-              icon: ReceiptIndianRupee,
+              icon: ReceiptIcon,
               title: 'No payroll runs yet',
               description: canManage
                 ? 'Choose a month and run payroll to work out every payslip.'
@@ -183,13 +233,17 @@ export function RunsTab({
                 : undefined
             }
             card={(run) => (
-              <div className='grid gap-1.5'>
+              <div className='table-typography grid gap-2'>
                 <div className='flex items-center justify-between gap-2'>
-                  <span className='font-bold'>{run.month_label}</span>
+                  <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                    {run.month_label}
+                  </span>
                   {statusBadge(run)}
                 </div>
-                <span className='tabular text-sm font-bold'>{rupees(run.total_net)} net</span>
-                <span className='tabular text-xs text-muted-foreground'>
+                <span className='tabular text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {rupees(run.total_net)} net
+                </span>
+                <span className='tabular text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                   {staffText(run.staff_count)} · {daysText(run.working_days)} · Gross{' '}
                   {rupees(run.total_gross)}
                 </span>

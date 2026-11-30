@@ -1,6 +1,6 @@
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { X } from 'lucide-react'
+import { CloseXIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -287,7 +287,7 @@ function AlbumForm({
                 )
               }
             >
-              <X className='size-3' />
+              <CloseXIcon className='size-3' />
             </button>
           </Badge>
         ))}

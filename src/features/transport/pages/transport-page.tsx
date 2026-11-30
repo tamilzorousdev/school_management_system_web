@@ -1,12 +1,6 @@
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  Bus,
-  CalendarClock,
-  IdCard,
-  Route as RouteIcon,
-  ShieldAlert,
-  UsersRound,
-} from 'lucide-react'
+import { ShieldAlert } from 'lucide-react'
+import { BusFrontIcon, CalendarIcon, IdCardInfoIcon, RoutePathIcon, UsersIcon } from '@/components/common/icon'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -60,7 +54,7 @@ export function TransportPage() {
       label: 'Buses',
       value: fleet.data?.total ?? 0,
       hint: `${tracked} with a GPS tracker`,
-      icon: Bus,
+      icon: BusFrontIcon,
       tone: 'primary',
     },
     {
@@ -82,7 +76,7 @@ export function TransportPage() {
       hint: stats?.nearly_full
         ? `${stats.nearly_full} ${stats.nearly_full === 1 ? 'bus' : 'buses'} nearly full · ${seats} seats`
         : `${seats} seats in all`,
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: stats?.nearly_full ? 'warning' : 'info',
       active: search.flag === 'nearly_full',
       onClick: () => showBuses('nearly_full'),
@@ -92,7 +86,7 @@ export function TransportPage() {
       label: 'Routes',
       value: routes.data?.length ?? 0,
       hint: `${stops} stops`,
-      icon: RouteIcon,
+      icon: RoutePathIcon,
       tone: 'success',
     },
     {
@@ -100,7 +94,7 @@ export function TransportPage() {
       label: 'Documents due',
       value: due.length,
       hint: expired ? `${expired} already expired` : 'Ending in the next 30 days',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: expired ? 'danger' : due.length ? 'warning' : 'success',
       onClick: () => setSearch({ tab: 'expiries', search: undefined }),
     },
@@ -115,7 +109,7 @@ export function TransportPage() {
         actions={
           <Button variant='outline' size='sm' asChild>
             <Link to='/crew' search={{ page: 1 }}>
-              <IdCard className='size-3.5' />
+              <IdCardInfoIcon className='size-3.5' />
               Drivers and attendants
             </Link>
           </Button>
@@ -139,14 +133,14 @@ export function TransportPage() {
           })
         }
         tabs={[
-          { value: 'buses', label: 'Buses', icon: Bus },
-          { value: 'routes', label: 'Routes', icon: RouteIcon },
-          { value: 'students', label: 'Students', icon: UsersRound },
-          { value: 'passes', label: 'Bus passes', icon: IdCard },
+          { value: 'buses', label: 'Buses', icon: BusFrontIcon },
+          { value: 'routes', label: 'Routes', icon: RoutePathIcon },
+          { value: 'students', label: 'Students', icon: UsersIcon },
+          { value: 'passes', label: 'Bus passes', icon: IdCardInfoIcon },
           {
             value: 'expiries',
             label: 'Expiries',
-            icon: CalendarClock,
+            icon: CalendarIcon,
             count: due.length || undefined,
           },
         ]}

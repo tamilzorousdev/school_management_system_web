@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2, UserRoundCheck } from 'lucide-react'
+import { UserRoundCheck } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -112,7 +113,7 @@ function ApprovedBody({ student }: { student: HostelStudent }) {
                     aria-label={`Remove ${visitor.name}`}
                     onClick={() => setRemoving(visitor)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 )}
               </div>
@@ -219,7 +220,7 @@ function AddVisitorForm({ studentId }: { studentId: number }) {
         </FormField>
         <div className='flex items-end'>
           <Button type='submit' loading={add.isPending} className='w-full sm:w-auto'>
-            <Plus />
+            <PlusIcon />
             Add visitor
           </Button>
         </div>

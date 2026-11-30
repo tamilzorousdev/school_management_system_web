@@ -1,6 +1,7 @@
-import { CreditCard } from 'lucide-react'
+import { CreditCardIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -51,13 +52,13 @@ export function OnlinePaymentsTab({
   const columns: Column<OnlineOrder>[] = [
     {
       key: 'started',
-      header: 'Started',
+      header: 'STARTED',
       sortKey: 'created_at',
       cell: (order) => <span className='tabular'>{formatDateTime(order.created_at)}</span>,
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (order) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{order.student.full_name}</span>
@@ -70,13 +71,13 @@ export function OnlinePaymentsTab({
     },
     {
       key: 'razorpay',
-      header: 'Razorpay ids',
+      header: 'RAZORPAY IDS',
       hideBelow: 'lg',
       cell: (order) => <GatewayIds order={order} />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (order) => (
         <span className='grid justify-items-start gap-0.5'>
           <StatusBadge order={order} />
@@ -93,7 +94,7 @@ export function OnlinePaymentsTab({
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'AMOUNT',
       align: 'right',
       cell: (order) => <span className='tabular font-bold'>{rupees(order.amount)}</span>,
     },
@@ -101,11 +102,37 @@ export function OnlinePaymentsTab({
 
   return (
     <Card className='overflow-hidden'>
-      <p className='border-b px-4 py-3 text-sm text-muted-foreground'>
-        Payments parents start in the app with Razorpay. Paid ones are already recorded on the
-        invoice with a receipt. Not finished means the parent opened the checkout but did not
-        complete it.
-      </p>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <div className='grid gap-0.5'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>Online payments</h2>
+            <SegmentedControl
+              label='Filter online payments'
+              value={search.online_status ?? 'all'}
+              onChange={(value) =>
+                onChange({
+                  online_status: value === 'all' ? undefined : (value as OnlineOrderStatus),
+                })
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'paid', label: 'Paid' },
+                { value: 'created', label: 'Not finished' },
+                { value: 'failed', label: 'Failed' },
+              ]}
+            />
+          </div>
+          <p className='text-xs text-muted-foreground'>
+            Payments parents start in the app with Razorpay. Paid ones are already recorded on the
+            invoice with a receipt.
+          </p>
+        </div>
+        {orders.data && (
+          <span className='tabular text-xs text-muted-foreground'>
+            {orders.data.total} {orders.data.total === 1 ? 'payment' : 'payments'}
+          </span>
+        )}
+      </div>
       <ListToolbar
         summary={
           orders.data
@@ -121,6 +148,8 @@ export function OnlinePaymentsTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Invoice no. or Razorpay id'
           label='Search online payments'
+          compact
+          showShortcut={false}
         />
         <FilterSelect
           id='online-status-filter'
@@ -142,7 +171,7 @@ export function OnlinePaymentsTab({
         sort={{ sort: 'created_at', order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ order: next.order })}
         empty={{
-          icon: CreditCard,
+          icon: CreditCardIcon,
           title: filtered ? 'No online payments match' : 'No online payments yet',
           description: filtered
             ? 'Try another search or clear the filters.'
@@ -160,11 +189,13 @@ export function OnlinePaymentsTab({
             : undefined
         }
         card={(order) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
-                <span className='truncate font-bold'>{order.student.full_name}</span>
-                <span className='truncate text-xs text-muted-foreground'>
+                <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {order.student.full_name}
+                </span>
+                <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                   {formatDateTime(order.created_at)} · {order.invoice_no}
                 </span>
               </span>

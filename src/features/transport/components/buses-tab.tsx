@@ -1,17 +1,9 @@
 import { useState } from 'react'
-import {
-  Bus as BusIcon,
-  CircleOff,
-  FileText,
-  PenLine,
-  Plus,
-  Radio,
-  ShieldAlert,
-} from 'lucide-react'
+import { CircleOff, Radio, ShieldAlert } from 'lucide-react'
+import { BusFrontIcon, DocumentTextIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { TrashIcon } from '@/components/common/icon'
 import { ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -152,7 +144,7 @@ export function BusesTab({
         className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
         onClick={() => setDocuments(bus)}
       >
-        <FileText className='size-4' />
+        <DocumentTextIcon className='size-4' />
       </Button>
       {canManage && (
         <Button
@@ -163,7 +155,7 @@ export function BusesTab({
           className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
           onClick={() => setEditing(bus)}
         >
-          <PenLine className='size-4' />
+          <EditIcon className='size-4' />
         </Button>
       )}
       {canManage && (
@@ -240,7 +232,7 @@ export function BusesTab({
         />
         {canManage && (
           <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-            <Plus className='size-3.5' />
+            <PlusIcon className='size-3.5' />
             Add bus
           </Button>
         )}
@@ -253,14 +245,14 @@ export function BusesTab({
         error={buses.isError ? buses.error.message : null}
         onRetry={() => buses.refetch()}
         empty={{
-          icon: filtered ? CircleOff : BusIcon,
+          icon: filtered ? CircleOff : BusFrontIcon,
           title: filtered ? 'No buses match' : 'No buses yet',
           description: filtered
             ? 'Try another registration, name or filter.'
             : 'Add the school buses with their seats, tracker, driver and documents.',
           action: !filtered && canManage && (
             <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-              <Plus className='size-3.5' />
+              <PlusIcon className='size-3.5' />
               Add bus
             </Button>
           ),

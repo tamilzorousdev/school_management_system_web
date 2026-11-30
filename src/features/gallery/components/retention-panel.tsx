@@ -1,12 +1,6 @@
 import { useState } from 'react'
-import {
-  CalendarClock,
-  Infinity as InfinityIcon,
-  Pencil,
-  Plus,
-  ShieldCheck,
-  Trash2,
-} from 'lucide-react'
+import { Infinity as InfinityIcon } from 'lucide-react'
+import { CalendarIcon, EditIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards } from '@/components/common/insight-cards'
@@ -41,7 +35,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
   const columns: Column<RetentionPolicy>[] = [
     {
       key: 'name',
-      header: 'Policy',
+      header: 'POLICY',
       cell: (policy) => (
         <div className='grid'>
           <span className='font-bold'>{policy.name}</span>
@@ -51,23 +45,23 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
     },
     {
       key: 'target',
-      header: 'Covers',
+      header: 'COVERS',
       hideBelow: 'lg',
       cell: (policy) => POLICY_TARGET_LABELS[policy.target],
     },
     {
       key: 'keep',
-      header: 'Keep for',
+      header: 'KEEP FOR',
       cell: (policy) => <span className='font-semibold'>{keepLabel(policy)}</span>,
     },
     {
       key: 'media',
-      header: 'Media',
+      header: 'MEDIA',
       cell: (policy) => <span className='tabular'>{policy.media_count}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (policy) =>
         policy.is_active ? (
           <Badge tone='success' dot>
@@ -79,7 +73,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (policy) =>
         canConfigure && (
@@ -93,7 +87,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
                 setEditing(policy)
               }}
             >
-              <Pencil />
+              <EditIcon />
             </Button>
             <Button
               variant='ghost'
@@ -105,7 +99,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
                 setDeleting(policy)
               }}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         ),
@@ -122,7 +116,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
             label: 'Default retention',
             value: data ? `${data.default_value} ${data.default_unit}` : '—',
             hint: 'Change it in Settings',
-            icon: CalendarClock,
+            icon: CalendarIcon,
             tone: 'primary',
           },
           {
@@ -130,7 +124,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
             label: 'On the default',
             value: data?.default_media_count ?? 0,
             hint: 'Photos and videos',
-            icon: ShieldCheck,
+            icon: ShieldCheckIcon,
             tone: 'neutral',
           },
           {
@@ -146,7 +140,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
             label: 'Policies',
             value: rows.length,
             hint: `${rows.filter((policy) => policy.is_active).length} active`,
-            icon: Pencil,
+            icon: EditIcon,
             tone: 'info',
           },
         ]}
@@ -161,7 +155,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
           </div>
           {canConfigure && (
             <Button size='sm' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add policy
             </Button>
           )}
@@ -175,7 +169,7 @@ export function RetentionPanel({ canConfigure }: { canConfigure: boolean }) {
           onRetry={() => retention.refetch()}
           onRowClick={canConfigure ? (policy) => setEditing(policy) : undefined}
           empty={{
-            icon: CalendarClock,
+            icon: CalendarIcon,
             title: 'No policies yet',
             description: 'Every photo and video follows the default retention.',
           }}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Ban, CheckCircle2, Gavel } from 'lucide-react'
+import { Ban, Gavel } from 'lucide-react'
+import { CheckCircleIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -109,7 +110,7 @@ function CaseBody({
             </Button>
           )}
           <Button size='sm' variant='outline' onClick={() => setClosing('close')}>
-            <CheckCircle2 />
+            <CheckCircleIcon />
             Close case
           </Button>
           {item.status === 'open' && (

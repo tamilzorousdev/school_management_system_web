@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, CircleCheck, CircleDashed, CircleMinus, IndianRupee } from 'lucide-react'
+import { CircleDashed, CircleMinus } from 'lucide-react'
+import { ArrowRightIcon, CheckCircleIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -49,8 +50,8 @@ import { FormError, MoneyTile } from './resident-form-parts'
 const CLEARANCE_FORM_ID = 'hostel-clearance-form'
 const CLEARANCE_OPTIONS = toneOptions(CLEARANCE_STATUS)
 
-const STATUS_BUTTONS: { status: ClearanceStatus; label: string; icon: typeof CircleCheck }[] = [
-  { status: 'cleared', label: 'Cleared', icon: CircleCheck },
+const STATUS_BUTTONS: { status: ClearanceStatus; label: string; icon: ComponentType<{ className?: string }> }[] = [
+  { status: 'cleared', label: 'Cleared', icon: CheckCircleIcon },
   { status: 'waived', label: 'Waived', icon: CircleMinus },
   { status: 'pending', label: 'Pending', icon: CircleDashed },
 ]
@@ -141,7 +142,7 @@ function CheckoutBody({ checkout, onClose }: { checkout: Checkout; onClose: () =
             onClick={onClose}
           >
             Open resident
-            <ArrowRight />
+            <ArrowRightIcon />
           </Link>
         </Button>
       </div>
@@ -176,7 +177,7 @@ function CheckoutBody({ checkout, onClose }: { checkout: Checkout; onClose: () =
             checkout.hostel_dues > 0 ? (
               <Button variant='outline' size='sm' asChild>
                 <Link to='/fees' search={{ tab: 'dues', search: checkout.admission_no }}>
-                  <IndianRupee />
+                  <RupeeCircleIcon />
                   Collect in Fees
                 </Link>
               </Button>
@@ -260,7 +261,7 @@ function CheckoutBody({ checkout, onClose }: { checkout: Checkout; onClose: () =
               Cancel checkout
             </Button>
             <Button loading={complete.isPending} onClick={finish}>
-              <CircleCheck />
+              <CheckCircleIcon />
               Complete checkout
             </Button>
           </div>

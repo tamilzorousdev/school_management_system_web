@@ -1,5 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BedDouble, Building, Building2, Settings2 } from 'lucide-react'
+import { BedDouble } from 'lucide-react'
+import { BuildingIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -47,10 +48,10 @@ export function HostelSetupPage() {
         value={tab}
         onChange={(next) => void navigate({ search: (prev) => ({ ...prev, tab: next }) })}
         tabs={[
-          { value: 'hostels', label: 'Hostels', icon: Building2 },
-          { value: 'structure', label: 'Blocks & floors', icon: Building },
+          { value: 'hostels', label: 'Hostels', icon: BuildingIcon },
+          { value: 'structure', label: 'Blocks & floors', icon: BuildingIcon },
           { value: 'room_types', label: 'Room types', icon: BedDouble },
-          { value: 'settings', label: 'Settings', icon: Settings2 },
+          { value: 'settings', label: 'Settings', icon: SettingsSlidersIcon },
         ]}
       />
 

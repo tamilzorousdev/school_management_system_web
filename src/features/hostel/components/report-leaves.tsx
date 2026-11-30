@@ -1,4 +1,5 @@
-import { DoorOpen, LogOut, TimerOff, UsersRound } from 'lucide-react'
+import { TimerOff } from 'lucide-react'
+import { LogOutIcon, OpenDoorPanelIcon, UsersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { useLeavesReport, type LateResident, type ReportParams } from '../api-reports'
@@ -9,7 +10,7 @@ import { BarList, CardFacts, ReportFrame, ResidentCell, Section, StatGrid } from
 const columns: Column<LateResident>[] = [
   {
     key: 'resident',
-    header: 'Resident',
+    header: 'RESIDENT',
     cell: (row) => (
       <ResidentCell
         admissionId={row.admission_id}
@@ -20,19 +21,19 @@ const columns: Column<LateResident>[] = [
   },
   {
     key: 'late_returns',
-    header: 'Late returns',
+    header: 'LATE RETURNS',
     align: 'right',
     cell: (row) => <span className='font-bold text-warning'>{row.late_returns}</span>,
   },
   {
     key: 'total',
-    header: 'Total late',
+    header: 'TOTAL LATE',
     align: 'right',
     cell: (row) => minutesText(row.total_late_minutes),
   },
   {
     key: 'max',
-    header: 'Longest',
+    header: 'LONGEST',
     align: 'right',
     cell: (row) => minutesText(row.max_late_minutes),
   },
@@ -51,13 +52,13 @@ export function LeavesReportView({ params }: { params: ReportParams }) {
                 label='Leaves and outings'
                 value={data.total}
                 hint={`${data.outings} outings · ${data.overnight_leaves} overnight leaves`}
-                icon={LogOut}
+                icon={LogOutIcon}
               />
               <StatCard
                 label='Open now'
                 value={data.open_now}
                 hint={`${data.out_now} residents out right now`}
-                icon={DoorOpen}
+                icon={OpenDoorPanelIcon}
                 tone={data.out_now > 0 ? 'warning' : 'neutral'}
               />
               <StatCard
@@ -71,7 +72,7 @@ export function LeavesReportView({ params }: { params: ReportParams }) {
                 label='Raised by parents'
                 value={data.parent_initiated}
                 hint={`${data.warden_initiated} by wardens · ${data.office_initiated} by the office`}
-                icon={UsersRound}
+                icon={UsersIcon}
                 tone='neutral'
               />
             </StatGrid>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Building, Layers, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Layers } from 'lucide-react'
+import { BuildingIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -32,7 +33,7 @@ import {
   type Floor,
   type FloorInput,
 } from '../api'
-import { HostelSelect, StaffPicker } from './pickers'
+import { HostelSelect, WardenPicker } from './pickers'
 import { FormAlert } from './setup-form-parts'
 import {
   applyApiError,
@@ -102,7 +103,7 @@ export function SetupStructure({
     return (
       <Card>
         <EmptyState
-          icon={Building}
+          icon={BuildingIcon}
           title='Add a hostel first'
           description='Blocks and floors belong to a hostel. Add one in the Hostels tab.'
         />
@@ -123,7 +124,7 @@ export function SetupStructure({
         </div>
         {canManage && hostel && (
           <Button onClick={() => setBlockForm({ block: null })}>
-            <Plus />
+            <PlusIcon />
             Add block
           </Button>
         )}
@@ -141,13 +142,13 @@ export function SetupStructure({
       ) : blocks.data.length === 0 ? (
         <Card>
           <EmptyState
-            icon={Building}
+            icon={BuildingIcon}
             title='No blocks yet'
             description={`Add the blocks or wings of ${hostel?.name ?? 'this hostel'}, then their floors.`}
             action={
               canManage ? (
                 <Button onClick={() => setBlockForm({ block: null })}>
-                  <Plus />
+                  <PlusIcon />
                   Add block
                 </Button>
               ) : undefined
@@ -241,21 +242,21 @@ function BlockCard({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant='ghost' size='icon-sm' aria-label={`Actions for ${block.name}`}>
-                <MoreHorizontal />
+                <MoreHorizontalIcon />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem onSelect={onAddFloor}>
-                <Plus />
+                <PlusIcon />
                 Add floor
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={onEdit}>
-                <Pencil />
+                <EditIcon />
                 Edit block
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem destructive onSelect={onDelete}>
-                <Trash2 />
+                <TrashIcon />
                 Delete block
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -279,7 +280,7 @@ function BlockCard({
           <span className='text-sm text-muted-foreground'>No floors yet.</span>
           {canManage && (
             <Button size='sm' variant='outline' onClick={onAddFloor}>
-              <Plus />
+              <PlusIcon />
               Add floor
             </Button>
           )}
@@ -312,7 +313,7 @@ function BlockCard({
                     aria-label={`Edit ${floor.name}`}
                     onClick={() => onEditFloor(floor)}
                   >
-                    <Pencil />
+                    <EditIcon />
                   </Button>
                   <Button
                     variant='ghost'
@@ -320,7 +321,7 @@ function BlockCard({
                     aria-label={`Delete ${floor.name}`}
                     onClick={() => onDeleteFloor(floor)}
                   >
-                    <Trash2 />
+                    <TrashIcon />
                   </Button>
                 </div>
               )}
@@ -447,7 +448,7 @@ function BlockForm({
             control={control}
             name='incharge_user_id'
             render={({ field }) => (
-              <StaffPicker
+              <WardenPicker
                 id='block-incharge'
                 label='In charge'
                 value={field.value}

@@ -33,6 +33,8 @@ export const STAFF_ROLE_LABELS: Record<StaffRoleCode, string> = {
   TRANSPORT_INCHARGE: 'Transport in-charge',
   DRIVER: 'Driver',
   ATTENDANT: 'Bus attendant',
+  WARDEN: 'Hostel warden',
+  ASSISTANT_WARDEN: 'Assistant warden',
   ADMIN: 'School admin',
 }
 

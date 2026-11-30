@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  AlarmClock,
-  CircleOff,
-  ClipboardList,
-  MessageSquareWarning,
-  Plus,
-  Star,
-  TimerOff,
-  Wrench,
-} from 'lucide-react'
+import { AlarmClock, CircleOff, ClipboardList, MessageSquareWarning, TimerOff } from 'lucide-react'
+import { PlusIcon, StarIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -17,7 +9,6 @@ import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-t
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -122,9 +113,8 @@ export function ComplaintsPage() {
       actions={
         canCreate ? (
           <Button onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             {createLabel}
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -136,7 +126,7 @@ export function ComplaintsPage() {
       <Page>
         {header}
         <EmptyState
-          icon={Wrench}
+          icon={WrenchToolsIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />
@@ -188,7 +178,7 @@ export function ComplaintsPage() {
       label: 'Open tickets',
       value: data?.open_tickets ?? 0,
       hint: 'Repairs not done',
-      icon: Wrench,
+      icon: WrenchToolsIcon,
       tone: 'info',
       active: openTickets,
       onClick: () =>
@@ -214,7 +204,7 @@ export function ComplaintsPage() {
       label: 'Parent rating',
       value: data?.average_rating != null ? `${data.average_rating}/5` : '—',
       hint: 'Last 90 days',
-      icon: Star,
+      icon: StarIcon,
       tone: 'success',
     },
   ]
@@ -222,7 +212,7 @@ export function ComplaintsPage() {
   const complaintColumns: Column<Complaint>[] = [
     {
       key: 'title',
-      header: 'Complaint',
+      header: 'COMPLAINT',
       sortKey: 'created_at',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
@@ -236,7 +226,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'where',
-      header: 'Room / student',
+      header: 'ROOM / STUDENT',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='truncate text-sm'>
@@ -250,7 +240,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'priority',
-      header: 'Priority',
+      header: 'PRIORITY',
       sortKey: 'priority',
       hideBelow: 'lg',
       cell: (row) => (
@@ -259,14 +249,14 @@ export function ComplaintsPage() {
     },
     {
       key: 'due',
-      header: 'Due',
+      header: 'DUE',
       sortKey: 'due_at',
       hideBelow: 'lg',
       cell: (row) => <DueCell due={row.due_at} overdue={row.overdue} />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <div className='flex flex-wrap items-center gap-1'>
           <Badge tone={COMPLAINT_STATUS[row.status].tone} dot>
@@ -278,7 +268,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'rating',
-      header: 'Rating',
+      header: 'RATING',
       hideBelow: 'xl',
       cell: (row) => <RatingStars rating={row.rating} />,
     },
@@ -287,7 +277,7 @@ export function ComplaintsPage() {
   const ticketColumns: Column<Ticket>[] = [
     {
       key: 'title',
-      header: 'Ticket',
+      header: 'TICKET',
       sortKey: 'created_at',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
@@ -301,7 +291,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'where',
-      header: 'Where',
+      header: 'WHERE',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='truncate text-sm'>
@@ -315,7 +305,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'priority',
-      header: 'Priority',
+      header: 'PRIORITY',
       sortKey: 'priority',
       hideBelow: 'lg',
       cell: (row) => (
@@ -324,7 +314,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'assigned',
-      header: 'Assigned',
+      header: 'ASSIGNED',
       hideBelow: 'xl',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
@@ -337,7 +327,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'scheduled',
-      header: 'Scheduled',
+      header: 'SCHEDULED',
       sortKey: 'scheduled_on',
       hideBelow: 'lg',
       cell: (row) => (
@@ -346,7 +336,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <div className='flex flex-wrap items-center gap-1'>
           <Badge tone={TICKET_STATUS[row.status].tone} dot>
@@ -361,7 +351,7 @@ export function ComplaintsPage() {
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: 'COST',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <span className='tabular'>{row.cost !== null ? rupees(row.cost) : '—'}</span>,
@@ -393,6 +383,8 @@ export function ComplaintsPage() {
           tab === 'complaints' ? 'Search title, number or student' : 'Search title, number or room'
         }
         label={tab === 'complaints' ? 'Search complaints' : 'Search tickets'}
+              compact
+        showShortcut={false}
       />
       <HostelSelect
         id='complaints-hostel'
@@ -435,7 +427,7 @@ export function ComplaintsPage() {
           {
             value: 'maintenance',
             label: 'Maintenance',
-            icon: Wrench,
+            icon: WrenchToolsIcon,
             count: data?.open_tickets || undefined,
           },
         ]}
@@ -443,6 +435,9 @@ export function ComplaintsPage() {
 
       {tab === 'complaints' ? (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Complaints</h2>
+          </div>
           <ListToolbar
             summary={complaints.data ? `${complaints.data.total} complaints` : ''}
             onClear={
@@ -489,7 +484,7 @@ export function ComplaintsPage() {
               action:
                 canComplaint && !complaintsFiltered ? (
                   <Button onClick={() => setCreating(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Record complaint
                   </Button>
                 ) : undefined,
@@ -530,6 +525,9 @@ export function ComplaintsPage() {
         </Card>
       ) : (
         <Card className='overflow-hidden'>
+          <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+            <h2 className='font-bold'>Maintenance tickets</h2>
+          </div>
           <ListToolbar
             summary={tickets.data ? `${tickets.data.total} tickets` : ''}
             onClear={
@@ -574,7 +572,7 @@ export function ComplaintsPage() {
             sort={{ sort: search.sort ?? 'created_at', order: search.order ?? 'desc' }}
             onSortChange={(next) => setSearch(next as Partial<ComplaintsSearch>)}
             empty={{
-              icon: ticketsFiltered ? CircleOff : Wrench,
+              icon: ticketsFiltered ? CircleOff : WrenchToolsIcon,
               title: ticketsFiltered ? 'No tickets match these filters' : 'No maintenance tickets',
               description: ticketsFiltered
                 ? 'Try another search or clear the filters.'
@@ -582,7 +580,7 @@ export function ComplaintsPage() {
               action:
                 canMaintain && !ticketsFiltered ? (
                   <Button onClick={() => setCreating(true)}>
-                    <Plus />
+                    <PlusIcon />
                     Raise ticket
                   </Button>
                 ) : undefined,

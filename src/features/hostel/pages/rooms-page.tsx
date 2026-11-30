@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  BedDouble,
-  BedSingle,
-  CircleOff,
-  DoorClosed,
-  Layers,
-  Plus,
-  Settings2,
-  UserRound,
-  Wrench,
-} from 'lucide-react'
+import { BedDouble, BedSingle, CircleOff, DoorClosed, Layers } from 'lucide-react'
+import { PlusIcon, SettingsSlidersIcon, UserOutlineIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -111,7 +102,7 @@ export function RoomsPage() {
       label: 'Occupied',
       value: beds?.occupied_beds ?? 0,
       hint: `${beds?.occupancy_percent ?? 0}% full`,
-      icon: UserRound,
+      icon: UserOutlineIcon,
       tone: 'info',
     },
     {
@@ -119,7 +110,7 @@ export function RoomsPage() {
       label: 'Rooms under maintenance',
       value: beds?.rooms_under_maintenance ?? 0,
       hint: `${beds?.unavailable_beds ?? 0} beds out of use`,
-      icon: Wrench,
+      icon: WrenchToolsIcon,
       tone: (beds?.rooms_under_maintenance ?? 0) > 0 ? 'warning' : 'neutral',
       active: search.status === 'maintenance',
       onClick: () =>
@@ -130,7 +121,7 @@ export function RoomsPage() {
   const columns: Column<Room>[] = [
     {
       key: 'room_no',
-      header: 'Room',
+      header: 'ROOM',
       sortKey: 'room_no',
       cell: (row) => (
         <div className='grid min-w-0'>
@@ -143,7 +134,7 @@ export function RoomsPage() {
     },
     {
       key: 'location',
-      header: 'Hostel · block · floor',
+      header: 'HOSTEL · BLOCK · FLOOR',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-sm'>
@@ -154,13 +145,13 @@ export function RoomsPage() {
     { key: 'type', header: 'Room type', cell: (row) => row.room_type_name },
     {
       key: 'capacity',
-      header: 'Beds',
+      header: 'BEDS',
       sortKey: 'capacity',
       cell: (row) => <span className='tabular'>{row.capacity}</span>,
     },
     {
       key: 'vacant_beds',
-      header: 'In use',
+      header: 'IN USE',
       sortKey: 'vacant_beds',
       cell: (row) => (
         <BedDots capacity={row.capacity} occupied={row.occupied_beds} vacant={row.vacant_beds} />
@@ -168,7 +159,7 @@ export function RoomsPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={ROOM_STATUS[row.status].tone} dot>
           {ROOM_STATUS[row.status].label}
@@ -201,7 +192,7 @@ export function RoomsPage() {
                 Add rooms in bulk
               </Button>
               <Button onClick={() => setAdding(true)}>
-                <Plus />
+                <PlusIcon />
                 Add room
               </Button>
             </>
@@ -213,6 +204,9 @@ export function RoomsPage() {
       <InsightCards items={cards} loading={dashboard.isPending} />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Rooms</h2>
+        </div>
         <ListToolbar
           summary={
             rooms.data ? `${rooms.data.total} ${rooms.data.total === 1 ? 'room' : 'rooms'}` : ''
@@ -226,6 +220,8 @@ export function RoomsPage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search room number'
             label='Search rooms'
+                      compact
+            showShortcut={false}
           />
           {(hostels.data?.length ?? 0) > 1 && (
             <HostelSelect
@@ -284,13 +280,13 @@ export function RoomsPage() {
           empty={
             noHostels
               ? {
-                  icon: Settings2,
+                  icon: SettingsSlidersIcon,
                   title: 'No hostel set up yet',
                   description: 'Add a hostel, its blocks, floors and room types first.',
                   action: canManage ? (
                     <Button asChild>
                       <Link to='/hostel/setup' search={{ tab: 'hostels' }}>
-                        <Settings2 />
+                        <SettingsSlidersIcon />
                         Set up the hostel
                       </Link>
                     </Button>
@@ -305,7 +301,7 @@ export function RoomsPage() {
                   action:
                     canManage && !filtered ? (
                       <Button onClick={() => setAdding(true)}>
-                        <Plus />
+                        <PlusIcon />
                         Add room
                       </Button>
                     ) : undefined,

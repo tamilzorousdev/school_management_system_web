@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, Check, CircleOff, Clock, Pill, Plus, Square, X } from 'lucide-react'
+import { Ban, CircleOff, Pill, Square } from 'lucide-react'
+import { CheckIcon, ClockIcon, CloseXIcon, PlusIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -123,7 +124,7 @@ export function MedicationsDueBoard({
           {groups.map((group) => (
             <section key={group.time} className='grid gap-2 px-4 py-3'>
               <h3 className='flex items-center gap-1.5 text-sm font-bold'>
-                <Clock className='size-4 text-primary' />
+                <ClockIcon className='size-4 text-primary' />
                 {timeLabel(group.time)}
               </h3>
               <ul className='grid gap-2'>
@@ -166,7 +167,7 @@ export function MedicationsDueBoard({
                             disabled={record.isPending}
                             onClick={() => void give(row)}
                           >
-                            <Check />
+                            <CheckIcon />
                             Given
                           </Button>
                           <Button
@@ -175,7 +176,7 @@ export function MedicationsDueBoard({
                             disabled={record.isPending}
                             onClick={() => setNoting({ row, status: 'missed' })}
                           >
-                            <X />
+                            <CloseXIcon />
                             Missed
                           </Button>
                           <Button
@@ -273,12 +274,12 @@ export function MedicationsList({
   const columns: Column<Medication>[] = [
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} extra={row.bed ?? row.hostel_name} />,
     },
     {
       key: 'medicine',
-      header: 'Medicine',
+      header: 'MEDICINE',
       cell: (row) => (
         <div className='grid min-w-0 gap-0.5'>
           <span className='truncate font-semibold'>{row.medicine}</span>
@@ -292,7 +293,7 @@ export function MedicationsList({
     { key: 'times', header: 'Times', cell: (row) => <TimeChips times={row.times} /> },
     {
       key: 'dates',
-      header: 'Course',
+      header: 'COURSE',
       hideBelow: 'lg',
       cell: (row) => (
         <span className='text-sm whitespace-nowrap'>
@@ -302,13 +303,13 @@ export function MedicationsList({
     },
     {
       key: 'prescribed',
-      header: 'Prescribed by',
+      header: 'PRESCRIBED BY',
       hideBelow: 'xl',
       cell: (row) => <span className='text-sm'>{row.prescribed_by ?? '—'}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <Badge tone={row.active ? 'success' : 'neutral'} dot>
           {row.active ? 'Running' : 'Stopped'}
@@ -320,6 +321,9 @@ export function MedicationsList({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Medications</h2>
+      </div>
       <ListToolbar
         summary={medications.data ? `${medications.data.total} courses` : ''}
         onClear={
@@ -336,6 +340,8 @@ export function MedicationsList({
           onChange={(value) => onSearchChange(value || undefined)}
           placeholder='Search student or medicine'
           label='Search medications'
+                  compact
+          showShortcut={false}
         />
         <ToggleFilter
           id='medications-all'
@@ -348,7 +354,7 @@ export function MedicationsList({
         />
         {canEdit && (
           <Button size='sm' variant='outline' onClick={() => onAddingChange(true)}>
-            <Plus />
+            <PlusIcon />
             Add medication
           </Button>
         )}
@@ -369,13 +375,13 @@ export function MedicationsList({
           action:
             canEdit && !filtered ? (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 Add medication
               </Button>
             ) : undefined,
         }}
         card={(row) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <StudentCell student={row.student} extra={row.bed ?? row.hostel_name} />
               <Badge tone={row.active ? 'success' : 'neutral'} dot className='shrink-0'>

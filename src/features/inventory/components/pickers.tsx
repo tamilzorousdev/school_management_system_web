@@ -98,8 +98,9 @@ export function StaffPicker(props: PickerProps) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim(), 300)
   const staff = useQuery({
-    queryKey: ['staff', 'list', { page: 1, limit: 20, search, picker: true }],
-    queryFn: () => staffApi.list({ page: 1, limit: 20, search: search || undefined }),
+    queryKey: ['staff', 'list', { page: 1, limit: 20, status: 'active', search, picker: true }],
+    queryFn: () =>
+      staffApi.list({ page: 1, limit: 20, status: 'active', search: search || undefined }),
     placeholderData: keepPreviousData,
     meta: { silent: true },
   })

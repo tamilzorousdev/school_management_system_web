@@ -1,4 +1,5 @@
-import { BedDouble, BedSingle, Bookmark, Percent, Wrench } from 'lucide-react'
+import { BedDouble, BedSingle, Bookmark, Percent } from 'lucide-react'
+import { WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { formatDate } from '@/lib/format'
@@ -29,7 +30,7 @@ const segments = (counts: OccupancyCounts) => [
 const columns: Column<Row>[] = [
   {
     key: 'name',
-    header: 'Hostel / block',
+    header: 'HOSTEL / BLOCK',
     cell: (row) => (
       <span className={cn(row.hostel ? 'font-bold' : 'pl-4 text-muted-foreground')}>
         {row.name}
@@ -42,21 +43,21 @@ const columns: Column<Row>[] = [
   { key: 'vacant', header: 'Vacant', align: 'right', cell: (row) => row.vacant },
   {
     key: 'reserved',
-    header: 'Reserved',
+    header: 'RESERVED',
     align: 'right',
     hideBelow: 'lg',
     cell: (row) => row.reserved,
   },
   {
     key: 'out',
-    header: 'Out of use',
+    header: 'OUT OF USE',
     align: 'right',
     hideBelow: 'lg',
     cell: (row) => row.blocked + row.maintenance,
   },
   {
     key: 'percent',
-    header: 'Occupancy',
+    header: 'OCCUPANCY',
     align: 'right',
     cell: (row) => <span className='font-semibold'>{percent(row.occupancy_percent)}</span>,
   },
@@ -104,7 +105,7 @@ export function OccupancyReportView({ params }: { params: SnapshotParams }) {
                 label='Beds out of use'
                 value={totals.blocked + totals.maintenance}
                 hint={`${totals.blocked} blocked · ${totals.maintenance} under maintenance`}
-                icon={Wrench}
+                icon={WrenchToolsIcon}
                 tone={totals.blocked + totals.maintenance > 0 ? 'warning' : 'neutral'}
               />
             </StatGrid>

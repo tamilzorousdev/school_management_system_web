@@ -1,6 +1,8 @@
+import { type ComponentType } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { BarChart3, BookOpen, CalendarClock, LayoutGrid, Sun } from 'lucide-react'
+import { LayoutGrid, Sun } from 'lucide-react'
+import { CalendarIcon, ChartBarIcon, OpenBookIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -21,11 +23,11 @@ const route = getRouteApi('/_app/hostel/study')
 
 type Tab = StudySearch['tab']
 
-const TABS: { value: Tab; label: string; icon: typeof Sun }[] = [
+const TABS: { value: Tab; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { value: 'today', label: 'Today', icon: Sun },
-  { value: 'schedules', label: 'Schedules', icon: CalendarClock },
+  { value: 'schedules', label: 'Schedules', icon: CalendarIcon },
   { value: 'halls', label: 'Study halls', icon: LayoutGrid },
-  { value: 'report', label: 'Report', icon: BarChart3 },
+  { value: 'report', label: 'Report', icon: ChartBarIcon },
 ]
 
 export function StudyPage() {
@@ -79,7 +81,7 @@ export function StudyPage() {
       <Page>
         {header}
         <EmptyState
-          icon={BookOpen}
+          icon={OpenBookIcon}
           title='No access to the hostel'
           description='Ask the school admin for the hostel permission.'
         />

@@ -1,4 +1,5 @@
-import { CircleOff, ClipboardList, ShieldCheck, Siren } from 'lucide-react'
+import { CircleOff, ClipboardList, Siren } from 'lucide-react'
+import { ShieldCheckIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -134,7 +135,7 @@ export function SafetyHistory({
   const columns: Column<Sos>[] = [
     {
       key: 'alert',
-      header: 'Alert',
+      header: 'ALERT',
       cell: (row) => (
         <div className='grid gap-0.5'>
           <span className='font-semibold'>{SOS_KIND[row.kind]}</span>
@@ -144,7 +145,7 @@ export function SafetyHistory({
     },
     {
       key: 'message',
-      header: 'Message',
+      header: 'MESSAGE',
       hideBelow: 'lg',
       cell: (row) => (
         <div className='grid max-w-md gap-0.5'>
@@ -155,13 +156,13 @@ export function SafetyHistory({
     },
     {
       key: 'headcount',
-      header: 'Headcount',
+      header: 'HEADCOUNT',
       hideBelow: 'xl',
       cell: (row) => <HeadcountLine counts={row.counts} />,
     },
     {
       key: 'raised',
-      header: 'Raised',
+      header: 'RAISED',
       cell: (row) => (
         <div className='grid gap-0.5 text-sm'>
           <span>{formatDateTime(row.created_at)}</span>
@@ -173,13 +174,16 @@ export function SafetyHistory({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => <StatusBadges sos={row} />,
     },
   ]
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Safety alerts</h2>
+      </div>
       <ListToolbar
         summary={list.data ? `${list.data.total} alerts` : ''}
         onClear={filtered ? onClear : undefined}
@@ -189,6 +193,8 @@ export function SafetyHistory({
           onChange={(value) => onSearch({ search: value || undefined })}
           placeholder='Search alert number or message'
           label='Search alerts'
+                  compact
+          showShortcut={false}
         />
         <HostelSelect
           id='safety-hostel'
@@ -214,7 +220,7 @@ export function SafetyHistory({
         onRetry={() => list.refetch()}
         onRowClick={(row) => onOpen(row.id)}
         empty={{
-          icon: filtered ? CircleOff : ShieldCheck,
+          icon: filtered ? CircleOff : ShieldCheckIcon,
           title: filtered ? 'No alerts match these filters' : 'No alerts or drills yet',
           description: filtered
             ? 'Try another word or clear the filters.'

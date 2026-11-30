@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CircleOff, Film, FolderOpen, Images, RotateCcw, Trash2 } from 'lucide-react'
+import { CircleOff, Film, FolderOpen, Images, RotateCcw } from 'lucide-react'
+import { TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
@@ -11,6 +12,8 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { BulkActionBar } from '@/features/attendance/components/bulk-action-bar'
+import { TableCheckbox } from '@/features/attendance/components/students-tab'
 import { can, useMe } from '@/features/auth/api'
 import { useClasses } from '@/features/setup/api'
 import { alerts } from '@/lib/alerts'
@@ -111,14 +114,13 @@ export function TrashPage() {
     setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id])
 
   const checkbox = (item: TrashItem) => (
-    <input
-      type='checkbox'
-      className='size-4 cursor-pointer accent-primary'
-      aria-label={`Select ${item.name}`}
-      checked={selected.includes(item.id)}
-      onChange={() => toggle(item.id)}
-      onClick={(event) => event.stopPropagation()}
-    />
+    <span onClick={(event) => event.stopPropagation()}>
+      <TableCheckbox
+        ariaLabel={`Select ${item.name}`}
+        checked={selected.includes(item.id)}
+        onChange={() => toggle(item.id)}
+      />
+    </span>
   )
 
   const origin = (item: TrashItem) =>
@@ -151,11 +153,10 @@ export function TrashPage() {
           {
             key: 'select',
             header: (
-              <input
-                type='checkbox'
-                className='size-4 cursor-pointer accent-primary'
-                aria-label='Select all on this page'
+              <TableCheckbox
+                ariaLabel='Select all on this page'
                 checked={rows.length > 0 && selected.length === rows.length}
+                indeterminate={selected.length > 0 && selected.length < rows.length}
                 onChange={() =>
                   setSelected(selected.length === rows.length ? [] : rows.map((r) => r.id))
                 }
@@ -168,7 +169,7 @@ export function TrashPage() {
       : []),
     {
       key: 'name',
-      header: isMedia ? 'Item' : 'Album',
+      header: isMedia ? 'ITEM' : 'ALBUM',
       cell: (item) => (
         <div className='flex items-center gap-3'>
           {thumb(item)}
@@ -186,12 +187,12 @@ export function TrashPage() {
     },
     {
       key: 'origin',
-      header: 'From',
+      header: 'FROM',
       cell: (item) => <span className='text-sm'>{origin(item)}</span>,
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       cell: (item) =>
         item.deleted_reason ? (
           <Badge tone={item.deleted_reason === 'manual' ? 'neutral' : 'warning'}>
@@ -203,7 +204,7 @@ export function TrashPage() {
     },
     {
       key: 'deleted',
-      header: 'Deleted',
+      header: 'DELETED',
       hideBelow: 'lg',
       cell: (item) => (
         <div className='grid'>
@@ -216,7 +217,7 @@ export function TrashPage() {
     },
     {
       key: 'purge',
-      header: 'Deleted for good on',
+      header: 'DELETED FOR GOOD ON',
       cell: (item) => (
         <span className='text-sm'>
           {item.purge_after ? formatDate(item.purge_after) : 'Kept until emptied'}
@@ -225,7 +226,7 @@ export function TrashPage() {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: (item) =>
         canManage && (
@@ -256,7 +257,7 @@ export function TrashPage() {
       <Page>
         <PageHeader eyebrow='Gallery' title='Trash' />
         <EmptyState
-          icon={Trash2}
+          icon={TrashIcon}
           title='No access to Trash'
           description='Restoring from Trash needs the gallery manage permission.'
         />
@@ -278,7 +279,7 @@ export function TrashPage() {
               onClick={() => setConfirm('empty')}
               disabled={!trash.data?.total}
             >
-              <Trash2 />
+              <TrashIcon />
               Empty Trash
             </Button>
           )
@@ -297,6 +298,14 @@ export function TrashPage() {
       />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>{isMedia ? 'Deleted photos and videos' : 'Deleted albums'}</h2>
+          {trash.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {trash.data.total} in Trash
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={trash.data ? `${trash.data.total} in Trash` : ''}
           onClear={
@@ -310,6 +319,8 @@ export function TrashPage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder={isMedia ? 'Search file names' : 'Search album titles'}
             label='Search Trash'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='trash-reason'
@@ -361,22 +372,28 @@ export function TrashPage() {
         </ListToolbar>
 
         {selected.length > 0 && (
-          <div className='flex flex-wrap items-center gap-2 border-b bg-muted/40 px-4 py-2 text-sm'>
-            <span className='font-semibold'>{selected.length} selected</span>
-            <Button size='sm' onClick={() => restoreIds(selected)} loading={restore.isPending}>
-              <RotateCcw />
-              Restore
-            </Button>
-            {canConfigure && (
-              <Button size='sm' variant='destructive' onClick={() => setConfirm('purge')}>
-                <Trash2 />
-                Delete for good
-              </Button>
-            )}
-            <Button size='sm' variant='ghost' onClick={() => setSelected([])}>
-              Clear selection
-            </Button>
-          </div>
+          <BulkActionBar
+            count={selected.length}
+            label='selected'
+            onClear={() => setSelected([])}
+            actions={
+              canConfigure
+                ? [
+                    {
+                      label: 'Delete for good',
+                      icon: <TrashIcon className='size-3.5' />,
+                      onClick: () => setConfirm('purge'),
+                    },
+                  ]
+                : []
+            }
+            primaryAction={{
+              label: 'Restore',
+              icon: <RotateCcw className='size-3.5' />,
+              onClick: () => void restoreIds(selected),
+              variant: 'primary',
+            }}
+          />
         )}
 
         <DataTable
@@ -387,7 +404,7 @@ export function TrashPage() {
           error={trash.isError ? trash.error.message : null}
           onRetry={() => trash.refetch()}
           empty={{
-            icon: filtered ? CircleOff : Trash2,
+            icon: filtered ? CircleOff : TrashIcon,
             title: filtered ? 'Nothing in Trash matches these filters' : 'Trash is empty',
             description: filtered
               ? 'Try another word or clear the filters.'

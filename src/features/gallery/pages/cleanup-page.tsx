@@ -1,16 +1,8 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import {
-  CalendarClock,
-  CircleAlert,
-  History,
-  Pause,
-  Play,
-  RotateCcw,
-  Sparkles,
-  Timer,
-} from 'lucide-react'
+import { History, RotateCcw } from 'lucide-react'
+import { AlertCircleIcon, CalendarIcon, PauseIcon, PlayIcon, SparklesIcon, TimerIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards } from '@/components/common/insight-cards'
@@ -111,7 +103,7 @@ export function CleanupPage() {
   const columns: Column<CleanupJob>[] = [
     {
       key: 'started',
-      header: 'Started',
+      header: 'STARTED',
       cell: (job) => (
         <div className='grid'>
           <span className='font-semibold'>{formatDateTime(job.started_at)}</span>
@@ -124,7 +116,7 @@ export function CleanupPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (job) => (
         <Badge tone={JOB_STATUS[job.status].tone} dot pulse={job.status === 'running'}>
           {JOB_STATUS[job.status].label}
@@ -133,33 +125,33 @@ export function CleanupPage() {
     },
     {
       key: 'scanned',
-      header: 'Checked',
+      header: 'CHECKED',
       hideBelow: 'lg',
       align: 'right',
       cell: (job) => <span className='tabular'>{job.scanned}</span>,
     },
     {
       key: 'marked',
-      header: 'Marked',
+      header: 'MARKED',
       hideBelow: 'xl',
       align: 'right',
       cell: (job) => <span className='tabular'>{job.marked}</span>,
     },
     {
       key: 'trashed',
-      header: 'To Trash',
+      header: 'TO TRASH',
       align: 'right',
       cell: (job) => <span className='tabular'>{job.trashed + job.albums_trashed}</span>,
     },
     {
       key: 'purged',
-      header: 'Deleted',
+      header: 'DELETED',
       align: 'right',
       cell: (job) => <span className='tabular'>{job.purged + job.albums_purged}</span>,
     },
     {
       key: 'failed',
-      header: 'Failed',
+      header: 'FAILED',
       align: 'right',
       cell: (job) => (
         <span className={job.failed ? 'tabular font-bold text-destructive' : 'tabular'}>
@@ -169,14 +161,14 @@ export function CleanupPage() {
     },
     {
       key: 'freed',
-      header: 'Freed',
+      header: 'FREED',
       hideBelow: 'lg',
       align: 'right',
       cell: (job) => <span className='tabular'>{formatStorage(job.bytes_reclaimed)}</span>,
     },
     {
       key: 'duration',
-      header: 'Took',
+      header: 'TOOK',
       hideBelow: 'xl',
       align: 'right',
       cell: (job) => (
@@ -191,7 +183,7 @@ export function CleanupPage() {
     return (
       <Page>
         <PageHeader eyebrow='Gallery' title='Cleanup' />
-        <EmptyState icon={Sparkles} title='No access to the gallery cleanup' />
+        <EmptyState icon={SparklesIcon} title='No access to the gallery cleanup' />
       </Page>
     )
   }
@@ -216,7 +208,7 @@ export function CleanupPage() {
                       .catch((error: unknown) => alerts.error(toApiError(error).message))
                   }
                 >
-                  <Play />
+                  <PlayIcon />
                   Resume schedule
                 </Button>
               ) : (
@@ -231,12 +223,12 @@ export function CleanupPage() {
                       .catch((error: unknown) => alerts.error(toApiError(error).message))
                   }
                 >
-                  <Pause />
+                  <PauseIcon />
                   Pause schedule
                 </Button>
               )}
               <Button onClick={() => void loadPreview()} disabled={data?.running}>
-                <Sparkles />
+                <SparklesIcon />
                 Run cleanup now
               </Button>
             </>
@@ -253,7 +245,7 @@ export function CleanupPage() {
             label: 'Status',
             value: state,
             hint: data?.running ? 'Refreshing every 5 seconds' : undefined,
-            icon: Timer,
+            icon: TimerIcon,
             tone: data?.running
               ? 'info'
               : data?.paused || !data?.cleanup_enabled
@@ -264,7 +256,7 @@ export function CleanupPage() {
             key: 'next',
             label: 'Next run',
             value: data?.next_cleanup_at ? formatDateTime(data.next_cleanup_at) : 'Not scheduled',
-            icon: CalendarClock,
+            icon: CalendarIcon,
             tone: 'primary',
           },
           {
@@ -288,7 +280,7 @@ export function CleanupPage() {
             label: 'Failed deletions',
             value: data?.retryable ?? 0,
             hint: data?.retryable ? 'Open a run to retry' : 'Nothing to retry',
-            icon: data?.retryable ? CircleAlert : RotateCcw,
+            icon: data?.retryable ? AlertCircleIcon : RotateCcw,
             tone: data?.retryable ? 'danger' : 'neutral',
             onClick: data?.retryable ? () => setSearch({ status: 'partial', page: 1 }) : undefined,
           },
@@ -296,6 +288,14 @@ export function CleanupPage() {
       />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Cleanup runs</h2>
+          {jobs.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {jobs.data.total} {jobs.data.total === 1 ? 'run' : 'runs'}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={jobs.data ? `${jobs.data.total} ${jobs.data.total === 1 ? 'run' : 'runs'}` : ''}
           onClear={search.status ? () => setSearch({ status: undefined, page: 1 }) : undefined}
@@ -323,9 +323,11 @@ export function CleanupPage() {
             description: 'Runs appear here after the first scheduled or manual cleanup.',
           }}
           card={(job) => (
-            <div className='grid gap-1'>
+            <div className='table-typography grid gap-1'>
               <div className='flex items-start justify-between gap-2'>
-                <span className='font-semibold'>{formatDateTime(job.started_at)}</span>
+                <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {formatDateTime(job.started_at)}
+                </span>
                 <Badge tone={JOB_STATUS[job.status].tone} dot>
                   {JOB_STATUS[job.status].label}
                 </Badge>

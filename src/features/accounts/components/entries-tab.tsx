@@ -1,25 +1,11 @@
 import { useState } from 'react'
-import {
-  Ban,
-  CalendarDays,
-  Check,
-  CircleOff,
-  Clock,
-  FileText,
-  IndianRupee,
-  Paperclip,
-  Pencil,
-  Plus,
-  Printer,
-  Receipt,
-  Tags,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { Ban, CircleOff, Tags } from 'lucide-react'
+import { CalendarIcon, CheckIcon, ClockIcon, CloseXIcon, DocumentTextIcon, EditIcon, PaperclipIcon, PlusIcon, PrinterIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -152,7 +138,7 @@ export function EntriesTab({
       label: kind === 'expense' ? 'Spent this month' : 'Received this month',
       value: rupees((kind === 'expense' ? data?.expense_this_month : data?.income_this_month) ?? 0),
       hint: 'Approved entries',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: kind === 'expense' ? 'warning' : 'success',
     },
     {
@@ -160,7 +146,7 @@ export function EntriesTab({
       label: 'Waiting for approval',
       value: pending,
       hint: canApprove ? 'Tap to review' : 'Not counted until approved',
-      icon: Clock,
+      icon: ClockIcon,
       tone: 'info',
       active: search.status === 'pending',
       onClick: () => setSearch({ status: search.status === 'pending' ? undefined : 'pending' }),
@@ -182,7 +168,7 @@ export function EntriesTab({
       label: 'Entries listed',
       value: entries.data?.total ?? 0,
       hint: 'For these filters',
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'primary',
     },
   ]
@@ -194,7 +180,7 @@ export function EntriesTab({
           entry.status === 'pending' && {
             key: 'approve',
             label: 'Approve',
-            icon: <Check />,
+            icon: <CheckIcon />,
             onClick: () => setApproving(entry),
             className: 'text-success hover:bg-success/10',
           },
@@ -202,27 +188,27 @@ export function EntriesTab({
           entry.status === 'pending' && {
             key: 'reject',
             label: 'Reject',
-            icon: <X />,
+            icon: <CloseXIcon />,
             onClick: () => setRejecting(entry),
             className: 'text-destructive hover:bg-destructive/10',
           },
         {
           key: 'voucher',
           label: kind === 'expense' ? 'Payment voucher' : 'Income receipt',
-          icon: <Printer />,
+          icon: <PrinterIcon />,
           onClick: () => openVoucher(entry.id),
         },
         entry.file && {
           key: 'bill',
           label: 'Open attachment',
-          icon: <Paperclip />,
+          icon: <PaperclipIcon />,
           onClick: () => openStoredFile(entry.file),
         },
         canManage &&
           entry.can_edit && {
             key: 'edit',
             label: 'Edit',
-            icon: <Pencil />,
+            icon: <EditIcon />,
             onClick: () => openEdit(entry),
           },
         canApprove &&
@@ -239,7 +225,7 @@ export function EntriesTab({
           (canApprove || entry.created_by?.id === meId) && {
             key: 'delete',
             label: 'Delete',
-            icon: <Trash2 />,
+            icon: <TrashIcon />,
             onClick: () => setDeleting(entry),
             className: 'text-destructive hover:bg-destructive/10',
             destructive: true,
@@ -277,7 +263,7 @@ export function EntriesTab({
   const columns: Column<AccountEntry>[] = [
     {
       key: 'entry_date',
-      header: 'Date',
+      header: 'DATE',
       sortKey: 'entry_date',
       cell: (entry) => (
         <span className='grid'>
@@ -290,7 +276,7 @@ export function EntriesTab({
     },
     {
       key: 'category',
-      header: 'Category',
+      header: 'CATEGORY',
       cell: (entry) => (
         <span className='grid min-w-0'>
           <span className='truncate font-semibold'>{entry.category.name}</span>
@@ -302,7 +288,7 @@ export function EntriesTab({
     },
     {
       key: 'party',
-      header: copy.party,
+      header: copy.party.toUpperCase(),
       hideBelow: 'lg',
       cell: (entry) => (
         <span className='grid min-w-0'>
@@ -315,7 +301,7 @@ export function EntriesTab({
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'AMOUNT',
       sortKey: 'amount',
       align: 'right',
       cell: (entry) => (
@@ -330,10 +316,10 @@ export function EntriesTab({
         </span>
       ),
     },
-    { key: 'status', header: 'Status', cell: (entry) => <StatusCell entry={entry} /> },
+    { key: 'status', header: 'STATUS', cell: (entry) => <StatusCell entry={entry} /> },
     {
       key: 'by',
-      header: 'Added by',
+      header: 'ADDED BY',
       hideBelow: 'xl',
       cell: (entry) => (
         <span className='grid min-w-0 text-xs'>
@@ -348,7 +334,7 @@ export function EntriesTab({
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-44',
       cell: actions,
@@ -373,6 +359,31 @@ export function EntriesTab({
     <>
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>{kind === 'expense' ? 'Expenses' : 'Other income'}</h2>
+            <SegmentedControl
+              label={`Filter ${copy.plural}`}
+              value={search.status ?? 'all'}
+              onChange={(value) =>
+                setSearch({
+                  status: value === 'all' ? undefined : (value as AccountsSearch['status']),
+                })
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'pending', label: 'Pending' },
+                { value: 'approved', label: 'Approved' },
+                { value: 'rejected', label: 'Rejected' },
+              ]}
+            />
+          </div>
+          {entries.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {entries.data.total} {copy.plural}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={entries.data ? `${entries.data.total} ${copy.plural}` : ''}
           onClear={filtered ? onClear : undefined}
@@ -382,6 +393,8 @@ export function EntriesTab({
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Entry no., party, reference or note'
             label={`Search ${copy.plural}`}
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id={`${kind}-status-filter`}
@@ -425,22 +438,24 @@ export function EntriesTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<AccountsSearch>)}
           empty={{
-            icon: filtered ? CircleOff : kind === 'expense' ? Receipt : FileText,
+            icon: filtered ? CircleOff : kind === 'expense' ? ReceiptIcon : DocumentTextIcon,
             title: filtered ? `No ${copy.plural} match these filters` : `No ${copy.plural} yet`,
             description: filtered ? 'Try other filters or clear them.' : copy.empty,
             action: !filtered && canManage && (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 Add {copy.noun}
               </Button>
             ),
           }}
           card={(entry) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='grid min-w-0'>
-                  <span className='font-bold'>{entry.category.name}</span>
-                  <span className='truncate text-xs text-muted-foreground'>
+                  <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                    {entry.category.name}
+                  </span>
+                  <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                     {formatDate(entry.entry_date)} · {entry.entry_no}
                   </span>
                 </div>

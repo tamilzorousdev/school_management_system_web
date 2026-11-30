@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CheckCircle2, Gavel, Pencil, Plus, Trash2, Undo2, XCircle } from 'lucide-react'
+import { Gavel, Undo2, XCircle } from 'lucide-react'
+import { CheckCircleIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -93,7 +94,7 @@ export function FinesTab({
                 setDeciding({ fine: row, approve: true })
               }}
             >
-              <CheckCircle2 />
+              <CheckCircleIcon />
               Approve
             </Button>
           </>
@@ -124,7 +125,7 @@ export function FinesTab({
   const columns: Column<Fine>[] = [
     {
       key: 'fine',
-      header: 'Fine',
+      header: 'FINE',
       cell: (row) => (
         <span className='grid'>
           <span className='font-semibold'>{row.title}</span>
@@ -137,7 +138,7 @@ export function FinesTab({
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => (
         <span className='grid'>
           <span>{row.student.full_name}</span>
@@ -149,13 +150,13 @@ export function FinesTab({
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: 'AMOUNT',
       align: 'right',
       cell: (row) => <span className='font-semibold tabular-nums'>{rupees(row.amount)}</span>,
     },
     {
       key: 'by',
-      header: 'Raised by',
+      header: 'RAISED BY',
       hideBelow: 'xl',
       cell: (row) => (
         <span className='grid'>
@@ -166,7 +167,7 @@ export function FinesTab({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <span className='grid gap-0.5'>
           <Badge tone={FINE_STATUS[row.status].tone}>{FINE_STATUS[row.status].label}</Badge>
@@ -184,7 +185,7 @@ export function FinesTab({
         </span>
       ),
     },
-    { key: 'actions', header: '', align: 'right', cell: actions },
+    { key: 'actions', header: 'ACTION', align: 'right', cell: actions },
   ]
 
   return (
@@ -200,8 +201,8 @@ export function FinesTab({
             </p>
           </div>
           {access.fine && (
-            <Button onClick={() => setRaising(true)}>
-              <Plus />
+            <Button size='sm' onClick={() => setRaising(true)}>
+              <PlusIcon />
               Raise fine
             </Button>
           )}
@@ -219,6 +220,8 @@ export function FinesTab({
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Student, fine no. or title'
             label='Search fines'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='fine-status-filter'
@@ -337,7 +340,7 @@ function FineTypesCard({ canEdit }: { canEdit: boolean }) {
                   aria-label={`Edit ${row.name}`}
                   onClick={() => setEditing(row)}
                 >
-                  <Pencil />
+                  <EditIcon />
                 </Button>
                 <Button
                   size='icon'
@@ -345,7 +348,7 @@ function FineTypesCard({ canEdit }: { canEdit: boolean }) {
                   aria-label={`Delete ${row.name}`}
                   onClick={() => setDeleting(row)}
                 >
-                  <Trash2 />
+                  <TrashIcon />
                 </Button>
               </span>
             ),
@@ -364,7 +367,7 @@ function FineTypesCard({ canEdit }: { canEdit: boolean }) {
         </div>
         {canEdit && (
           <Button variant='outline' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add fine type
           </Button>
         )}
@@ -400,7 +403,7 @@ function FineTypesCard({ canEdit }: { canEdit: boolean }) {
                   aria-label={`Edit ${row.name}`}
                   onClick={() => setEditing(row)}
                 >
-                  <Pencil />
+                  <EditIcon />
                 </Button>
               )}
             </span>

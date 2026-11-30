@@ -1,16 +1,10 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  BellRing,
-  CalendarClock,
-  IndianRupee,
-  ReceiptIndianRupee,
-  Wallet,
-} from 'lucide-react'
+import { AlertTriangleIcon, BellIcon, CalendarIcon, ReceiptIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -92,7 +86,7 @@ export function DuesTab({
       ]
         .filter(Boolean)
         .join(' · '),
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'success',
       active: search.status === 'paid',
       onClick: () => onChange({ status: search.status === 'paid' ? undefined : 'paid' }),
@@ -102,7 +96,7 @@ export function DuesTab({
       label: 'Outstanding',
       value: wholeRupees(stats?.outstanding ?? 0),
       hint: `${stats?.by_status.unpaid ?? 0} unpaid, ${stats?.by_status.partly_paid ?? 0} part paid`,
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: 'warning',
       active: search.status === 'unpaid',
       onClick: () => onChange({ status: search.status === 'unpaid' ? undefined : 'unpaid' }),
@@ -112,7 +106,7 @@ export function DuesTab({
       label: 'Overdue',
       value: wholeRupees(stats?.overdue_amount ?? 0),
       hint: `${stats?.students_overdue ?? 0} students`,
-      icon: AlertTriangle,
+      icon: AlertTriangleIcon,
       tone: 'danger',
       active: Boolean(search.overdue),
       onClick: () => onChange({ overdue: search.overdue ? undefined : true }),
@@ -122,7 +116,7 @@ export function DuesTab({
       label: 'Collected today',
       value: wholeRupees(stats?.todays_collection ?? 0),
       hint: `${stats?.todays_payments ?? 0} payments`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'info',
     },
   ]
@@ -150,16 +144,16 @@ export function DuesTab({
           setPaying(invoice)
         }}
       >
-        <IndianRupee />
+        <RupeeCircleIcon />
         Record payment
       </Button>
     )
 
   const columns: Column<FeeInvoice>[] = [
-    { key: 'student', header: 'Student', cell: studentCell, sortKey: 'student' },
+    { key: 'student', header: 'STUDENT', cell: studentCell, sortKey: 'student' },
     {
       key: 'invoice',
-      header: 'Invoice',
+      header: 'INVOICE',
       hideBelow: 'xl',
       sortKey: 'invoice_no',
       cell: (invoice) => (
@@ -171,13 +165,13 @@ export function DuesTab({
     },
     {
       key: 'due',
-      header: 'Due date',
+      header: 'DUE DATE',
       sortKey: 'due_date',
       cell: (invoice) => <span className='tabular'>{formatDate(invoice.due_date)}</span>,
     },
     {
       key: 'total',
-      header: 'Total',
+      header: 'TOTAL',
       align: 'right',
       hideBelow: 'lg',
       sortKey: 'total',
@@ -185,7 +179,7 @@ export function DuesTab({
     },
     {
       key: 'paid',
-      header: 'Paid',
+      header: 'PAID',
       align: 'right',
       hideBelow: 'xl',
       cell: (invoice) => (
@@ -194,17 +188,17 @@ export function DuesTab({
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: 'BALANCE',
       align: 'right',
       sortKey: 'balance',
       cell: (invoice) => <span className='tabular font-bold'>{rupees(invoice.balance)}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (invoice) => <InvoiceStatusBadge invoice={invoice} />,
     },
-    { key: 'actions', header: '', align: 'right', cell: payButton },
+    { key: 'actions', header: 'ACTION', align: 'right', cell: payButton },
   ]
 
   return (
@@ -243,7 +237,7 @@ export function DuesTab({
             </span>
           </span>
           <Button size='sm' variant='outline' onClick={() => setReminding(true)}>
-            <BellRing />
+            <BellIcon />
             Send reminders now
           </Button>
         </div>
@@ -274,6 +268,35 @@ export function DuesTab({
         }
       />
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>Invoices</h2>
+            <SegmentedControl
+              label='Filter invoices'
+              value={search.overdue ? 'overdue' : (search.status ?? 'all')}
+              onChange={(value) =>
+                onChange(
+                  value === 'overdue'
+                    ? { overdue: true, status: undefined }
+                    : value === 'all'
+                      ? { overdue: undefined, status: undefined }
+                      : { overdue: undefined, status: value as InvoiceStatus }
+                )
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'overdue', label: 'Overdue' },
+                { value: 'unpaid', label: 'Unpaid' },
+                { value: 'paid', label: 'Paid' },
+              ]}
+            />
+          </div>
+          {invoices.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {invoicesText(invoices.data.total)}
+            </span>
+          )}
+        </div>
         <ListToolbar
           summary={invoices.data ? invoicesText(invoices.data.total) : ''}
           onClear={
@@ -295,6 +318,8 @@ export function DuesTab({
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Student, admission or invoice no.'
             label='Search invoices'
+            compact
+            showShortcut={false}
           />
           <FilterSelect
             id='fees-class-filter'
@@ -354,7 +379,7 @@ export function DuesTab({
           sort={{ sort: search.sort ?? 'due_date', order: search.order ?? 'desc' }}
           onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
           empty={{
-            icon: ReceiptIndianRupee,
+            icon: ReceiptIcon,
             title: filtered ? 'No invoices match' : 'No invoices yet',
             description: filtered
               ? 'Try other filters or clear them.'
@@ -372,22 +397,25 @@ export function DuesTab({
               : undefined
           }
           card={(invoice) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 {studentCell(invoice)}
                 <InvoiceStatusBadge invoice={invoice} />
               </div>
-              <div className='flex flex-wrap items-center justify-between gap-2'>
-                <span className='grid text-xs text-muted-foreground'>
+              <div className='flex flex-wrap items-center justify-between gap-2 text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
+                <span className='grid'>
                   <span>
                     {invoice.installment} · due {formatDate(invoice.due_date)}
                   </span>
                   <span className='tabular'>
                     Balance{' '}
-                    <span className='font-bold text-foreground'>{rupees(invoice.balance)}</span> of{' '}
-                    {rupees(invoice.total)}
+                    <span className='font-semibold text-slate-900 dark:text-slate-100'>
+                      {rupees(invoice.balance)}
+                    </span>{' '}
+                    of {rupees(invoice.total)}
                   </span>
                 </span>
+                {payButton(invoice)}
               </div>
             </div>
           )}

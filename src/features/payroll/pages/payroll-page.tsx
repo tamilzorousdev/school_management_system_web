@@ -1,5 +1,5 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { ReceiptIndianRupee, Wallet } from 'lucide-react'
+import { ReceiptIcon, WalletIcon } from '@/components/common/icon'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { can, useMe } from '@/features/auth/api'
@@ -31,8 +31,8 @@ export function PayrollPage() {
         value={search.tab}
         onChange={go}
         tabs={[
-          { value: 'runs', label: 'Payroll runs', icon: ReceiptIndianRupee },
-          { value: 'salaries', label: 'Salaries', icon: Wallet },
+          { value: 'runs', label: 'Payroll runs', icon: ReceiptIcon },
+          { value: 'salaries', label: 'Salaries', icon: WalletIcon },
         ]}
       />
       {search.tab === 'runs' && (

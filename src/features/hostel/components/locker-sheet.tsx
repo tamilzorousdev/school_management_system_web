@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { KeyRound, Pencil, Trash2, Undo2, UserPlus } from 'lucide-react'
+import { Undo2, UserPlus } from 'lucide-react'
+import { EditIcon, KeyIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -96,7 +97,7 @@ function LockerBody({ locker, onDeleted }: { locker: LockerDetail; onDeleted: ()
               </Button>
             )}
             <Button size='sm' variant='outline' onClick={() => setModal('edit')}>
-              <Pencil />
+              <EditIcon />
               Edit
             </Button>
             <Button
@@ -107,7 +108,7 @@ function LockerBody({ locker, onDeleted }: { locker: LockerDetail; onDeleted: ()
               title={holder ? 'Take the locker back first' : undefined}
               onClick={() => setModal('delete')}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         )}
@@ -134,7 +135,7 @@ function LockerBody({ locker, onDeleted }: { locker: LockerDetail; onDeleted: ()
           <span className='flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground'>
             <span>Since {formatDate(holder.from_date)}</span>
             <span className='inline-flex items-center gap-1'>
-              <KeyRound className='size-3' />
+              <KeyIcon className='size-3' />
               {holder.keys_given} {holder.keys_given === 1 ? 'key' : 'keys'}
             </span>
             <span>{LOCK_TYPE[holder.lock_type]}</span>

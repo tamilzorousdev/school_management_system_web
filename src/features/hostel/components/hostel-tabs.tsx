@@ -1,20 +1,16 @@
+import { type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
+import { BedDouble, DoorClosed, Gavel, ScrollText, Siren } from 'lucide-react'
 import {
-  BarChart3,
-  BedDouble,
-  Siren,
-  DoorClosed,
-  DoorOpen,
-  Gavel,
-  IndianRupee,
-  ListChecks,
-  LogOut,
-  ScrollText,
-  Settings2,
-  UsersRound,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+  ChartBarIcon,
+  ListIcon,
+  LogOutIcon,
+  OpenDoorPanelIcon,
+  RupeeCircleIcon,
+  SettingsSlidersIcon,
+  UsersIcon,
+  WrenchToolsIcon,
+} from '@/components/common/icon'
 import { can, useMe } from '@/features/auth/api'
 import { cn } from '@/lib/utils'
 
@@ -36,28 +32,28 @@ export type HostelPath =
 const LINKS: {
   to: HostelPath
   label: string
-  icon: LucideIcon
+  icon: ComponentType<{ className?: string }>
   search: Record<string, string | number>
   permission?: string
 }[] = [
   { to: '/hostel', label: 'Dashboard', icon: BedDouble, search: {} },
-  { to: '/hostel/residents', label: 'Residents', icon: UsersRound, search: { page: 1 } },
+  { to: '/hostel/residents', label: 'Residents', icon: UsersIcon, search: { page: 1 } },
   { to: '/hostel/rooms', label: 'Rooms', icon: DoorClosed, search: { page: 1 } },
-  { to: '/hostel/roll-call', label: 'Roll call', icon: ListChecks, search: { page: 1 } },
-  { to: '/hostel/leaves', label: 'Leave & passes', icon: LogOut, search: { page: 1 } },
-  { to: '/hostel/visitors', label: 'Visitors', icon: DoorOpen, search: { page: 1 } },
-  { to: '/hostel/fees', label: 'Fees', icon: IndianRupee, search: { page: 1 } },
+  { to: '/hostel/roll-call', label: 'Roll call', icon: ListIcon, search: { page: 1 } },
+  { to: '/hostel/leaves', label: 'Leave & passes', icon: LogOutIcon, search: { page: 1 } },
+  { to: '/hostel/visitors', label: 'Visitors', icon: OpenDoorPanelIcon, search: { page: 1 } },
+  { to: '/hostel/fees', label: 'Fees', icon: RupeeCircleIcon, search: { page: 1 } },
   { to: '/hostel/discipline', label: 'Discipline', icon: Gavel, search: { page: 1 } },
-  { to: '/hostel/complaints', label: 'Complaints', icon: Wrench, search: { page: 1 } },
+  { to: '/hostel/complaints', label: 'Complaints', icon: WrenchToolsIcon, search: { page: 1 } },
   { to: '/hostel/safety', label: 'Safety', icon: Siren, search: { page: 1 } },
   {
     to: '/hostel/reports',
     label: 'Reports',
-    icon: BarChart3,
+    icon: ChartBarIcon,
     search: {},
     permission: 'hostel.reports',
   },
-  { to: '/hostel/setup', label: 'Setup', icon: Settings2, search: {} },
+  { to: '/hostel/setup', label: 'Setup', icon: SettingsSlidersIcon, search: {} },
   { to: '/hostel/audit', label: 'Audit log', icon: ScrollText, search: { page: 1 } },
 ]
 

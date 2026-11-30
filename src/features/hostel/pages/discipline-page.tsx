@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CircleOff, Gavel, Plus, ShieldAlert, Siren, UserRoundCheck } from 'lucide-react'
+import { CircleOff, Gavel, ShieldAlert, Siren, UserRoundCheck } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -84,9 +84,8 @@ export function DisciplinePage() {
       actions={
         canRecord ? (
           <Button onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             Record case
-            <Kbd id='hostel.create' inverted />
           </Button>
         ) : undefined
       }
@@ -154,7 +153,7 @@ export function DisciplinePage() {
   const columns: Column<DisciplineCase>[] = [
     {
       key: 'case_no',
-      header: 'Case',
+      header: 'CASE',
       sortKey: 'created_at',
       cell: (row) => (
         <div className='grid gap-0.5'>
@@ -165,12 +164,12 @@ export function DisciplinePage() {
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'severity',
-      header: 'Severity',
+      header: 'SEVERITY',
       sortKey: 'severity',
       cell: (row) => (
         <Badge tone={SEVERITY[row.severity].tone}>{SEVERITY[row.severity].label}</Badge>
@@ -178,7 +177,7 @@ export function DisciplinePage() {
     },
     {
       key: 'incident_at',
-      header: 'When',
+      header: 'WHEN',
       sortKey: 'incident_at',
       hideBelow: 'lg',
       cell: (row) => (
@@ -187,7 +186,7 @@ export function DisciplinePage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
         <div className='grid gap-1'>
           <Badge tone={CASE_STATUS[row.status].tone} dot className='justify-self-start'>
@@ -201,7 +200,7 @@ export function DisciplinePage() {
     },
     {
       key: 'strikes',
-      header: 'Cases this year',
+      header: 'CASES THIS YEAR',
       align: 'right',
       hideBelow: 'xl',
       cell: (row) => <Strikes count={row.strikes} />,
@@ -220,6 +219,9 @@ export function DisciplinePage() {
       <InsightCards items={cards} loading={open.isPending || actionTaken.isPending} />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Discipline cases</h2>
+        </div>
         <ListToolbar
           summary={cases.data ? `${cases.data.total} cases` : ''}
           onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
@@ -229,6 +231,8 @@ export function DisciplinePage() {
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Search name, admission or case number'
             label='Search cases'
+                      compact
+            showShortcut={false}
           />
           <HostelSelect
             id='cases-hostel'
@@ -280,7 +284,7 @@ export function DisciplinePage() {
             action:
               canRecord && !filtered ? (
                 <Button onClick={() => setCreating(true)}>
-                  <Plus />
+                  <PlusIcon />
                   Record case
                 </Button>
               ) : undefined,

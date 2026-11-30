@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { CircleOff, Clock, Pencil, ScrollText, UsersRound } from 'lucide-react'
+import { CircleOff, ScrollText } from 'lucide-react'
+import { ClockIcon, EditIcon, UsersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -74,23 +75,23 @@ export function SafetyRulesPanel({
   const columns: Column<RuleAckRow>[] = [
     {
       key: 'student',
-      header: 'Resident',
+      header: 'RESIDENT',
       cell: (row) => <StudentCell student={row.student} />,
     },
     {
       key: 'hostel',
-      header: 'Hostel',
+      header: 'HOSTEL',
       hideBelow: 'lg',
       cell: (row) => row.hostel_name,
     },
     {
       key: 'status',
-      header: 'Rules',
+      header: 'RULES',
       cell: (row) => <AckBadge row={row} />,
     },
     {
       key: 'by',
-      header: 'Agreed by',
+      header: 'AGREED BY',
       cell: (row) =>
         row.acknowledged ? (
           <div className='grid gap-0.5 text-sm'>
@@ -110,7 +111,7 @@ export function SafetyRulesPanel({
       <div className='grid gap-4 lg:grid-cols-3'>
         <Card className='grid content-start gap-4 p-5'>
           <div className='flex items-center gap-2'>
-            <UsersRound className='size-5 text-primary' />
+            <UsersIcon className='size-5 text-primary' />
             <h2 className='text-sm font-semibold'>Parents who agreed</h2>
           </div>
           {summary.isPending ? (
@@ -160,7 +161,7 @@ export function SafetyRulesPanel({
             {canEdit && (
               <Button asChild size='sm' variant='outline' className='ml-auto'>
                 <Link to='/hostel/setup' search={{ tab: 'settings' }}>
-                  <Pencil />
+                  <EditIcon />
                   Edit in settings
                 </Link>
               </Button>
@@ -176,7 +177,7 @@ export function SafetyRulesPanel({
                 {TIMINGS.map((item) => (
                   <div key={item.key} className='grid gap-0.5 rounded-md border bg-muted/40 p-2'>
                     <span className='flex items-center gap-1 text-xs text-muted-foreground'>
-                      <Clock className='size-3' />
+                      <ClockIcon className='size-3' />
                       {item.label}
                     </span>
                     <span className='tabular text-sm font-semibold'>
@@ -200,6 +201,9 @@ export function SafetyRulesPanel({
       </div>
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Safety rules</h2>
+        </div>
         <ListToolbar
           summary={acks.data ? `${acks.data.total} residents` : ''}
           onClear={filtered ? onClear : undefined}
@@ -209,6 +213,8 @@ export function SafetyRulesPanel({
             onChange={(value) => onSearch({ search: value || undefined })}
             placeholder='Search name or admission number'
             label='Search residents'
+                      compact
+            showShortcut={false}
           />
           <HostelSelect
             id='rules-hostel'
@@ -235,7 +241,7 @@ export function SafetyRulesPanel({
           error={acks.isError ? acks.error.message : null}
           onRetry={() => acks.refetch()}
           empty={{
-            icon: filtered ? CircleOff : UsersRound,
+            icon: filtered ? CircleOff : UsersIcon,
             title: filtered ? 'No residents match these filters' : 'No residents yet',
             description: filtered
               ? 'Try another name or clear the filters.'
