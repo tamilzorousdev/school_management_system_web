@@ -14,7 +14,7 @@ export const buttonVariants = cva(
         primary:
           'bg-[#127D48] text-white shadow-xs hover:bg-[#0E6339] focus-visible:ring-[#127D48]/40 active:bg-[#0B4E2D]',
         secondary:
-          'border border-[#C6CEC9] bg-white font-medium text-[#171B19] shadow-xs hover:bg-[#F9FAFB] active:bg-[#F2F4F7] dark:border-[#2f4339] dark:bg-card dark:text-foreground dark:hover:bg-muted',
+          'border border-[#C6CEC9] bg-white leading-5 font-medium text-[#171B19] hover:bg-[#F9FAFB] active:bg-[#F2F4F7] dark:border-[#2f4339] dark:bg-card dark:text-foreground dark:hover:bg-muted',
         tertiary:
           'bg-[#EAF7F0] text-[#127D48] hover:bg-[#D5EFE1] active:bg-[#BEE5D0] dark:bg-[#14291f] dark:text-[#7fe0ad]',
         destructive:

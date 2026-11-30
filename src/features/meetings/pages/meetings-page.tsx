@@ -1,21 +1,31 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CalendarClock, CalendarDays, CircleOff, Radio, UserX, Video } from 'lucide-react'
+import { Radio, UserX, Video } from 'lucide-react'
+import { AlertCircleIcon, CalendarIcon, EyeIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Badge } from '@/components/ui/badge'
+import type { BadgeTone } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { formatDateTime, formatTime } from '@/lib/format'
 import { useMeetingInsights, useMeetings, type Meeting, type MeetingStatus } from '../api'
 import { MeetingPeople } from '../components/meeting-people'
 import { MeetingSheet } from '../components/meeting-sheet'
-import { durationLabel, isLive, MEETING_RESPONSE, MEETING_STATUS } from '../labels'
+import { durationLabel, MEETING_RESPONSE, MEETING_STATUS } from '../labels'
 import type { MeetingsSearch } from '../search'
 
 const route = getRouteApi('/_app/meetings')
 const LIMIT = 20
+
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
 
 export function MeetingsPage() {
   const search = route.useSearch()
@@ -44,7 +54,7 @@ export function MeetingsPage() {
       label: 'Today',
       value: data?.today ?? 0,
       hint: `${data?.total ?? 0} booked in all`,
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'primary',
       active: search.when === 'today',
       onClick: () =>
@@ -55,7 +65,7 @@ export function MeetingsPage() {
       label: 'Coming up',
       value: data?.upcoming ?? 0,
       hint: 'Booked and not started',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: 'info',
       active: search.when === 'upcoming',
       onClick: () =>
@@ -86,12 +96,14 @@ export function MeetingsPage() {
   const columns: Column<Meeting>[] = [
     {
       key: 'when',
-      header: 'When',
+      header: 'WHEN',
       sortKey: 'scheduled_at',
       cell: (meeting) => (
         <span className='grid'>
-          <span className='tabular font-semibold'>{formatDateTime(meeting.scheduled_at)}</span>
-          <span className='tabular text-xs text-muted-foreground'>
+          <span className='tabular text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            {formatDateTime(meeting.scheduled_at)}
+          </span>
+          <span className='tabular text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
             to {formatTime(meeting.ends_at)} · {durationLabel(meeting.duration_minutes)}
           </span>
         </span>
@@ -99,16 +111,18 @@ export function MeetingsPage() {
     },
     {
       key: 'people',
-      header: 'From → To',
+      header: 'FROM → TO',
       cell: (meeting) => <MeetingPeople meeting={meeting} />,
     },
     {
       key: 'student',
-      header: 'Student',
+      header: 'STUDENT',
       cell: (meeting) => (
         <span className='grid min-w-0'>
-          <span className='truncate font-medium'>{meeting.student.name}</span>
-          <span className='text-xs text-muted-foreground'>
+          <span className='truncate text-[13px] leading-[18px] font-medium text-slate-800 dark:text-slate-200'>
+            {meeting.student.name}
+          </span>
+          <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
             {meeting.student.class_section ?? 'Not placed'}
           </span>
         </span>
@@ -116,24 +130,50 @@ export function MeetingsPage() {
     },
     {
       key: 'title',
-      header: 'Topic',
+      header: 'TOPIC',
       sortKey: 'title',
       hideBelow: 'xl',
-      cell: (meeting) => <span className='line-clamp-2'>{meeting.title}</span>,
+      cell: (meeting) => (
+        <span className='line-clamp-2 text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {meeting.title}
+        </span>
+      ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       sortKey: 'status',
       cell: (meeting) => <StatusBadge meeting={meeting} />,
     },
     {
       key: 'call',
-      header: 'Call',
+      header: 'CALL',
       hideBelow: 'lg',
       align: 'right',
       cell: (meeting) => (
-        <span className='tabular text-sm'>{durationLabel(meeting.call_minutes)}</span>
+        <span className='tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {durationLabel(meeting.call_minutes)}
+        </span>
+      ),
+    },
+    {
+      key: 'action',
+      header: 'ACTION',
+      align: 'right',
+      cell: (meeting) => (
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          aria-label={`View meeting ${meeting.title}`}
+          title='View meeting'
+          className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
+          onClick={(event) => {
+            event.stopPropagation()
+            openMeeting(meeting.id)
+          }}
+        >
+          <EyeIcon className='size-4' />
+        </Button>
       ),
     },
   ]
@@ -150,44 +190,68 @@ export function MeetingsPage() {
 
       <InsightCards items={cards} loading={insights.isPending} />
 
+      <ListToolbar
+        summary={meetings.data ? `${meetings.data.total} meetings` : ''}
+        onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
+      >
+        <SearchBox
+          value={search.search ?? ''}
+          onChange={(value) => setSearch({ search: value || undefined })}
+          placeholder='Topic, teacher, parent or student'
+          label='Search meetings'
+        />
+        <FilterSelect
+          id='status-filter'
+          label='Filter by status'
+          allLabel='All statuses'
+          value={search.status}
+          options={(Object.keys(MEETING_STATUS) as MeetingStatus[]).map((status) => ({
+            value: status,
+            label: MEETING_STATUS[status].label,
+          }))}
+          onChange={(value) =>
+            setSearch({ status: value as MeetingsSearch['status'], when: undefined })
+          }
+        />
+        <FilterSelect
+          id='booked-by-filter'
+          label='Filter by who booked'
+          allLabel='Booked by anyone'
+          value={search.scheduled_by}
+          options={[
+            { value: 'teacher', label: 'Booked by a teacher' },
+            { value: 'parent', label: 'Booked by a parent' },
+          ]}
+          onChange={(value) =>
+            setSearch({ scheduled_by: value as MeetingsSearch['scheduled_by'] })
+          }
+        />
+      </ListToolbar>
+
       <Card className='overflow-hidden'>
-        <ListToolbar
-          summary={meetings.data ? `${meetings.data.total} meetings` : ''}
-          onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
-        >
-          <SearchBox
-            value={search.search ?? ''}
-            onChange={(value) => setSearch({ search: value || undefined })}
-            placeholder='Topic, teacher, parent or student'
-            label='Search meetings'
-          />
-          <FilterSelect
-            id='status-filter'
-            label='Filter by status'
-            allLabel='All statuses'
-            value={search.status}
-            options={(Object.keys(MEETING_STATUS) as MeetingStatus[]).map((status) => ({
-              value: status,
-              label: MEETING_STATUS[status].label,
-            }))}
-            onChange={(value) =>
-              setSearch({ status: value as MeetingsSearch['status'], when: undefined })
-            }
-          />
-          <FilterSelect
-            id='booked-by-filter'
-            label='Filter by who booked'
-            allLabel='Booked by anyone'
-            value={search.scheduled_by}
-            options={[
-              { value: 'teacher', label: 'Booked by a teacher' },
-              { value: 'parent', label: 'Booked by a parent' },
-            ]}
-            onChange={(value) =>
-              setSearch({ scheduled_by: value as MeetingsSearch['scheduled_by'] })
-            }
-          />
-        </ListToolbar>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>Meetings</h2>
+            <SegmentedControl
+              label='Filter by time'
+              value={search.when ?? 'all'}
+              onChange={(value) =>
+                setSearch({
+                  when: value === 'all' ? undefined : (value as MeetingsSearch['when']),
+                  status: undefined,
+                })
+              }
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'today', label: 'Today' },
+                { value: 'upcoming', label: 'Coming up' },
+              ]}
+            />
+          </div>
+          <span className='text-xs text-muted-foreground'>
+            Click a meeting to view participants and call summary
+          </span>
+        </div>
 
         <DataTable
           rows={rows}
@@ -200,18 +264,20 @@ export function MeetingsPage() {
           sort={{ sort: search.sort ?? 'scheduled_at', order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<MeetingsSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Video,
+            icon: filtered ? AlertCircleIcon : Video,
             title: filtered ? 'No meetings match these filters' : 'No meetings yet',
             description: filtered
               ? 'Try another name, or clear the filters.'
               : 'When a teacher or a parent books a video meeting in the app, it shows up here.',
           }}
           card={(meeting) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='grid min-w-0'>
-                  <span className='truncate font-bold'>{meeting.title}</span>
-                  <span className='tabular text-xs text-muted-foreground'>
+                  <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                    {meeting.title}
+                  </span>
+                  <span className='tabular text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                     {formatDateTime(meeting.scheduled_at)} ·{' '}
                     {durationLabel(meeting.duration_minutes)}
                   </span>
@@ -219,7 +285,7 @@ export function MeetingsPage() {
                 <StatusBadge meeting={meeting} />
               </div>
               <MeetingPeople meeting={meeting} />
-              <span className='text-xs text-muted-foreground'>
+              <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                 About {meeting.student.name}
                 {meeting.student.class_section ? ` · ${meeting.student.class_section}` : ''}
               </span>
@@ -245,13 +311,13 @@ function StatusBadge({ meeting }: { meeting: Meeting }) {
   const reply = MEETING_RESPONSE[meeting.response]
   return (
     <span className='flex flex-wrap gap-1'>
-      <Badge tone={status.tone} dot pulse={isLive(meeting.status)}>
-        {status.label}
-      </Badge>
+      <StatusPill tone={toPillTone(status.tone)} label={status.label} />
       {meeting.status === 'scheduled' && (
-        <Badge tone={reply.tone} title={meeting.response_note ?? undefined}>
-          {reply.label}
-        </Badge>
+        <StatusPill
+          tone={toPillTone(reply.tone)}
+          label={reply.label}
+          title={meeting.response_note ?? undefined}
+        />
       )}
     </span>
   )

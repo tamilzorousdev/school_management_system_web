@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, Download, DoorOpen, Plus } from 'lucide-react'
+import { DoorOpen } from 'lucide-react'
+import { AlertCircleIcon, DownloadIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Button } from '@/components/ui/button'
@@ -78,29 +79,31 @@ export function PassesTab({
   const columns: Column<GatePass>[] = [
     {
       key: 'pass',
-      header: 'Pass',
+      header: 'PASS',
       sortKey: 'pass_date',
       cell: (pass) => (
         <div className='grid min-w-0'>
-          <span className='font-mono text-xs font-semibold'>{pass.pass_no}</span>
-          <span className='tabular text-sm font-semibold whitespace-nowrap'>
+          <span className='font-mono text-xs font-semibold text-slate-900 dark:text-slate-100'>
+            {pass.pass_no}
+          </span>
+          <span className='tabular text-[13px] leading-[18px] font-semibold whitespace-nowrap text-slate-800 dark:text-slate-200'>
             {formatDate(pass.pass_date)}
           </span>
-          <span className='tabular text-xs text-muted-foreground'>
+          <span className='tabular text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
             {pass.from_time} – {pass.until_time}
           </span>
         </div>
       ),
     },
-    { key: 'student', header: 'Student', cell: (pass) => <StudentCell student={pass.student} /> },
+    { key: 'student', header: 'STUDENT', cell: (pass) => <StudentCell student={pass.student} /> },
     {
       key: 'pickup',
-      header: 'Picked up by',
+      header: 'PICKED UP BY',
       cell: (pass) => <PersonCell person={pass.pickup} size='sm' />,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (pass) => (
         <div className='grid justify-items-start gap-1'>
           <PassStatusBadge pass={pass} />
@@ -110,13 +113,15 @@ export function PassesTab({
     },
     {
       key: 'created_at',
-      header: 'Requested',
+      header: 'REQUESTED',
       sortKey: 'created_at',
       hideBelow: 'lg',
       cell: (pass) => (
         <div className='grid'>
-          <span className='text-sm'>{PASS_SOURCE[pass.source]}</span>
-          <span className='tabular text-xs text-muted-foreground'>
+          <span className='text-[13px] leading-[18px] text-slate-800 dark:text-slate-200'>
+            {PASS_SOURCE[pass.source]}
+          </span>
+          <span className='tabular text-[11.5px] leading-[16px] text-slate-400 dark:text-slate-500'>
             {formatDateTime(pass.created_at)}
           </span>
         </div>
@@ -124,19 +129,23 @@ export function PassesTab({
     },
     {
       key: 'released_at',
-      header: 'Released',
+      header: 'RELEASED',
       sortKey: 'released_at',
       hideBelow: 'xl',
       cell: (pass) =>
         pass.released_at ? (
           <div className='grid'>
-            <span className='tabular text-sm'>{formatDateTime(pass.released_at)}</span>
+            <span className='tabular text-[13px] leading-[18px] text-slate-800 dark:text-slate-200'>
+              {formatDateTime(pass.released_at)}
+            </span>
             {pass.released_by && (
-              <span className='text-xs text-muted-foreground'>{pass.released_by.name}</span>
+              <span className='text-[11.5px] leading-[16px] text-slate-400 dark:text-slate-500'>
+                {pass.released_by.name}
+              </span>
             )}
           </div>
         ) : (
-          <span className='text-muted-foreground'>—</span>
+          <span className='text-slate-400'>—</span>
         ),
     },
   ]
@@ -222,7 +231,7 @@ export function PassesTab({
             />
           )}
           <Button variant='outline' onClick={download} loading={downloading}>
-            <Download />
+            <DownloadIcon />
             Excel
           </Button>
         </ListToolbar>
@@ -237,14 +246,14 @@ export function PassesTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<GateSearch>)}
           empty={{
-            icon: filtered ? CircleOff : DoorOpen,
+            icon: filtered ? AlertCircleIcon : DoorOpen,
             title: filtered ? 'No gate passes match these filters' : 'No gate passes yet',
             description: filtered
               ? 'Try another date, status or class, or clear the filters.'
               : 'Parents ask for passes in the app. The office can also create one for a parent who phoned.',
             action: !filtered && canApprove && (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 New gate pass
               </Button>
             ),

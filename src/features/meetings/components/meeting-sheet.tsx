@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowRight, GraduationCap, PhoneOff, Video } from 'lucide-react'
+import { PhoneOff, Video } from 'lucide-react'
+import { ArrowRightIcon, GraduationCapIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -81,7 +82,7 @@ export function MeetingSheet({
               <Block title='From and to'>
                 <div className='grid items-center gap-2 sm:grid-cols-[1fr_auto_1fr]'>
                   <PersonCard person={data.from} caption='Booked by' />
-                  <ArrowRight
+                  <ArrowRightIcon
                     className='mx-auto size-4 rotate-90 text-muted-foreground sm:rotate-0'
                     aria-hidden
                   />
@@ -92,7 +93,7 @@ export function MeetingSheet({
               <Block title='About'>
                 <div className='flex items-center gap-3 rounded-lg border p-3'>
                   <span className='grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
-                    <GraduationCap className='size-4' />
+                    <GraduationCapIcon className='size-4' />
                   </span>
                   <span className='grid min-w-0'>
                     <span className='truncate font-semibold'>{data.student.name}</span>

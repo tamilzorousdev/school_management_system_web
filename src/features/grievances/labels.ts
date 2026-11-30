@@ -1,14 +1,6 @@
-import type { LucideIcon } from 'lucide-react'
-import {
-  BookOpen,
-  Building,
-  Bus,
-  CreditCard,
-  HelpCircle,
-  ShieldAlert,
-  UserCheck,
-  Users,
-} from 'lucide-react'
+import type { ComponentType } from 'react'
+import { ShieldAlert, UserCheck } from 'lucide-react'
+import { BuildingIcon, BusFrontIcon, CreditCardIcon, HelpCircleIcon, OpenBookIcon, UsersIcon } from '@/components/common/icon'
 import type { BadgeTone } from '@/components/ui/badge'
 import type { ComplainantType, GrievanceCategory, GrievancePriority, GrievanceStatus } from './api'
 
@@ -32,16 +24,16 @@ export const GRIEVANCE_PRIORITY: Record<GrievancePriority, { label: string; tone
 
 export const GRIEVANCE_CATEGORY: Record<
   GrievanceCategory,
-  { label: string; icon: LucideIcon; description: string }
+  { label: string; icon: ComponentType<{ className?: string }>; description: string }
 > = {
   transport: {
     label: 'Transport & Fleet',
-    icon: Bus,
+    icon: BusFrontIcon,
     description: 'Buses, stops, delays, driver/attendant conduct',
   },
   academics: {
     label: 'Academics & Teaching',
-    icon: BookOpen,
+    icon: OpenBookIcon,
     description: 'Grading, curriculum pacing, homework, teaching quality',
   },
   safety_bullying: {
@@ -51,12 +43,12 @@ export const GRIEVANCE_CATEGORY: Record<
   },
   fees_billing: {
     label: 'Fees & Accounts',
-    icon: CreditCard,
+    icon: CreditCardIcon,
     description: 'Payment reconciliation, refund, fee structures, receipts',
   },
   facilities: {
     label: 'Facilities & Campus',
-    icon: Building,
+    icon: BuildingIcon,
     description: 'Hygiene, washrooms, canteen, electrical/classroom issues',
   },
   staff_conduct: {
@@ -66,12 +58,12 @@ export const GRIEVANCE_CATEGORY: Record<
   },
   workplace_staff: {
     label: 'Staff Workplace',
-    icon: Users,
+    icon: UsersIcon,
     description: 'Workload, timetable clash, internal staff grievances',
   },
   other: {
     label: 'General & Other',
-    icon: HelpCircle,
+    icon: HelpCircleIcon,
     description: 'General suggestions and uncategorized concerns',
   },
 }

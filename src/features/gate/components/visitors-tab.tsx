@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CircleOff, Download, Plus, UsersRound } from 'lucide-react'
+import { AlertCircleIcon, DownloadIcon, PlusIcon, UsersIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -35,8 +35,10 @@ function VisitorCell({ visit }: { visit: Visit }) {
     <span className='flex min-w-0 items-center gap-2.5'>
       <Avatar name={visit.name} src={photoSrc(visit.photo)} previewable />
       <span className='grid min-w-0'>
-        <span className='truncate font-semibold'>{visit.name}</span>
-        <span className='truncate text-xs text-muted-foreground'>
+        <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+          {visit.name}
+        </span>
+        <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
           {[visit.mobile, visit.company].filter(Boolean).join(' · ')}
         </span>
       </span>
@@ -98,14 +100,16 @@ export function VisitorsTab({
   }
 
   const columns: Column<Visit>[] = [
-    { key: 'name', header: 'Visitor', cell: (visit) => <VisitorCell visit={visit} /> },
+    { key: 'name', header: 'VISITOR', cell: (visit) => <VisitorCell visit={visit} /> },
     {
       key: 'purpose',
-      header: 'Purpose',
+      header: 'PURPOSE',
       cell: (visit) => (
         <div className='grid min-w-0'>
-          <span className='text-sm font-semibold'>{VISIT_PURPOSE[visit.purpose]}</span>
-          <span className='truncate text-xs text-muted-foreground'>
+          <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            {VISIT_PURPOSE[visit.purpose]}
+          </span>
+          <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
             {visit.host ? `To meet ${visit.host.name}` : 'Office decides'}
             {visit.student ? ` · ${visit.student.name}` : ''}
           </span>
@@ -114,18 +118,22 @@ export function VisitorsTab({
     },
     {
       key: 'visit_date',
-      header: 'Date',
+      header: 'DATE',
       sortKey: 'visit_date',
       cell: (visit) => (
         <div className='grid'>
-          <span className='tabular text-sm whitespace-nowrap'>{formatDate(visit.visit_date)}</span>
-          <span className='font-mono text-xs text-muted-foreground'>{visit.visit_no}</span>
+          <span className='tabular text-[13px] leading-[18px] whitespace-nowrap text-slate-800 dark:text-slate-200'>
+            {formatDate(visit.visit_date)}
+          </span>
+          <span className='font-mono text-xs text-slate-400 dark:text-slate-500'>
+            {visit.visit_no}
+          </span>
         </div>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (visit) => (
         <div className='grid justify-items-start gap-1'>
           <VisitStatusBadge visit={visit} />
@@ -135,10 +143,14 @@ export function VisitorsTab({
     },
     {
       key: 'checked_in_at',
-      header: 'In and out',
+      header: 'IN AND OUT',
       sortKey: 'checked_in_at',
       hideBelow: 'lg',
-      cell: (visit) => <span className='tabular text-sm'>{inOut(visit)}</span>,
+      cell: (visit) => (
+        <span className='tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {inOut(visit)}
+        </span>
+      ),
     },
   ]
 
@@ -201,7 +213,7 @@ export function VisitorsTab({
             }}
           />
           <Button variant='outline' onClick={download} loading={downloading}>
-            <Download />
+            <DownloadIcon />
             Excel
           </Button>
         </ListToolbar>
@@ -216,14 +228,14 @@ export function VisitorsTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<GateSearch>)}
           empty={{
-            icon: filtered ? CircleOff : UsersRound,
+            icon: filtered ? AlertCircleIcon : UsersIcon,
             title: filtered ? 'No visitors match these filters' : 'No visitors yet',
             description: filtered
               ? 'Try another date, status or purpose, or clear the filters.'
               : 'The gate registers walk-in visitors. You can invite one ahead so they get a slip by SMS.',
             action: !filtered && canManage && (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 Invite visitor
               </Button>
             ),

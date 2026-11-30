@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Search, X } from 'lucide-react'
+import { CheckIcon, CloseXIcon, SearchIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -102,7 +102,7 @@ export function ChatGroupModal({ open, onClose, onCreated }: ChatGroupModalProps
                     onClick={() => toggleUser(user)}
                     className='rounded p-0.5 hover:bg-primary/20'
                   >
-                    <X className='size-3' />
+                    <CloseXIcon className='size-3' />
                   </button>
                 </Badge>
               ))}
@@ -110,7 +110,7 @@ export function ChatGroupModal({ open, onClose, onCreated }: ChatGroupModalProps
           )}
 
           <div className='relative'>
-            <Search className='absolute top-2.5 left-2.5 size-4 text-muted-foreground' />
+            <SearchIcon className='absolute top-2.5 left-2.5 size-4 text-muted-foreground' />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -149,7 +149,7 @@ export function ChatGroupModal({ open, onClose, onCreated }: ChatGroupModalProps
                           : 'border-input'
                       }`}
                     >
-                      {isSelected && <Check className='size-3.5' />}
+                      {isSelected && <CheckIcon className='size-3.5' />}
                     </div>
                   </button>
                 )
@@ -237,7 +237,7 @@ export function AddGroupMembersModal({
                   onClick={() => toggleUser(user)}
                   className='rounded p-0.5 hover:bg-primary/20'
                 >
-                  <X className='size-3' />
+                  <CloseXIcon className='size-3' />
                 </button>
               </Badge>
             ))}
@@ -245,7 +245,7 @@ export function AddGroupMembersModal({
         )}
 
         <div className='relative'>
-          <Search className='absolute top-2.5 left-2.5 size-4 text-muted-foreground' />
+          <SearchIcon className='absolute top-2.5 left-2.5 size-4 text-muted-foreground' />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -284,7 +284,7 @@ export function AddGroupMembersModal({
                         : 'border-input'
                     }`}
                   >
-                    {isSelected && <Check className='size-3.5' />}
+                    {isSelected && <CheckIcon className='size-3.5' />}
                   </div>
                 </button>
               )

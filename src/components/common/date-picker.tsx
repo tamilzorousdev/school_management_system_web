@@ -625,3 +625,371 @@ export function DatePicker({
     </Popover>
   )
 }
+
+export interface DateTimePickerProps {
+  id?: string
+  value?: string // 'YYYY-MM-DDTHH:mm'
+  onChange?: (value: string) => void
+  placeholder?: string
+  disabled?: boolean
+  className?: string
+  invalid?: boolean
+  align?: 'start' | 'center' | 'end'
+  clearable?: boolean
+}
+
+const HOURS_12 = ['12', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11']
+const MINUTES_STEP = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']
+
+function parseDateTime(val?: string | null) {
+  if (!val || typeof val !== 'string') return null
+  const [datePart, timePart] = val.split('T')
+  const d = parseDate(datePart)
+  if (!d) return null
+  const [hhRaw, mmRaw] = (timePart ?? '09:00').split(':').map(Number)
+  const hh24 = Number.isFinite(hhRaw) && hhRaw >= 0 && hhRaw <= 23 ? hhRaw : 9
+  const mm = Number.isFinite(mmRaw) && mmRaw >= 0 && mmRaw <= 59 ? mmRaw : 0
+  const period: 'AM' | 'PM' = hh24 >= 12 ? 'PM' : 'AM'
+  const hh12 = hh24 % 12 === 0 ? 12 : hh24 % 12
+  return {
+    dateIso: toIso(d.year, d.month, d.day),
+    hour12: String(hh12).padStart(2, '0'),
+    minute: String(mm).padStart(2, '0'),
+    period,
+  }
+}
+
+function toDateTimeValue(dateIso: string, hour12: string, minute: string, period: 'AM' | 'PM') {
+  let h = Number(hour12) % 12
+  if (period === 'PM') h += 12
+  return `${dateIso}T${String(h).padStart(2, '0')}:${minute}`
+}
+
+function formatDateTimeDisplay(val?: string | null): string {
+  const parsed = parseDateTime(val)
+  if (!parsed) return ''
+  return `${formatDisplay(parsed.dateIso)}, ${parsed.hour12}:${parsed.minute} ${parsed.period}`
+}
+
+export function DateTimePicker({
+  id,
+  value,
+  onChange,
+  placeholder = 'Select date & time',
+  disabled = false,
+  className,
+  invalid = false,
+  align = 'start',
+  clearable = true,
+}: DateTimePickerProps) {
+  const [open, setOpen] = React.useState(false)
+  const today = React.useMemo(() => {
+    const now = new Date()
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth(),
+      day: now.getDate(),
+      iso: toIso(now.getFullYear(), now.getMonth(), now.getDate()),
+    }
+  }, [])
+
+  const parsed = React.useMemo(() => parseDateTime(value), [value])
+  const [viewYear, setViewYear] = React.useState(() => parseDate(value)?.year ?? today.year)
+  const [viewMonth, setViewMonth] = React.useState(() => parseDate(value)?.month ?? today.month)
+  const [pendingDate, setPendingDate] = React.useState<string>(parsed?.dateIso ?? today.iso)
+  const [pendingHour, setPendingHour] = React.useState<string>(parsed?.hour12 ?? '09')
+  const [pendingMinute, setPendingMinute] = React.useState<string>(parsed?.minute ?? '00')
+  const [pendingPeriod, setPendingPeriod] = React.useState<'AM' | 'PM'>(parsed?.period ?? 'AM')
+
+  const handleOpenChange = (next: boolean) => {
+    if (disabled) return
+    if (next) {
+      const p = parseDateTime(value)
+      const d = parseDate(value)
+      setViewYear(d?.year ?? today.year)
+      setViewMonth(d?.month ?? today.month)
+      setPendingDate(p?.dateIso ?? today.iso)
+      setPendingHour(p?.hour12 ?? '09')
+      setPendingMinute(p?.minute ?? '00')
+      setPendingPeriod(p?.period ?? 'AM')
+    }
+    setOpen(next)
+  }
+
+  const daysInMonth = getDaysInMonth(viewYear, viewMonth)
+  const firstDay = getFirstDayOfWeek(viewYear, viewMonth)
+  const prevMonthInfo =
+    viewMonth === 0 ? { y: viewYear - 1, m: 11 } : { y: viewYear, m: viewMonth - 1 }
+  const daysInPrevMonth = getDaysInMonth(prevMonthInfo.y, prevMonthInfo.m)
+
+  const calendarCells = React.useMemo(() => {
+    const cells: { year: number; month: number; day: number; isCurrentMonth: boolean }[] = []
+    for (let i = firstDay - 1; i >= 0; i--) {
+      cells.push({
+        year: prevMonthInfo.y,
+        month: prevMonthInfo.m,
+        day: daysInPrevMonth - i,
+        isCurrentMonth: false,
+      })
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ year: viewYear, month: viewMonth, day: d, isCurrentMonth: true })
+    }
+    const remaining = 42 - cells.length
+    for (let d = 1; d <= remaining; d++) {
+      const nextY = viewMonth === 11 ? viewYear + 1 : viewYear
+      const nextM = viewMonth === 11 ? 0 : viewMonth + 1
+      cells.push({ year: nextY, month: nextM, day: d, isCurrentMonth: false })
+    }
+    return cells
+  }, [viewYear, viewMonth, daysInMonth, firstDay, daysInPrevMonth, prevMonthInfo.y, prevMonthInfo.m])
+
+  const prevMonth = () => {
+    if (viewMonth === 0) {
+      setViewYear((y) => y - 1)
+      setViewMonth(11)
+    } else {
+      setViewMonth((m) => m - 1)
+    }
+  }
+
+  const nextMonth = () => {
+    if (viewMonth === 11) {
+      setViewYear((y) => y + 1)
+      setViewMonth(0)
+    } else {
+      setViewMonth((m) => m + 1)
+    }
+  }
+
+  const minuteOptions = React.useMemo(() => {
+    if (MINUTES_STEP.includes(pendingMinute)) return MINUTES_STEP
+    return [...MINUTES_STEP, pendingMinute].sort()
+  }, [pendingMinute])
+
+  const applyValue = () => {
+    onChange?.(toDateTimeValue(pendingDate, pendingHour, pendingMinute, pendingPeriod))
+    setOpen(false)
+  }
+
+  const clearValue = (e?: React.MouseEvent | React.KeyboardEvent) => {
+    e?.stopPropagation()
+    onChange?.('')
+    setOpen(false)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>
+        <button
+          type='button'
+          id={id}
+          disabled={disabled}
+          className={cn(
+            'group relative flex h-9 w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none',
+            'hover:border-slate-300 hover:bg-[#F9FAFB] focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
+            disabled && 'cursor-not-allowed opacity-50',
+            invalid &&
+              'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+            className
+          )}
+        >
+          <div className='flex items-center gap-2 truncate overflow-hidden'>
+            <CalendarIcon className='h-4 w-4 shrink-0 text-[#159053]' />
+            {value ? (
+              <span className='font-medium text-slate-800 dark:text-slate-100'>
+                {formatDateTimeDisplay(value)}
+              </span>
+            ) : (
+              <span className='text-slate-400'>{placeholder}</span>
+            )}
+          </div>
+          {clearable && value && !disabled && (
+            <span
+              role='button'
+              tabIndex={0}
+              aria-label='Clear date and time'
+              onClick={clearValue}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  clearValue(e)
+                }
+              }}
+              className='ml-1.5 rounded-sm p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700'
+            >
+              <X className='h-3.5 w-3.5' />
+            </span>
+          )}
+        </button>
+      </PopoverTrigger>
+
+      <PopoverContent
+        align={align}
+        sideOffset={6}
+        className='z-50 w-auto rounded-lg border border-[#DFE4E1] bg-white p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+      >
+        <div className='flex flex-col gap-4 sm:flex-row'>
+          {/* Calendar Side */}
+          <div className='flex w-[254px] flex-col gap-3'>
+            <div className='flex items-center justify-between'>
+              <button
+                type='button'
+                onClick={prevMonth}
+                aria-label='Previous month'
+                className='flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900'
+              >
+                <ChevronLeft className='h-4 w-4' />
+              </button>
+              <span className='text-[14px] font-semibold text-slate-800 dark:text-slate-100'>
+                {MONTH_NAMES[viewMonth]} {viewYear}
+              </span>
+              <button
+                type='button'
+                onClick={nextMonth}
+                aria-label='Next month'
+                className='flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900'
+              >
+                <ChevronRight className='h-4 w-4' />
+              </button>
+            </div>
+
+            <div>
+              <div className='mb-1.5 grid grid-cols-7 gap-1 text-center'>
+                {WEEKDAYS.map((day) => (
+                  <span key={day} className='text-[12px] font-normal text-slate-400'>
+                    {day}
+                  </span>
+                ))}
+              </div>
+              <div className='grid grid-cols-7 gap-1'>
+                {calendarCells.map((cell, idx) => {
+                  const cellIso = toIso(cell.year, cell.month, cell.day)
+                  const isSelected = pendingDate === cellIso
+                  const isToday = today.iso === cellIso
+                  return (
+                    <button
+                      key={`${cellIso}-${idx}`}
+                      type='button'
+                      onClick={() => {
+                        setPendingDate(cellIso)
+                        if (!cell.isCurrentMonth) {
+                          setViewYear(cell.year)
+                          setViewMonth(cell.month)
+                        }
+                      }}
+                      className={cn(
+                        'mx-auto flex h-8 w-8 items-center justify-center rounded-md text-[13px] transition-all',
+                        !cell.isCurrentMonth && 'font-normal text-slate-300',
+                        cell.isCurrentMonth &&
+                          !isSelected &&
+                          !isToday &&
+                          'font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200',
+                        isToday &&
+                          !isSelected &&
+                          'border border-[#127D48] font-semibold text-[#127D48] hover:bg-[#EAF7F0]',
+                        isSelected && 'bg-[#127D48] font-semibold text-white hover:bg-[#0E6339]'
+                      )}
+                    >
+                      {cell.day}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Time Side */}
+          <div className='flex flex-col justify-between border-t border-[#EDF0EE] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3 dark:border-slate-800'>
+            <div className='grid grid-cols-3 gap-1.5'>
+              <div className='flex max-h-[210px] flex-col gap-1 overflow-y-auto pr-0.5'>
+                {HOURS_12.map((h) => (
+                  <button
+                    key={h}
+                    type='button'
+                    onClick={() => setPendingHour(h)}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors',
+                      pendingHour === h
+                        ? 'bg-[#127D48] font-semibold text-white'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    )}
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+              <div className='flex max-h-[210px] flex-col gap-1 overflow-y-auto pr-0.5'>
+                {minuteOptions.map((m) => (
+                  <button
+                    key={m}
+                    type='button'
+                    onClick={() => setPendingMinute(m)}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors',
+                      pendingMinute === m
+                        ? 'bg-[#127D48] font-semibold text-white'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    )}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              <div className='flex flex-col gap-1'>
+                {(['AM', 'PM'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type='button'
+                    onClick={() => setPendingPeriod(p)}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-center text-xs font-medium transition-colors',
+                      pendingPeriod === p
+                        ? 'bg-[#127D48] font-semibold text-white'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    )}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <span className='mt-2 text-[11px] text-slate-400'>IST (UTC+5:30)</span>
+          </div>
+        </div>
+
+        <div className='my-3 border-t border-slate-100 dark:border-slate-800' />
+
+        <div className='flex items-center justify-between text-[13px]'>
+          <button
+            type='button'
+            onClick={() => {
+              setPendingDate(today.iso)
+              setViewYear(today.year)
+              setViewMonth(today.month)
+            }}
+            className='cursor-pointer font-semibold text-[#127D48] hover:underline'
+          >
+            Today
+          </button>
+          <div className='flex items-center gap-2'>
+            <button
+              type='button'
+              onClick={() => clearValue()}
+              className='rounded-md border border-[#C6CEC9] bg-white px-3 py-1 text-xs font-medium text-[#171B19] hover:bg-[#F9FAFB]'
+            >
+              Clear
+            </button>
+            <button
+              type='button'
+              onClick={applyValue}
+              className='rounded-md bg-[#127D48] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#0E6339]'
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}

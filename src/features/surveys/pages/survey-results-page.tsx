@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  BarChart3,
-  BellRing,
-  CalendarClock,
-  Download,
-  Lock,
-  Pencil,
-  UserX,
-  XCircle,
-} from 'lucide-react'
+import { ArrowLeft, UserX, XCircle } from 'lucide-react'
+import { BellIcon, CalendarIcon, ChartBarIcon, DownloadIcon, EditIcon, LockIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -308,7 +299,7 @@ export function SurveyResultsPage() {
             )}
             {survey.is_anonymous && (
               <span className='flex items-center gap-1'>
-                <Lock className='size-3.5' />
+                <LockIcon className='size-3.5' />
                 Anonymous
               </span>
             )}
@@ -318,27 +309,27 @@ export function SurveyResultsPage() {
         actions={
           <>
             <Button variant='outline' loading={downloading} onClick={() => void download()}>
-              <Download />
+              <DownloadIcon />
               Excel
             </Button>
             {canManage && !survey.locked && survey.status !== 'closed' && (
               <Button variant='outline' asChild>
                 <Link to='/surveys/$surveyId/edit' params={{ surveyId: String(id) }}>
-                  <Pencil />
+                  <EditIcon />
                   Edit questions
                 </Link>
               </Button>
             )}
             {canManage && survey.status === 'open' && (
               <Button variant='outline' onClick={() => setConfirm('remind')}>
-                <BellRing />
+                <BellIcon />
                 Remind now
               </Button>
             )}
             {canManage && live && (
               <>
                 <Button variant='outline' onClick={() => setExtending(true)}>
-                  <CalendarClock />
+                  <CalendarIcon />
                   Extend
                 </Button>
                 <Button variant='destructive' onClick={() => setConfirm('close')}>
@@ -432,7 +423,7 @@ export function SurveyResultsPage() {
               value={tab}
               onChange={(value) => setSearch({ tab: value })}
               tabs={[
-                { value: 'results', label: 'Results', icon: BarChart3 },
+                { value: 'results', label: 'Results', icon: ChartBarIcon },
                 {
                   value: 'not_answered',
                   label: 'Not answered',
@@ -457,7 +448,7 @@ export function SurveyResultsPage() {
         ) : counts.answered === 0 ? (
           <div className='p-4'>
             <EmptyState
-              icon={BarChart3}
+              icon={ChartBarIcon}
               title={filtered ? 'No answers match' : 'No answers yet'}
               description={
                 filtered

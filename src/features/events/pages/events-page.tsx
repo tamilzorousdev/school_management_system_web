@@ -1,26 +1,27 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { Ban } from 'lucide-react'
 import {
-  Ban,
-  CalendarCheck,
-  CalendarDays,
-  CalendarRange,
-  CircleOff,
-  FilePen,
-  List,
-  MessageCircleQuestion,
-  Plus,
-} from 'lucide-react'
+  AlertCircleIcon,
+  CalendarIcon,
+  EditIcon,
+  EyeIcon,
+  HelpCircleIcon,
+  ListIcon,
+  PlusIcon,
+} from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { MonthGrid, type MonthGridItem } from '@/components/common/month-grid'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Badge } from '@/components/ui/badge'
+import type { BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { today } from '@/features/attendance/labels'
 import { can, useMe } from '@/features/auth/api'
 import { useClasses, useHolidays } from '@/features/setup/api'
@@ -34,6 +35,12 @@ import type { EventsSearch } from '../search'
 const route = getRouteApi('/_app/events')
 const LIMIT = 20
 const MONTH_LIMIT = 100
+
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
 
 export function EventsPage() {
   const search = route.useSearch()
@@ -95,7 +102,7 @@ export function EventsPage() {
       label: 'This month',
       value: data?.this_month ?? 0,
       hint: 'Published events',
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'info',
       active: isMonth && month === now.slice(0, 7) && !search.status,
       onClick: () => setSearch({ view: 'month', month: undefined, status: undefined }),
@@ -105,7 +112,7 @@ export function EventsPage() {
       label: 'Upcoming',
       value: data?.upcoming ?? 0,
       hint: `${data?.awaiting_replies ?? 0} still taking replies`,
-      icon: MessageCircleQuestion,
+      icon: HelpCircleIcon,
       tone: 'success',
       active: !isMonth && Boolean(search.upcoming),
       onClick: () =>
@@ -122,7 +129,7 @@ export function EventsPage() {
       label: 'Drafts',
       value: data?.drafts ?? 0,
       hint: 'Parents cannot see these',
-      icon: FilePen,
+      icon: EditIcon,
       tone: 'neutral',
       active: search.status === 'draft',
       onClick: () =>
@@ -177,23 +184,29 @@ export function EventsPage() {
   const columns: Column<SchoolEvent>[] = [
     {
       key: 'event_date',
-      header: 'Date',
+      header: 'DATE ⇅',
       sortKey: 'event_date',
       cell: (row) => (
         <span className='grid'>
-          <span className='tabular font-semibold'>{dayTitle(row.event_date)}</span>
-          <span className='text-xs text-muted-foreground'>{eventTime(row)}</span>
+          <span className='tabular text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            {dayTitle(row.event_date)}
+          </span>
+          <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
+            {eventTime(row)}
+          </span>
         </span>
       ),
     },
     {
       key: 'title',
-      header: 'Event',
+      header: 'EVENT ⇅',
       sortKey: 'title',
       cell: (row) => (
         <span className='grid min-w-0'>
-          <span className='font-semibold break-words'>{row.title}</span>
-          <span className='text-xs break-words text-muted-foreground'>
+          <span className='text-[13px] leading-[18px] font-semibold break-words text-slate-900 dark:text-slate-100'>
+            {row.title}
+          </span>
+          <span className='text-[12px] leading-[16px] break-words text-slate-500 dark:text-slate-400'>
             {[row.venue, row.audience_label].filter(Boolean).join(' · ')}
           </span>
         </span>
@@ -201,25 +214,46 @@ export function EventsPage() {
     },
     {
       key: 'replies',
-      header: 'Replies',
+      header: 'REPLIES',
       hideBelow: 'lg',
       cell: (row) => (row.rsvp_required ? <ReplyBar event={row} /> : <NoReply />),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
-        <Badge tone={EVENT_STATUS[row.status].tone} dot>
-          {EVENT_STATUS[row.status].label}
-        </Badge>
+        <StatusPill
+          tone={toPillTone(EVENT_STATUS[row.status].tone)}
+          label={EVENT_STATUS[row.status].label}
+        />
+      ),
+    },
+    {
+      key: 'action',
+      header: 'ACTION',
+      align: 'right',
+      cell: (row) => (
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          aria-label={`View ${row.title}`}
+          title='View event'
+          className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
+          onClick={(event) => {
+            event.stopPropagation()
+            open(row.id)
+          }}
+        >
+          <EyeIcon className='size-4' />
+        </Button>
       ),
     },
   ]
 
   const filtered = Boolean(search.search || search.status || search.class_id || search.upcoming)
   const newButton = canManage && (
-    <Button onClick={() => setEditing({ event: null })}>
-      <Plus />
+    <Button size='sm' onClick={() => setEditing({ event: null })}>
+      <PlusIcon />
       New event
     </Button>
   )
@@ -233,68 +267,107 @@ export function EventsPage() {
         actions={newButton}
       />
 
-      <InsightCards items={cards} loading={insights.isPending} />
-
       <PageTabs
         label='Events view'
         value={view}
         onChange={(value) => setSearch({ view: value })}
         tabs={[
-          { value: 'month', label: 'Month', icon: CalendarRange },
-          { value: 'list', label: 'List', icon: List },
+          { value: 'month', label: 'Month', icon: CalendarIcon },
+          { value: 'list', label: 'List', icon: ListIcon },
         ]}
       />
 
+      <InsightCards items={cards} loading={insights.isPending} />
+
+      <ListToolbar
+        summary={
+          isMonth
+            ? monthList.data
+              ? `${monthList.data.total} events this month`
+              : ''
+            : list.data
+              ? `${list.data.total} events`
+              : ''
+        }
+        onClear={
+          filtered
+            ? () =>
+                navigate({
+                  search: { view, month: search.month, page: 1 },
+                  replace: true,
+                })
+            : undefined
+        }
+      >
+        <SearchBox
+          value={search.search ?? ''}
+          onChange={(value) => setSearch({ search: value || undefined })}
+          placeholder='Title or venue'
+          label='Search events'
+        />
+        <FilterSelect
+          id='event-status-filter'
+          label='Filter by status'
+          allLabel='All statuses'
+          value={search.status}
+          options={(Object.keys(EVENT_STATUS) as EventStatus[]).map((status) => ({
+            value: status,
+            label: EVENT_STATUS[status].label,
+          }))}
+          onChange={(value) => setSearch({ status: value as EventsSearch['status'] })}
+        />
+        <FilterSelect
+          id='event-class-filter'
+          label='Filter by class'
+          allLabel='All classes'
+          value={search.class_id ? String(search.class_id) : undefined}
+          options={(classes.data ?? []).map((item) => ({
+            value: String(item.id),
+            label: `Class ${item.name}`,
+          }))}
+          onChange={(value) => setSearch({ class_id: value ? Number(value) : undefined })}
+        />
+      </ListToolbar>
+
       <Card className='overflow-hidden'>
-        <ListToolbar
-          summary={
-            isMonth
-              ? monthList.data
-                ? `${monthList.data.total} events this month`
-                : ''
-              : list.data
-                ? `${list.data.total} events`
-                : ''
-          }
-          onClear={
-            filtered
-              ? () =>
-                  navigate({
-                    search: { view, month: search.month, page: 1 },
-                    replace: true,
-                  })
-              : undefined
-          }
-        >
-          <SearchBox
-            value={search.search ?? ''}
-            onChange={(value) => setSearch({ search: value || undefined })}
-            placeholder='Title or venue'
-            label='Search events'
-          />
-          <FilterSelect
-            id='event-status-filter'
-            label='Filter by status'
-            allLabel='All statuses'
-            value={search.status}
-            options={(Object.keys(EVENT_STATUS) as EventStatus[]).map((status) => ({
-              value: status,
-              label: EVENT_STATUS[status].label,
-            }))}
-            onChange={(value) => setSearch({ status: value as EventsSearch['status'] })}
-          />
-          <FilterSelect
-            id='event-class-filter'
-            label='Filter by class'
-            allLabel='All classes'
-            value={search.class_id ? String(search.class_id) : undefined}
-            options={(classes.data ?? []).map((item) => ({
-              value: String(item.id),
-              label: `Class ${item.name}`,
-            }))}
-            onChange={(value) => setSearch({ class_id: value ? Number(value) : undefined })}
-          />
-        </ListToolbar>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <div className='flex flex-wrap items-center gap-3'>
+            <h2 className='font-bold'>{isMonth ? 'Event calendar' : 'Events'}</h2>
+            {!isMonth && (
+              <SegmentedControl
+                label='Filter events'
+                value={search.upcoming ? 'upcoming' : (search.status ?? 'all')}
+                onChange={(value) => {
+                  if (value === 'upcoming') {
+                    setSearch({
+                      upcoming: true,
+                      status: 'published',
+                      sort: 'event_date',
+                      order: 'asc',
+                    })
+                  } else {
+                    setSearch({
+                      upcoming: undefined,
+                      status: value === 'all' ? undefined : (value as EventStatus),
+                    })
+                  }
+                }}
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'upcoming', label: 'Upcoming' },
+                  { value: 'draft', label: 'Draft' },
+                ]}
+              />
+            )}
+          </div>
+          <span className='text-xs text-muted-foreground'>
+            {isMonth
+              ? canManage
+                ? 'Click a future day to add an event'
+                : 'Click an event to view details'
+              : 'Click an event to view details and replies'}
+          </span>
+        </div>
 
         {isMonth ? (
           <div className='p-4'>
@@ -324,7 +397,7 @@ export function EventsPage() {
             sort={{ sort: search.sort ?? 'event_date', order: search.order ?? 'desc' }}
             onSortChange={(next) => setSearch(next as Partial<EventsSearch>)}
             empty={{
-              icon: filtered ? CircleOff : CalendarCheck,
+              icon: filtered ? AlertCircleIcon : CalendarIcon,
               title: filtered ? 'No events match these filters' : 'No events yet',
               description: filtered
                 ? 'Try another word, or clear the filters.'
@@ -332,19 +405,22 @@ export function EventsPage() {
               action: filtered ? undefined : newButton || undefined,
             }}
             card={(row) => (
-              <div className='grid gap-2'>
+              <div className='table-typography grid gap-2'>
                 <div className='flex items-start justify-between gap-2'>
                   <span className='grid min-w-0'>
-                    <span className='font-bold break-words'>{row.title}</span>
-                    <span className='text-xs text-muted-foreground'>
+                    <span className='text-[13px] leading-[18px] font-semibold break-words text-slate-900 dark:text-slate-100'>
+                      {row.title}
+                    </span>
+                    <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                       {dayTitle(row.event_date)} · {eventTime(row)}
                     </span>
                   </span>
-                  <Badge tone={EVENT_STATUS[row.status].tone} dot>
-                    {EVENT_STATUS[row.status].label}
-                  </Badge>
+                  <StatusPill
+                    tone={toPillTone(EVENT_STATUS[row.status].tone)}
+                    label={EVENT_STATUS[row.status].label}
+                  />
                 </div>
-                <span className='text-xs break-words text-muted-foreground'>
+                <span className='text-[12px] leading-[16px] break-words text-slate-500 dark:text-slate-400'>
                   {[row.venue, row.audience_label].filter(Boolean).join(' · ')}
                 </span>
                 {row.rsvp_required && <ReplyBar event={row} />}

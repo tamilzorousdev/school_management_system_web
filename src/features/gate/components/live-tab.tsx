@@ -1,17 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import {
-  CalendarClock,
-  Check,
-  ChevronRight,
-  Clock,
-  Hand,
-  Hourglass,
-  LogOut,
-  ShieldAlert,
-  Siren,
-  UsersRound,
-  X,
-} from 'lucide-react'
+import { Hand, Hourglass, ShieldAlert } from 'lucide-react'
+import { CalendarIcon, CheckIcon, ChevronRightIcon, ClockIcon, CloseXIcon, LogOutIcon, MegaphoneIcon, UsersIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { Avatar } from '@/components/common/avatar'
 import { ErrorState } from '@/components/common/display'
@@ -78,7 +67,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
       label: 'Waiting at the gate',
       value: counts?.waiting_release ?? 0,
       hint: 'Approved, not left yet',
-      icon: Clock,
+      icon: ClockIcon,
       tone: 'info',
       onClick: () => goTo('passes', { status: 'approved', ...range }),
     },
@@ -87,7 +76,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
       label: 'Released today',
       value: counts?.released_today ?? 0,
       hint: 'Left with their pickup',
-      icon: LogOut,
+      icon: LogOutIcon,
       tone: 'success',
       onClick: () => goTo('passes', { status: 'released', ...range }),
     },
@@ -105,7 +94,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
       label: 'Emergencies waiting',
       value: counts?.emergencies_waiting ?? 0,
       hint: 'Someone is at the gate',
-      icon: Siren,
+      icon: MegaphoneIcon,
       tone: counts?.emergencies_waiting ? 'danger' : 'neutral',
       onClick: () => goTo('passes', { status: 'pending', emergency: true }),
     },
@@ -123,7 +112,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
       label: 'Visitors inside',
       value: counts?.visitors_inside ?? 0,
       hint: counts?.overstays ? `${counts.overstays} stayed too long` : 'In the campus now',
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: counts?.overstays ? 'warning' : 'primary',
       onClick: () => goTo('visitors', { visit_status: 'inside' }),
     },
@@ -134,7 +123,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
       hint: counts?.visitors_waiting
         ? `${counts.visitors_waiting} waiting at the gate`
         : 'Invited visitors',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: 'info',
       onClick: () => goTo('visitors', { visit_status: 'expected', ...range }),
     },
@@ -288,7 +277,7 @@ export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
                         aria-label={`Check out ${visit.name}`}
                         onClick={() => setLeaving(visit)}
                       >
-                        <LogOut />
+                        <LogOutIcon />
                         Check out
                       </Button>
                     )
@@ -461,11 +450,11 @@ function AnswerButtons({
         title={yesTitle}
         aria-label={`${yes}: ${name}`}
       >
-        <Check />
+        <CheckIcon />
         {yes}
       </Button>
       <Button size='sm' variant='destructive' onClick={onNo} aria-label={`${no}: ${name}`}>
-        <X />
+        <CloseXIcon />
         {no}
       </Button>
     </span>
@@ -518,7 +507,7 @@ function EmergencyRow({
         )}
         <Button size='sm' variant='ghost' onClick={onOpen}>
           Details
-          <ChevronRight />
+          <ChevronRightIcon />
         </Button>
       </div>
     </li>

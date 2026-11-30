@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { BookOpenCheck, Check, CheckCheck, Eye, EyeOff, Paperclip, Undo2 } from 'lucide-react'
+import { CheckCheck, Undo2 } from 'lucide-react'
+import { CheckIcon, EyeIcon, EyeOffIcon, OpenBookIcon, PaperclipIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Avatar } from '@/components/common/avatar'
 import { ErrorState } from '@/components/common/display'
@@ -73,7 +74,7 @@ export function DiarySheet({
             <SheetHeader>
               <div className='flex items-center gap-3'>
                 <span className='grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary'>
-                  <BookOpenCheck className='size-5' />
+                  <OpenBookIcon className='size-5' />
                 </span>
                 <div className='grid min-w-0 gap-0.5'>
                   <SheetTitle className='truncate'>{data.title}</SheetTitle>
@@ -120,7 +121,7 @@ export function DiarySheet({
                           rel='noreferrer'
                           className='inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline'
                         >
-                          <Paperclip className='size-4' />
+                          <PaperclipIcon className='size-4' />
                           {file.name}
                         </a>
                       </li>
@@ -217,7 +218,7 @@ function Actions({
             loading={approve.isPending}
             onClick={() => act(() => approve.mutateAsync(data.id), 'Published to parents')}
           >
-            <Check />
+            <CheckIcon />
             Approve and publish
           </Button>
           <Button size='sm' variant='outline' onClick={() => onReason('reject')}>
@@ -228,7 +229,7 @@ function Actions({
       )}
       {data.status === 'published' && (
         <Button size='sm' variant='outline' onClick={() => onReason('hide')}>
-          <EyeOff />
+          <EyeOffIcon />
           Hide from parents
         </Button>
       )}
@@ -239,7 +240,7 @@ function Actions({
           loading={restore.isPending}
           onClick={() => act(() => restore.mutateAsync(data.id), 'Shown to parents again')}
         >
-          <Eye />
+          <EyeIcon />
           Show again
         </Button>
       )}
@@ -405,7 +406,7 @@ function SubmissionsBlock({
                       rel='noreferrer'
                       className='inline-flex items-center gap-1.5 rounded-md border bg-muted/50 px-2 py-1 text-xs font-medium text-primary hover:bg-muted'
                     >
-                      <Paperclip className='size-3' />
+                      <PaperclipIcon className='size-3' />
                       {file.name}
                     </a>
                   ))}

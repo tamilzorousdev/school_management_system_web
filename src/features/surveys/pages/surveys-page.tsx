@@ -1,25 +1,26 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { FileStack, Radio, TrendingUp } from 'lucide-react'
 import {
-  ClipboardList,
-  FilePen,
-  FileStack,
-  MessageSquareText,
-  Plus,
-  Radio,
-  TrendingUp,
-} from 'lucide-react'
+  ClipboardEditIcon,
+  EditIcon,
+  EyeIcon,
+  MessageIcon,
+  PlusIcon,
+} from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Badge } from '@/components/ui/badge'
+import type { BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { can, useMe } from '@/features/auth/api'
 import { formatDateTime } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useSurveyInsights, useSurveys, type Survey, type SurveyStatus } from '../api'
 import { TemplatesModal } from '../components/templates-modal'
 import { pct, STATUS, STATUS_TABS } from '../labels'
@@ -27,6 +28,34 @@ import type { SurveysSearch } from '../search'
 
 const route = getRouteApi('/_app/surveys')
 const LIMIT = 20
+
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
+
+function PercentPill({ value }: { value: number | null | undefined }) {
+  const pillClass =
+    value === null || value === undefined
+      ? 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+      : value >= 75
+        ? 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300'
+        : value >= 40
+          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+          : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-tight tabular-nums',
+        pillClass
+      )}
+    >
+      {pct(value)}
+    </span>
+  )
+}
 
 const EMPTY: Record<SurveyStatus, { title: string; description: string }> = {
   open: {
@@ -86,7 +115,7 @@ export function SurveysPage() {
       label: 'Drafts',
       value: insights.data?.drafts ?? 0,
       hint: 'Not sent yet',
-      icon: FilePen,
+      icon: EditIcon,
       tone: 'neutral',
       active: search.status === 'draft',
       onClick: () => setSearch({ status: 'draft' }),
@@ -96,7 +125,7 @@ export function SurveysPage() {
       label: 'Answers this month',
       value: insights.data?.answers_this_month ?? 0,
       hint: 'From the apps',
-      icon: MessageSquareText,
+      icon: MessageIcon,
       tone: 'primary',
     },
     {
@@ -112,11 +141,13 @@ export function SurveysPage() {
   const columns: Column<Survey>[] = [
     {
       key: 'title',
-      header: 'Form',
+      header: 'FORM ⇅',
       cell: (row) => (
         <span className='grid min-w-0'>
-          <span className='truncate font-semibold'>{row.title}</span>
-          <span className='truncate text-xs text-muted-foreground'>
+          <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            {row.title}
+          </span>
+          <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
             {row.questions.length} {row.questions.length === 1 ? 'question' : 'questions'}
             {row.is_anonymous ? ' · anonymous' : ''}
             {row.per_child ? ' · per child' : ''}
@@ -126,38 +157,68 @@ export function SurveysPage() {
     },
     {
       key: 'audience',
-      header: 'Sent to',
+      header: 'SENT TO',
       hideBelow: 'lg',
-      cell: (row) => <span className='text-sm'>{row.audience_label}</span>,
+      cell: (row) => (
+        <span className='text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+          {row.audience_label}
+        </span>
+      ),
     },
     {
       key: 'answered',
-      header: 'Answered',
+      header: 'ANSWERED',
       cell: (row) =>
         row.status === 'draft' ? (
-          <span className='text-muted-foreground'>—</span>
+          <span className='text-slate-400'>—</span>
         ) : (
-          <span className='tabular'>
-            {row.counts.answered} / {row.counts.recipients}
-            <span className='ml-1 text-xs text-muted-foreground'>
-              {pct(row.counts.response_rate)}
+          <span className='flex items-center gap-2 tabular text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
+            <span>
+              {row.counts.answered} / {row.counts.recipients}
             </span>
+            <PercentPill value={row.counts.response_rate} />
           </span>
         ),
     },
     {
       key: 'closes',
-      header: 'Closes',
+      header: 'CLOSES',
       hideBelow: 'lg',
-      cell: (row) => <span className='text-sm'>{formatDateTime(row.closes_at)}</span>,
+      cell: (row) => (
+        <span className='text-[13px] leading-[18px] text-slate-500 dark:text-slate-400'>
+          {formatDateTime(row.closes_at)}
+        </span>
+      ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (row) => (
-        <Badge tone={STATUS[row.status].tone} dot>
-          {STATUS[row.status].label}
-        </Badge>
+        <StatusPill tone={toPillTone(STATUS[row.status].tone)} label={STATUS[row.status].label} />
+      ),
+    },
+    {
+      key: 'action',
+      header: 'ACTION',
+      align: 'right',
+      cell: (row) => (
+        <Button
+          variant='ghost'
+          size='icon-sm'
+          aria-label={row.status === 'draft' ? `Edit ${row.title}` : `View ${row.title}`}
+          title={row.status === 'draft' ? 'Edit draft' : 'View results'}
+          className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
+          onClick={(event) => {
+            event.stopPropagation()
+            open(row)
+          }}
+        >
+          {row.status === 'draft' ? (
+            <EditIcon className='size-4' />
+          ) : (
+            <EyeIcon className='size-4' />
+          )}
+        </Button>
       ),
     },
   ]
@@ -172,39 +233,45 @@ export function SurveysPage() {
         actions={
           canManage ? (
             <>
-              <Button variant='outline' onClick={() => setManaging(true)}>
+              <Button variant='outline' size='sm' onClick={() => setManaging(true)}>
                 <FileStack />
                 Ready-made forms
               </Button>
-              <Button onClick={() => void navigate({ to: '/surveys/new' })}>
-                <Plus />
+              <Button size='sm' onClick={() => void navigate({ to: '/surveys/new' })}>
+                <PlusIcon />
                 New form
               </Button>
             </>
           ) : undefined
         }
       />
+      <PageTabs
+        label='Form status'
+        value={search.status}
+        onChange={(status) => setSearch({ status })}
+        tabs={STATUS_TABS}
+      />
       <InsightCards items={cards} loading={insights.isPending} />
+      <ListToolbar
+        summary={list.data ? `${list.data.total} forms` : ''}
+        onClear={search.search ? () => setSearch({ search: undefined }) : undefined}
+      >
+        <SearchBox
+          value={search.search ?? ''}
+          onChange={(value) => setSearch({ search: value || undefined })}
+          placeholder='Title or description'
+          label='Search forms'
+        />
+      </ListToolbar>
       <Card className='overflow-hidden'>
-        <div className='px-4 pt-2'>
-          <PageTabs
-            label='Form status'
-            value={search.status}
-            onChange={(status) => setSearch({ status })}
-            tabs={STATUS_TABS}
-          />
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Forms</h2>
+          <span className='text-xs text-muted-foreground'>
+            {search.status === 'draft'
+              ? 'Click a draft to continue editing'
+              : 'Click a form to view responses and results'}
+          </span>
         </div>
-        <ListToolbar
-          summary={list.data ? `${list.data.total} forms` : ''}
-          onClear={search.search ? () => setSearch({ search: undefined }) : undefined}
-        >
-          <SearchBox
-            value={search.search ?? ''}
-            onChange={(value) => setSearch({ search: value || undefined })}
-            placeholder='Title or description'
-            label='Search forms'
-          />
-        </ListToolbar>
         <DataTable
           rows={list.data?.items ?? []}
           columns={columns}
@@ -214,7 +281,7 @@ export function SurveysPage() {
           onRetry={() => void list.refetch()}
           onRowClick={open}
           empty={{
-            icon: ClipboardList,
+            icon: ClipboardEditIcon,
             title: search.search ? 'No forms match' : empty.title,
             description: search.search
               ? 'Clear the search to see every form in this tab.'
@@ -222,20 +289,23 @@ export function SurveysPage() {
             action:
               canManage && !search.search ? (
                 <Button size='sm' onClick={() => void navigate({ to: '/surveys/new' })}>
-                  <Plus />
+                  <PlusIcon />
                   New form
                 </Button>
               ) : undefined,
           }}
           card={(row) => (
-            <div className='grid gap-1'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-center justify-between gap-2'>
-                <span className='min-w-0 truncate font-semibold'>{row.title}</span>
-                <Badge tone={STATUS[row.status].tone} dot>
-                  {STATUS[row.status].label}
-                </Badge>
+                <span className='min-w-0 truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                  {row.title}
+                </span>
+                <StatusPill
+                  tone={toPillTone(STATUS[row.status].tone)}
+                  label={STATUS[row.status].label}
+                />
               </div>
-              <span className='text-xs text-muted-foreground'>
+              <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                 {row.audience_label}
                 {row.status !== 'draft' &&
                   ` · ${row.counts.answered} / ${row.counts.recipients} answered`}

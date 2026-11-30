@@ -74,10 +74,16 @@ export function AppModal({
         {footer ??
           (formId && (
             <DialogFooter>
-              <Button variant='secondary' onClick={() => onOpenChange(false)} disabled={loading}>
+              <Button
+                variant='secondary'
+                size='md'
+                className='min-w-[82px] leading-5'
+                onClick={() => onOpenChange(false)}
+                disabled={loading}
+              >
                 {cancelText}
               </Button>
-              <Button type='submit' form={formId} variant='primary' loading={loading}>
+              <Button type='submit' form={formId} variant='primary' size='md' loading={loading}>
                 {submitText}
                 {showSubmitShortcut && <Kbd id='modal.submit' inverted />}
               </Button>

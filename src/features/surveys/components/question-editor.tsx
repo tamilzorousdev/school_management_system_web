@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, CloseXIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
 import { Button } from '@/components/ui/button'
@@ -77,7 +77,7 @@ function QuestionCard({
               disabled={index === 0}
               onClick={() => onMove(index - 1)}
             >
-              <ArrowUp />
+              <ArrowUpIcon />
             </Button>
             <Button
               type='button'
@@ -87,7 +87,7 @@ function QuestionCard({
               disabled={index === total - 1}
               onClick={() => onMove(index + 1)}
             >
-              <ArrowDown />
+              <ArrowDownIcon />
             </Button>
             <Button
               type='button'
@@ -97,7 +97,7 @@ function QuestionCard({
               className='text-destructive hover:text-destructive'
               onClick={onRemove}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </span>
         )}
@@ -147,7 +147,7 @@ function QuestionCard({
                       })
                     }
                   >
-                    <X />
+                    <CloseXIcon />
                   </Button>
                 )}
               </span>
@@ -160,7 +160,7 @@ function QuestionCard({
                 className='justify-self-start'
                 onClick={() => onChange({ ...question, options: [...question.options, ''] })}
               >
-                <Plus />
+                <PlusIcon />
                 Add option
               </Button>
             )}

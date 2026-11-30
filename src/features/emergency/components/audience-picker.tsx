@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { CloseXIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
 import { SegmentedControl } from '@/components/common/segmented-control'
@@ -46,7 +46,7 @@ export function AudiencePicker({
               className='rounded-full hover:bg-info/20'
               onClick={() => onChange({ [key]: ids.filter((item) => item !== id) })}
             >
-              <X className='size-3' />
+              <CloseXIcon className='size-3' />
             </button>
           </Badge>
         ))}

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Pencil, Plus, Power, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { Power, ShieldAlert } from 'lucide-react'
+import { EditIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ListToolbar } from '@/components/common/list-toolbar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { formatDate } from '@/lib/format'
 import { gateApi, useBlocklist, useGateMutation, type Block } from '../api'
 import { runAction } from '../helpers'
@@ -46,7 +47,7 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
             openEdit(block)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           variant='ghost'
@@ -71,7 +72,7 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
             setConfirm({ block, action: 'remove' })
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     )
@@ -79,45 +80,55 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
   const columns: Column<Block>[] = [
     {
       key: 'name',
-      header: 'Person',
+      header: 'PERSON',
       cell: (block) => (
         <div className='grid min-w-0'>
-          <span className='font-semibold'>{block.name}</span>
-          <span className='text-xs text-muted-foreground'>{block.mobile ?? 'No mobile'}</span>
+          <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            {block.name}
+          </span>
+          <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
+            {block.mobile ?? 'No mobile'}
+          </span>
         </div>
       ),
     },
     {
       key: 'reason',
-      header: 'Reason',
-      cell: (block) => <span className='text-sm break-words'>{block.reason}</span>,
+      header: 'REASON',
+      cell: (block) => (
+        <span className='text-[13px] leading-[18px] break-words text-slate-700 dark:text-slate-300'>
+          {block.reason}
+        </span>
+      ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (block) =>
         block.is_active ? (
-          <Badge tone='danger' dot>
-            Blocked
-          </Badge>
+          <StatusPill tone='danger' label='Blocked' />
         ) : (
-          <Badge tone='neutral'>Switched off</Badge>
+          <StatusPill tone='neutral' label='Switched off' />
         ),
     },
     {
       key: 'added',
-      header: 'Added',
+      header: 'ADDED',
       hideBelow: 'lg',
       cell: (block) => (
         <div className='grid'>
-          <span className='tabular text-sm'>{formatDate(block.created_at)}</span>
-          <span className='text-xs text-muted-foreground'>{block.added_by?.name ?? '—'}</span>
+          <span className='tabular text-[13px] leading-[18px] text-slate-800 dark:text-slate-200'>
+            {formatDate(block.created_at)}
+          </span>
+          <span className='text-[11.5px] leading-[16px] text-slate-400 dark:text-slate-500'>
+            {block.added_by?.name ?? '—'}
+          </span>
         </div>
       ),
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-32',
       cell: actions,
@@ -137,7 +148,7 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
         >
           {canManage && (
             <Button variant='outline' onClick={() => onAddingChange(true)}>
-              <Plus />
+              <PlusIcon />
               Block a person
             </Button>
           )}
@@ -151,37 +162,39 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
           onRetry={() => blocklist.refetch()}
           onRowClick={canManage ? openEdit : undefined}
           empty={{
-            icon: ShieldCheck,
+            icon: ShieldCheckIcon,
             title: 'Nobody is blocked',
             description:
               'Add a person who must not enter or take a student, for example because of a court order.',
             action: canManage && (
               <Button onClick={() => onAddingChange(true)}>
-                <Plus />
+                <PlusIcon />
                 Block a person
               </Button>
             ),
           }}
           card={(block) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 <div className='grid min-w-0'>
-                  <span className='font-semibold'>{block.name}</span>
-                  <span className='text-xs text-muted-foreground'>
+                  <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                    {block.name}
+                  </span>
+                  <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                     {block.mobile ?? 'No mobile'}
                   </span>
                 </div>
                 {block.is_active ? (
-                  <Badge tone='danger' dot>
-                    Blocked
-                  </Badge>
+                  <StatusPill tone='danger' label='Blocked' />
                 ) : (
-                  <Badge tone='neutral'>Switched off</Badge>
+                  <StatusPill tone='neutral' label='Switched off' />
                 )}
               </div>
-              <span className='text-sm break-words'>{block.reason}</span>
+              <span className='text-[13px] leading-[18px] break-words text-slate-700 dark:text-slate-300'>
+                {block.reason}
+              </span>
               <span className='flex items-center justify-between gap-2'>
-                <span className='text-xs text-muted-foreground'>
+                <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
                   {formatDate(block.created_at)} · {block.added_by?.name ?? '—'}
                 </span>
                 {actions(block)}

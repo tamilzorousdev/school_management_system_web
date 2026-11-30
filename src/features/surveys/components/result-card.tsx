@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { StarIcon } from '@/components/common/icon'
 import { Card } from '@/components/ui/card'
 import { formatDate } from '@/lib/format'
 import type { QuestionResult } from '../api'
@@ -65,7 +65,7 @@ export function ResultCard({ result, index }: { result: QuestionResult; index: n
             <span className='tabular text-3xl font-extrabold'>{rating.average ?? '—'}</span>
             <span className='flex text-warning' aria-label={`Average ${rating.average ?? 0} of 5`}>
               {[1, 2, 3, 4, 5].map((star) => (
-                <Star
+                <StarIcon
                   key={star}
                   className='size-5'
                   fill={star <= Math.round(rating.average ?? 0) ? 'currentColor' : 'none'}

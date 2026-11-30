@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { History } from 'lucide-react'
 import { Avatar } from '@/components/common/avatar'
 import { EmptyState, ErrorState } from '@/components/common/display'
-import { Badge } from '@/components/ui/badge'
+import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { StatusPill } from '@/features/attendance/components/students-tab'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -23,6 +24,12 @@ import {
   photoSrc,
 } from '../labels'
 
+type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
+const toPillTone = (tone: BadgeTone): PillTone =>
+  tone === 'success' || tone === 'warning' || tone === 'danger' || tone === 'info'
+    ? tone
+    : 'neutral'
+
 export function MethodBadge({ method }: { method: string | null }) {
   if (!method) return null
   const tag = CHECK_METHOD[method] ?? { label: method, tone: 'neutral' as const }
@@ -31,20 +38,12 @@ export function MethodBadge({ method }: { method: string | null }) {
 
 export function PassStatusBadge({ pass }: { pass: GatePass }) {
   const status = PASS_STATUS[pass.status]
-  return (
-    <Badge tone={status.tone} dot pulse={pass.status === 'pending' && pass.is_emergency}>
-      {status.label}
-    </Badge>
-  )
+  return <StatusPill tone={toPillTone(status.tone)} label={status.label} />
 }
 
 export function VisitStatusBadge({ visit }: { visit: Visit }) {
   const status = VISIT_STATUS[visit.status]
-  return (
-    <Badge tone={status.tone} dot pulse={visit.status === 'waiting'}>
-      {status.label}
-    </Badge>
-  )
+  return <StatusPill tone={toPillTone(status.tone)} label={status.label} />
 }
 
 export function PassBadges({ pass }: { pass: GatePass }) {
@@ -88,8 +87,10 @@ export function StudentCell({
     <span className='flex min-w-0 items-center gap-2.5'>
       <Avatar name={student.name} src={photoSrc(student.photo)} size={size} previewable />
       <span className='grid min-w-0'>
-        <span className='truncate font-semibold'>{student.name}</span>
-        <span className='truncate text-xs text-muted-foreground'>
+        <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+          {student.name}
+        </span>
+        <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
           {[student.class_section, student.admission_no].filter(Boolean).join(' · ')}
         </span>
       </span>
@@ -108,8 +109,12 @@ export function PersonCell({
     <span className='flex min-w-0 items-center gap-2.5'>
       <Avatar name={person.name} src={photoSrc(person.photo)} size={size} previewable />
       <span className='grid min-w-0'>
-        <span className='truncate font-semibold'>{person.name}</span>
-        <span className='truncate text-xs text-muted-foreground'>{personLine(person) || '—'}</span>
+        <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+          {person.name}
+        </span>
+        <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
+          {personLine(person) || '—'}
+        </span>
       </span>
     </span>
   )

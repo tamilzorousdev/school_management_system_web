@@ -1,13 +1,6 @@
-import {
-  AlignLeft,
-  CalendarDays,
-  CircleDot,
-  Hash,
-  ListChecks,
-  Star,
-  TextCursorInput,
-  type LucideIcon,
-} from 'lucide-react'
+import type { ComponentType } from 'react'
+import { AlignLeft, Hash, TextCursorInput } from 'lucide-react'
+import { CalendarIcon, CircleIcon, ListIcon, StarIcon } from '@/components/common/icon'
 import type { BadgeTone } from '@/components/ui/badge'
 import type { QuestionType, ResultRole, SurveyStatus } from './api'
 
@@ -27,14 +20,14 @@ export const STATUS_TABS: { value: SurveyStatus; label: string }[] = [
 
 export const QUESTION_TYPES: Record<
   QuestionType,
-  { label: string; hint: string; icon: LucideIcon }
+  { label: string; hint: string; icon: ComponentType<{ className?: string }> }
 > = {
-  single_choice: { label: 'One choice', hint: 'Pick one option', icon: CircleDot },
-  multi_choice: { label: 'Many choices', hint: 'Pick one or more options', icon: ListChecks },
-  rating: { label: 'Rating', hint: '1 to 5 stars', icon: Star },
+  single_choice: { label: 'One choice', hint: 'Pick one option', icon: CircleIcon },
+  multi_choice: { label: 'Many choices', hint: 'Pick one or more options', icon: ListIcon },
+  rating: { label: 'Rating', hint: '1 to 5 stars', icon: StarIcon },
   short_text: { label: 'Short answer', hint: 'A few words', icon: TextCursorInput },
   long_text: { label: 'Long answer', hint: 'A paragraph', icon: AlignLeft },
-  date: { label: 'Date', hint: 'A day on the calendar', icon: CalendarDays },
+  date: { label: 'Date', hint: 'A day on the calendar', icon: CalendarIcon },
   number: { label: 'Number', hint: 'A whole or decimal number', icon: Hash },
 }
 

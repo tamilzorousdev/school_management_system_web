@@ -1,4 +1,4 @@
-import { CalendarDays, Star } from 'lucide-react'
+import { CalendarIcon, StarIcon } from '@/components/common/icon'
 import type { DraftQuestion } from '../builder'
 
 function QuestionPreview({ question, index }: { question: DraftQuestion; index: number }) {
@@ -28,13 +28,13 @@ function QuestionPreview({ question, index }: { question: DraftQuestion; index: 
       ) : question.type === 'rating' ? (
         <span className='flex gap-1 text-warning' aria-label='1 to 5 stars'>
           {[1, 2, 3, 4, 5].map((star) => (
-            <Star key={star} className='size-5' />
+            <StarIcon key={star} className='size-5' />
           ))}
         </span>
       ) : question.type === 'date' ? (
         <span className='flex h-8 items-center justify-between rounded-md border px-2 text-xs text-muted-foreground'>
           Pick a date
-          <CalendarDays className='size-3.5' />
+          <CalendarIcon className='size-3.5' />
         </span>
       ) : (
         <span

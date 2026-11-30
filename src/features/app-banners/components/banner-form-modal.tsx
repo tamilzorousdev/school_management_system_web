@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ImageUp } from 'lucide-react'
+import { ImageIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
@@ -134,13 +134,13 @@ export function BannerFormModal({ banner, onClose }: { banner?: AppBanner; onClo
               {image ? (
                 <img src={image.url} alt='Banner preview' className='size-full object-cover' />
               ) : (
-                <ImageUp className='size-8 text-muted-foreground' aria-hidden />
+                <ImageIcon className='size-8 text-muted-foreground' aria-hidden />
               )}
             </div>
             <div className='flex flex-wrap gap-2'>
               <Button asChild variant='outline' size='sm' className='w-fit' disabled={uploading}>
                 <label htmlFor='banner-image' className='cursor-pointer'>
-                  <ImageUp />
+                  <ImageIcon />
                   {uploading ? 'Uploading…' : image ? 'Change image' : 'Upload image'}
                   <input
                     id='banner-image'

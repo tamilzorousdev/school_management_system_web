@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FileText, Paperclip, Trash2, X } from 'lucide-react'
+import { CloseXIcon, DocumentTextIcon, PaperclipIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
+import { DateTimePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -440,7 +441,7 @@ export function AnnouncementForm({
                     className='flex items-center justify-between gap-3 rounded-lg border p-2 pl-3'
                   >
                     <span className='flex min-w-0 items-center gap-2'>
-                      <FileText className='size-4 shrink-0 text-muted-foreground' />
+                      <DocumentTextIcon className='size-4 shrink-0 text-muted-foreground' />
                       <span className='grid min-w-0'>
                         <span className='truncate text-sm font-semibold'>{item.name}</span>
                         <span className='text-xs text-muted-foreground'>
@@ -460,7 +461,7 @@ export function AnnouncementForm({
                         )
                       }
                     >
-                      <Trash2 />
+                      <TrashIcon />
                     </Button>
                   </li>
                 ))}
@@ -471,7 +472,7 @@ export function AnnouncementForm({
                 htmlFor='a-files'
                 className='flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-sm font-semibold text-muted-foreground hover:bg-muted/40'
               >
-                <Paperclip className='size-4' />
+                <PaperclipIcon className='size-4' />
                 {uploading ? 'Uploading…' : 'Attach files'}
                 <input
                   id='a-files'
@@ -497,11 +498,18 @@ export function AnnouncementForm({
             hint='Leave empty to save a draft'
             error={errors.publish_at?.message}
           >
-            <Input
-              id='a-publish'
-              type='datetime-local'
-              disabled={sendNow}
-              {...register('publish_at')}
+            <Controller
+              control={control}
+              name='publish_at'
+              render={({ field }) => (
+                <DateTimePicker
+                  id='a-publish'
+                  disabled={sendNow}
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder='Select date & time'
+                />
+              )}
             />
           </FormField>
         )}
@@ -512,7 +520,18 @@ export function AnnouncementForm({
           error={errors.expires_at?.message}
           className={published ? 'sm:col-span-2' : undefined}
         >
-          <Input id='a-expires' type='datetime-local' {...register('expires_at')} />
+          <Controller
+            control={control}
+            name='expires_at'
+            render={({ field }) => (
+              <DateTimePicker
+                id='a-expires'
+                value={field.value}
+                onChange={field.onChange}
+                placeholder='Select date & time'
+              />
+            )}
+          />
         </FormField>
 
         <Controller
@@ -639,7 +658,7 @@ function ChipPicker({
                   className='rounded-full hover:bg-foreground/10'
                   onClick={() => onChange(value.filter((entry) => entry.key !== item.key))}
                 >
-                  <X className='size-3' />
+                  <CloseXIcon className='size-3' />
                 </button>
               </Badge>
             ))}
