@@ -123,7 +123,11 @@ export function SubstitutesPage() {
       key: 'uncovered',
       label: 'Not covered',
       value: data?.uncovered ?? 0,
-      hint: data?.uncovered ? 'Need a proxy' : 'Nothing left to cover',
+      hint: data?.declined
+        ? `${countText(data.declined, 'proxy', 'proxies')} declined`
+        : data?.uncovered
+          ? 'Need a proxy'
+          : 'Nothing left to cover',
       icon: CircleAlert,
       tone: data?.uncovered ? 'danger' : 'success',
     },

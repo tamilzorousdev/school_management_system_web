@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/components/ui/badge'
-import type { AbsentPeriod, CombinedInto, MergeGroup } from './api'
+import type { AbsentPeriod, CombinedInto, MergeGroup, SubstitutionStatus } from './api'
 
 export const reasonTone = (reason: string): BadgeTone =>
   reason.toLowerCase() === 'absent' ? 'danger' : 'info'
@@ -17,6 +17,20 @@ export const periodSummary = (period: AbsentPeriod) =>
   ]
     .filter(Boolean)
     .join(' · ')
+
+export const SUBSTITUTION_STATUS: Record<SubstitutionStatus, { label: string; tone: BadgeTone }> = {
+  assigned: { label: 'Waiting', tone: 'neutral' },
+  accepted: { label: 'Accepted', tone: 'success' },
+  declined: { label: 'Declined', tone: 'danger' },
+}
+
+export const isCovered = (period: Pick<AbsentPeriod, 'substitution_id' | 'status'>) =>
+  Boolean(period.substitution_id) && period.status !== 'declined'
+
+export const declinedText = (period: Pick<AbsentPeriod, 'declined_by' | 'decline_reason'>) =>
+  period.declined_by
+    ? `Declined by ${period.declined_by.name}${period.decline_reason ? `: ${period.decline_reason}` : ''}`
+    : null
 
 export const GROUP_LABELS: Record<MergeGroup, string> = {
   all: 'Whole class',

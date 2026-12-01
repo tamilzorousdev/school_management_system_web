@@ -13,6 +13,7 @@ export interface SubjectRef extends Ref {
 export type CoverKind = 'proxy' | 'combine'
 export type MergeGroup = 'all' | 'boys' | 'girls'
 export type CombineMode = 'whole' | 'split'
+export type SubstitutionStatus = 'assigned' | 'accepted' | 'declined'
 
 export interface CombinedInto {
   section: Ref
@@ -34,6 +35,10 @@ export interface AbsentPeriod {
   substitute: Ref | null
   combined_into: CombinedInto[]
   note: string | null
+  status: SubstitutionStatus | null
+  responded_at: string | null
+  declined_by: Ref | null
+  decline_reason: string | null
 }
 
 export interface AbsentTeacher {
@@ -51,6 +56,7 @@ export interface SubstituteBoard {
   periods: number
   covered: number
   uncovered: number
+  declined: number
   teachers: AbsentTeacher[]
 }
 

@@ -11,6 +11,7 @@ import {
   IndianRupee,
   MoreHorizontal,
   PackageCheck,
+  PackageSearch,
   Plus,
   Printer,
   ShieldAlert,
@@ -120,6 +121,7 @@ export function AssetsTab(props: {
     vendor_id: search.vendor_id,
     warranty: search.warranty,
     funding_source: search.funding_source,
+    reported_lost: search.reported_lost,
   }
   const assets = useAssets({ ...filters, page, limit: LIMIT, sort, order: search.order })
   const exportRegister = async () => {
@@ -177,9 +179,13 @@ export function AssetsTab(props: {
     value,
     icon,
     tone,
-    active: status === key && !search.warranty,
+    active: status === key && !search.warranty && !search.reported_lost,
     onClick: () =>
-      onChange(status === key ? { status: undefined } : { status: key, warranty: undefined }),
+      onChange(
+        status === key
+          ? { status: undefined }
+          : { status: key, warranty: undefined, reported_lost: undefined }
+      ),
   })
   const data = insights.data
   const cards: Insight[] = [
@@ -190,8 +196,8 @@ export function AssetsTab(props: {
       hint: `${wholeMoney(data?.total_cost)} cost · ${wholeMoney(data?.book_value)} now`,
       icon: IndianRupee,
       tone: 'primary',
-      active: !status && !search.warranty,
-      onClick: () => onChange({ status: undefined, warranty: undefined }),
+      active: !status && !search.warranty && !search.reported_lost,
+      onClick: () => onChange({ status: undefined, warranty: undefined, reported_lost: undefined }),
     },
     statusCard('in_store', 'In store', data?.in_store ?? 0, PackageCheck, 'info'),
     statusCard('allocated', 'Allocated', data?.allocated ?? 0, HandHelping, 'success'),
@@ -208,7 +214,7 @@ export function AssetsTab(props: {
         onChange(
           search.warranty === 'expiring'
             ? { warranty: undefined }
-            : { warranty: 'expiring', status: undefined }
+            : { warranty: 'expiring', status: undefined, reported_lost: undefined }
         ),
     },
     {
@@ -229,6 +235,21 @@ export function AssetsTab(props: {
       tone: data?.unacknowledged ? 'warning' : 'neutral',
       onClick: () =>
         navigate({ to: '/inventory', search: { tab: 'allocations', unacknowledged: true } }),
+    },
+    {
+      key: 'reported_lost',
+      label: 'Reported lost',
+      value: data?.reported_lost ?? 0,
+      hint: 'Staff report, office to decide',
+      icon: PackageSearch,
+      tone: data?.reported_lost ? 'warning' : 'neutral',
+      active: Boolean(search.reported_lost),
+      onClick: () =>
+        onChange(
+          search.reported_lost
+            ? { reported_lost: undefined }
+            : { reported_lost: true, status: undefined, warranty: undefined }
+        ),
     },
     statusCard('lost', 'Lost', data?.lost ?? 0, CircleOff, 'danger'),
   ]
@@ -347,7 +368,14 @@ export function AssetsTab(props: {
     {
       key: 'status',
       header: 'Status',
-      cell: (asset) => <AssetStatusBadge status={asset.status} />,
+      cell: (asset) => (
+        <span className='flex flex-wrap gap-1'>
+          <AssetStatusBadge status={asset.status} />
+          {asset.current_allocation?.lost_reported_at && (
+            <Badge tone='warning'>Reported lost</Badge>
+          )}
+        </span>
+      ),
     },
     {
       key: 'where',
@@ -411,7 +439,8 @@ export function AssetsTab(props: {
     search.user_id ||
     search.vendor_id ||
     search.warranty ||
-    search.funding_source
+    search.funding_source ||
+    search.reported_lost
   )
 
   const clear = () =>
@@ -426,6 +455,7 @@ export function AssetsTab(props: {
       vendor_id: undefined,
       warranty: undefined,
       funding_source: undefined,
+      reported_lost: undefined,
     })
 
   const close = () => setDialog(null)
