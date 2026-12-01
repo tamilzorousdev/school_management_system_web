@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Download, FileSpreadsheet, Printer } from 'lucide-react'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { can, useMe } from '@/features/auth/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { cn } from '@/lib/utils'
@@ -14,6 +15,7 @@ import {
   type ReportCard as ReportCardData,
   type ReportCardParams,
 } from '../report-card-api'
+import { RemarksBlock } from './report-card-remarks'
 
 const number = (value: number) =>
   Number.isInteger(value) ? String(value) : value.toFixed(1).replace(/\.0$/, '')
@@ -32,6 +34,7 @@ export function ReportCard({ studentId }: { studentId: number }) {
   const [params, setParams] = useState<ReportCardParams>({})
   const [busy, setBusy] = useState<'print' | 'download' | null>(null)
   const card = useReportCard(studentId, params)
+  const canEdit = can(useMe().data, 'exams.manage')
 
   if (card.isError) {
     return (
@@ -109,7 +112,7 @@ export function ReportCard({ studentId }: { studentId: number }) {
             variant='outline'
             disabled={empty}
             loading={busy === 'download'}
-            className='h-9 w-[134px] px-4 gap-2 font-medium border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] dark:bg-card dark:text-foreground dark:border-border'
+            className='h-9 w-[134px] gap-2 border-[#C6CEC9] bg-white px-4 font-medium text-[#171B19] hover:bg-[#F9FAFB] dark:border-border dark:bg-card dark:text-foreground'
             onClick={() => run('download')}
           >
             <Download className='size-4' />
@@ -119,7 +122,7 @@ export function ReportCard({ studentId }: { studentId: number }) {
             variant='primary'
             disabled={empty}
             loading={busy === 'print'}
-            className='h-9 w-[112px] px-4 gap-2 font-medium'
+            className='h-9 w-[112px] gap-2 px-4 font-medium'
             onClick={() => run('print')}
           >
             <Printer className='size-4' />
@@ -138,7 +141,9 @@ export function ReportCard({ studentId }: { studentId: number }) {
         </Card>
       ) : (
         <div className='max-w-full overflow-x-auto'>
-          <Sheet data={data} fetching={card.isFetching} />
+          <Sheet data={data} fetching={card.isFetching}>
+            <RemarksBlock data={data} studentId={studentId} scope={effective} canEdit={canEdit} />
+          </Sheet>
         </div>
       )}
     </div>
@@ -192,7 +197,13 @@ function getGradingScale(data: ReportCardData) {
   ]
 }
 
-function Sheet({ data, fetching }: { data: ReportCardData; fetching: boolean }) {
+interface SheetProps {
+  data: ReportCardData
+  fetching: boolean
+  children?: ReactNode
+}
+
+function Sheet({ data, fetching, children }: SheetProps) {
   const { school, student, scope } = data
   const gradingScale = getGradingScale(data)
   const isMultiExam = data.columns.length > 1
@@ -461,6 +472,8 @@ function Sheet({ data, fetching }: { data: ReportCardData; fetching: boolean }) 
               </tbody>
             </table>
           </div>
+
+          {children}
 
           <div className='grid grid-cols-4 gap-2 px-2 pt-1 pb-2 text-center text-[9px] sm:gap-4 sm:text-[10px]'>
             <div>
