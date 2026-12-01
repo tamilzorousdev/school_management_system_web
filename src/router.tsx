@@ -104,6 +104,15 @@ import {
   inventorySearchSchema,
   stockItemSearchSchema,
 } from '@/features/inventory/search'
+import { canteenOrdersSearchSchema } from '@/features/canteen/search-orders'
+import { canteenMenuSearchSchema } from '@/features/canteen/search-menu'
+import { canteenDinersSearchSchema } from '@/features/canteen/search-diners'
+import { canteenWalletSearchSchema } from '@/features/canteen/search-wallet'
+import { canteenKitchenSearchSchema } from '@/features/canteen/search-kitchen'
+import { canteenStockSearchSchema } from '@/features/canteen/search-stock'
+import { canteenStaffSearchSchema } from '@/features/canteen/search-staff'
+import { canteenFeedbackSearchSchema } from '@/features/canteen/search-feedback'
+import { canteenReportsSearchSchema } from '@/features/canteen/search-reports'
 import { parentPreviewSearchSchema } from '@/features/parent-preview/search'
 import { teacherPreviewSearchSchema } from '@/features/teacher-preview/search'
 
@@ -1020,6 +1029,114 @@ const stockItemRoute = createRoute({
   ),
 })
 
+const canteenDashboardRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen',
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-dashboard-page'),
+    'CanteenDashboardPage'
+  ),
+})
+
+const canteenOrdersRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/orders',
+  validateSearch: canteenOrdersSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-orders-page'),
+    'CanteenOrdersPage'
+  ),
+})
+
+const canteenMenuRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/menu',
+  validateSearch: canteenMenuSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-menu-page'),
+    'CanteenMenuPage'
+  ),
+})
+
+const canteenDinersRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/diners',
+  validateSearch: canteenDinersSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-diners-page'),
+    'CanteenDinersPage'
+  ),
+})
+
+const canteenWalletRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/wallet',
+  validateSearch: canteenWalletSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-wallet-page'),
+    'CanteenWalletPage'
+  ),
+})
+
+const canteenKitchenRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/kitchen',
+  validateSearch: canteenKitchenSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-kitchen-page'),
+    'CanteenKitchenPage'
+  ),
+})
+
+const canteenStockRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/stock',
+  validateSearch: canteenStockSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-stock-page'),
+    'CanteenStockPage'
+  ),
+})
+
+const canteenStaffRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/staff',
+  validateSearch: canteenStaffSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-staff-page'),
+    'CanteenStaffPage'
+  ),
+})
+
+const canteenFeedbackRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/feedback',
+  validateSearch: canteenFeedbackSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-feedback-page'),
+    'CanteenFeedbackPage'
+  ),
+})
+
+const canteenReportsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/reports',
+  validateSearch: canteenReportsSearchSchema,
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-reports-page'),
+    'CanteenReportsPage'
+  ),
+})
+
+const canteenSetupRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/canteen/setup',
+  component: lazyRouteComponent(
+    () => import('@/features/canteen/pages/canteen-setup-page'),
+    'CanteenSetupPage'
+  ),
+})
+
 const schoolsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/schools',
@@ -1097,6 +1214,17 @@ const routeTree = rootRoute.addChildren([
     libraryBookRoute,
     libraryMemberRoute,
     inventoryRoute,
+    canteenDashboardRoute,
+    canteenOrdersRoute,
+    canteenMenuRoute,
+    canteenDinersRoute,
+    canteenWalletRoute,
+    canteenKitchenRoute,
+    canteenStockRoute,
+    canteenStaffRoute,
+    canteenFeedbackRoute,
+    canteenReportsRoute,
+    canteenSetupRoute,
     assetRoute,
     stockItemRoute,
     examsRoute,

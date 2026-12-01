@@ -24,6 +24,7 @@ export function SafetyPage() {
   const navigate = useNavigate({ from: '/hostel/safety' })
   const me = useMe().data
   const canView = can(me, 'hostel.view')
+  const canRaise = can(me, 'hostel.sos')
   const canEditRules = can(me, 'hostel.settings')
   const [raising, setRaising] = useState(false)
   const tab: Tab = search.tab
@@ -53,7 +54,7 @@ export function SafetyPage() {
       title='Safety'
       description='Emergency alerts with a live headcount of every resident, practice drills, and the hostel rules parents agree to.'
       actions={
-        canView ? (
+        canRaise ? (
           <Button size='lg' variant='destructive' onClick={() => setRaising(true)}>
             <Siren />
             Raise alert

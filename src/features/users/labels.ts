@@ -102,6 +102,28 @@ export const ROLE_METADATA: Record<string, RoleMeta> = {
     ],
     cannotDo: ['Cannot approve transfers, requisitions or disposals'],
   },
+  CANTEEN_MANAGER: {
+    code: 'CANTEEN_MANAGER',
+    name: 'Canteen manager',
+    suitablePerson: 'Canteen Manager / Canteen Contractor',
+    suitablePersonEn: 'Canteen Manager',
+    canDo: [
+      'Set up the canteen, menu, daily menu, meals and combos',
+      'Enrol students and staff, issue meal cards and manage wallets',
+      'Take orders, issue tokens, bill and run the kitchen and tables',
+      'Manage stock, suppliers, purchases, waste, canteen staff and attendance',
+      'Handle feedback and complaints and see canteen reports',
+    ],
+    cannotDo: ['No access to exams, marks, fees or payroll'],
+  },
+  CANTEEN_CASHIER: {
+    code: 'CANTEEN_CASHIER',
+    name: 'Canteen cashier',
+    suitablePerson: 'Canteen Cashier / Counter Staff',
+    suitablePersonEn: 'Canteen Cashier',
+    canDo: ['Take counter orders and issue tokens', 'Bill orders and take payments', 'Top up meal card wallets'],
+    cannotDo: ['Cannot change the menu, stock or settings, and cannot see reports'],
+  },
   HOD: {
     code: 'HOD',
     name: 'Head of department',

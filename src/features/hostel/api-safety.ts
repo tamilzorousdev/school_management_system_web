@@ -116,7 +116,7 @@ export interface RuleAckSummary {
 
 const BASE = '/admin/hostel'
 const LIVE_POLL = 15_000
-const IDLE_POLL = 60_000
+const IDLE_POLL = 20_000
 
 export const safetyKeys = {
   all: ['hostel', 'safety'] as const,
