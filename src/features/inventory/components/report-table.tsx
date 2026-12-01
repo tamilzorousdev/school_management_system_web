@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BarChart3 } from 'lucide-react'
+import { ChartBarIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -50,7 +50,7 @@ export function ReportTable<T>({
     )
   }
   if (!rows.length) {
-    return <EmptyState icon={BarChart3} title='Nothing to show' description={emptyText} />
+    return <EmptyState icon={ChartBarIcon} title='Nothing to show' description={emptyText} />
   }
   return (
     <div className={cn('overflow-x-auto transition-opacity', loading && 'opacity-60')}>

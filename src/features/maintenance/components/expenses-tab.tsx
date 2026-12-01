@@ -1,19 +1,8 @@
 import { useState } from 'react'
-import {
-  CalendarDays,
-  CircleOff,
-  FileText,
-  HandCoins,
-  History,
-  IndianRupee,
-  PenLine,
-  Plus,
-  Receipt,
-  Tags,
-} from 'lucide-react'
+import { CircleOff, HandCoins, History, Tags } from 'lucide-react'
+import { CalendarIcon, DocumentTextIcon, EditIcon, PlusIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { TrashIcon } from '@/components/common/icon'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -43,7 +32,14 @@ import type { MaintenanceSearch, TabProps } from '../search'
 import { ExpenseFormModal } from './expense-form-modal'
 import { HistoryModal } from './history-modal'
 import { isPhone, openStoredFile } from '../helpers'
-import { ActionSheet, BusCell, DateRangeInputs, NoteDialog, type SheetAction } from './shared'
+import {
+  ActionSheet,
+  BusCell,
+  DateRangeInputs,
+  MAINTENANCE_CONTROL_CLASS,
+  NoteDialog,
+  type SheetAction,
+} from './shared'
 
 const LIMIT = 20
 const SORTS = ['spent_on', 'amount'] as const
@@ -134,7 +130,7 @@ export function ExpensesTab({
       label: 'Entries this month',
       value: data?.entries_this_month ?? 0,
       hint: 'Bills logged',
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'primary',
     },
     {
@@ -142,7 +138,7 @@ export function ExpensesTab({
       label: 'Spent this month',
       value: rupees(data?.amount_this_month ?? 0),
       hint: 'All categories',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'warning',
     },
     {
@@ -195,7 +191,7 @@ export function ExpensesTab({
         expense.bill_file && {
           key: 'bill',
           label: 'Open bill',
-          icon: <FileText className='size-4' />,
+          icon: <DocumentTextIcon className='size-4' />,
           onClick: () => openStoredFile(expense.bill_file),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -211,7 +207,7 @@ export function ExpensesTab({
         canManage && {
           key: 'edit',
           label: 'Edit',
-          icon: <PenLine className='size-4' />,
+          icon: <EditIcon className='size-4' />,
           onClick: () => openEdit(expense),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -348,6 +344,8 @@ export function ExpensesTab({
             allLabel='All categories'
             value={search.expense_category}
             options={EXPENSE_CATEGORY_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) =>
               setSearch({ expense_category: value as MaintenanceSearch['expense_category'] })
             }
@@ -358,6 +356,8 @@ export function ExpensesTab({
             allLabel='All payments'
             value={search.payment_mode}
             options={PAYMENT_MODE_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) =>
               setSearch({ payment_mode: value as MaintenanceSearch['payment_mode'] })
             }
@@ -368,6 +368,8 @@ export function ExpensesTab({
             allLabel='Paid back or not'
             value={search.reimbursed === undefined ? undefined : String(search.reimbursed)}
             options={REIMBURSED_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ reimbursed: value ? value === 'true' : undefined })}
           />
           <FilterSelect
@@ -376,6 +378,8 @@ export function ExpensesTab({
             allLabel='All buses'
             value={search.vehicle_id ? String(search.vehicle_id) : undefined}
             options={busOptions}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
           />
           <DateRangeInputs from={search.from} to={search.to} onChange={setSearch} />
@@ -391,14 +395,14 @@ export function ExpensesTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<MaintenanceSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Receipt,
+            icon: filtered ? CircleOff : ReceiptIcon,
             title: filtered ? 'No expenses match these filters' : 'No expenses yet',
             description: filtered
               ? 'Try another bus, category or dates, or clear the filters.'
               : 'Add tyres, insurance and permit renewals, fines, tolls and other bus costs.',
             action: !filtered && canManage && (
               <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <Plus className='size-3.5' />
+                <PlusIcon className='size-3.5' />
                 Add expense
               </Button>
             ),

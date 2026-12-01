@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  CalendarClock,
-  CircleOff,
-  MoreHorizontal,
-  Pause,
-  Pencil,
-  Play,
-  Plus,
-  Wrench,
-} from 'lucide-react'
+import { CircleOff } from 'lucide-react'
+import { CalendarIcon, EditIcon, MoreHorizontalIcon, PauseIcon, PlayIcon, PlusIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { SegmentedControl } from '@/components/common/segmented-control'
@@ -149,22 +141,22 @@ function TicketsView({ search, onChange, access }: TabProps) {
             aria-label={`Actions for ${ticket.ticket_no}`}
             onClick={(event) => event.stopPropagation()}
           >
-            <MoreHorizontal />
+            <MoreHorizontalIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' onClick={(event) => event.stopPropagation()}>
           {ticket.status === 'open' && (
             <DropdownMenuItem onSelect={() => void startWork(ticket)}>
-              <Play className='size-4' />
+              <PlayIcon className='size-4' />
               Start work
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={() => setUpdating(ticket)}>
-            <Pencil className='size-4' />
+            <EditIcon className='size-4' />
             Update
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setResolving(ticket)}>
-            <Wrench className='size-4' />
+            <WrenchToolsIcon className='size-4' />
             Resolve
           </DropdownMenuItem>
           <DropdownMenuItem destructive onSelect={() => setCancelling(ticket)}>
@@ -194,7 +186,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
   const columns: Column<Ticket>[] = [
     {
       key: 'ticket',
-      header: 'Ticket',
+      header: 'TICKET',
       cell: (ticket) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{ticket.title}</span>
@@ -207,7 +199,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
     { key: 'asset', header: 'Asset', cell: assetLink },
     {
       key: 'priority',
-      header: 'Priority',
+      header: 'PRIORITY',
       sortKey: 'priority',
       cell: (ticket) => (
         <Badge tone={TICKET_PRIORITY[ticket.priority].tone}>
@@ -217,7 +209,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (ticket) => (
         <span className='grid justify-items-start gap-1'>
           <Badge tone={TICKET_STATUS[ticket.status].tone} dot>
@@ -231,7 +223,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'who',
-      header: 'With',
+      header: 'WITH',
       hideBelow: 'lg',
       cell: (ticket) => (
         <span className='grid min-w-0 text-sm'>
@@ -244,7 +236,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'opened_at',
-      header: 'Opened',
+      header: 'OPENED',
       sortKey: 'opened_at',
       hideBelow: 'lg',
       cell: (ticket) => (
@@ -260,7 +252,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'resolved_at',
-      header: 'Resolved',
+      header: 'RESOLVED',
       sortKey: 'resolved_at',
       hideBelow: 'xl',
       cell: (ticket) => (
@@ -277,6 +269,9 @@ function TicketsView({ search, onChange, access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Maintenance</h2>
+      </div>
       <ListToolbar
         summary={tickets.data ? `${tickets.data.total} tickets` : ''}
         onClear={
@@ -297,6 +292,8 @@ function TicketsView({ search, onChange, access }: TabProps) {
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Ticket number, problem or tag'
           label='Search tickets'
+                  compact
+          showShortcut={false}
         />
         <FilterSelect
           id='ticket-status-filter'
@@ -345,7 +342,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
         />
         {access.manage && (
           <Button size='sm' onClick={() => setOpening(true)}>
-            <Plus />
+            <PlusIcon />
             Open ticket
           </Button>
         )}
@@ -361,20 +358,20 @@ function TicketsView({ search, onChange, access }: TabProps) {
         sort={{ sort: sort ?? 'opened_at', order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
-          icon: filtered ? CircleOff : Wrench,
+          icon: filtered ? CircleOff : WrenchToolsIcon,
           title: filtered ? 'No tickets match these filters' : 'No maintenance tickets yet',
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Open a ticket when something breaks; the asset shows as under maintenance.',
           action: !filtered && access.manage && (
             <Button onClick={() => setOpening(true)}>
-              <Plus />
+              <PlusIcon />
               Open ticket
             </Button>
           ),
         }}
         card={(ticket) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{ticket.title}</span>
@@ -490,7 +487,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
               void run(start.mutateAsync(schedule), `Ticket opened for ${schedule.title}`)
             }}
           >
-            <Play />
+            <PlayIcon />
             Start
           </Button>
         )}
@@ -507,7 +504,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
             )
           }}
         >
-          {schedule.is_active ? <Pause /> : <Play />}
+          {schedule.is_active ? <PauseIcon /> : <PlayIcon />}
         </Button>
         <Button
           variant='ghost'
@@ -518,7 +515,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
             openForm(schedule)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
       </div>
     )
@@ -535,7 +532,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
   const columns: Column<Schedule>[] = [
     {
       key: 'title',
-      header: 'Service',
+      header: 'SERVICE',
       cell: (schedule) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{schedule.title}</span>
@@ -545,7 +542,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'asset',
-      header: 'Asset',
+      header: 'ASSET',
       cell: (schedule) => (
         <Link
           to='/inventory/assets/$assetId'
@@ -563,24 +560,24 @@ function SchedulesView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'next',
-      header: 'Next due',
+      header: 'NEXT DUE',
       cell: (schedule) => <span className='tabular'>{formatDate(schedule.next_due_on)}</span>,
     },
     {
       key: 'last',
-      header: 'Last done',
+      header: 'LAST DONE',
       hideBelow: 'lg',
       cell: (schedule) => <span className='tabular'>{formatDate(schedule.last_done_on)}</span>,
     },
     {
       key: 'vendor',
-      header: 'Vendor',
+      header: 'VENDOR',
       hideBelow: 'xl',
       cell: (schedule) => schedule.vendor?.name ?? '—',
     },
     {
       key: 'state',
-      header: 'State',
+      header: 'STATE',
       cell: (schedule) => (
         <span className='grid justify-items-start gap-1'>
           {stateBadge(schedule)}
@@ -595,6 +592,9 @@ function SchedulesView({ search, onChange, access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Maintenance</h2>
+      </div>
       <ListToolbar
         summary={schedules.data ? `${schedules.data.total} schedules` : ''}
         onClear={filtered ? () => onChange({ search: undefined, state: undefined }) : undefined}
@@ -604,6 +604,8 @@ function SchedulesView({ search, onChange, access }: TabProps) {
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Service or asset'
           label='Search schedules'
+                  compact
+          showShortcut={false}
         />
         <FilterSelect
           id='schedule-state-filter'
@@ -618,7 +620,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
         />
         {access.manage && (
           <Button size='sm' onClick={() => openForm(null)}>
-            <Plus />
+            <PlusIcon />
             Add schedule
           </Button>
         )}
@@ -632,20 +634,20 @@ function SchedulesView({ search, onChange, access }: TabProps) {
         onRetry={() => schedules.refetch()}
         onRowClick={access.manage ? openForm : undefined}
         empty={{
-          icon: filtered ? CircleOff : CalendarClock,
+          icon: filtered ? CircleOff : CalendarIcon,
           title: filtered ? 'No schedules match' : 'No preventive schedules yet',
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add a service that repeats, like an AC service every six months.',
           action: !filtered && access.manage && (
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add schedule
             </Button>
           ),
         }}
         card={(schedule) => (
-          <div className='grid gap-2'>
+          <div className='table-typography grid gap-2'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{schedule.title}</span>

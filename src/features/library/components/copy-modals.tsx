@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Download, History, Printer } from 'lucide-react'
+import { Download, History } from 'lucide-react'
+import { PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -256,7 +257,7 @@ export function CopyHistoryModal({ copy, onClose }: { copy: Copy; onClose: () =>
       footer={
         <DialogFooter>
           <Button variant='outline' onClick={() => openLabels({ copy_ids: String(copy.id) })}>
-            <Printer />
+            <PrinterIcon />
             Print label
           </Button>
           <Button onClick={onClose}>Close</Button>
@@ -325,7 +326,7 @@ export function LabelsByDateModal({ onClose }: { onClose: () => void }) {
             Download PDF
           </Button>
           <Button disabled={!from} onClick={() => openLabels({ added_from: from })}>
-            <Printer />
+            <PrinterIcon />
             Open labels
           </Button>
         </DialogFooter>

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { BookCopy, IndianRupee, Library } from 'lucide-react'
+import { BookCopy } from 'lucide-react'
+import { BookIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { ErrorState, StatCard } from '@/components/common/display'
 import { FilterSelect } from '@/components/common/list-toolbar'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { Skeleton } from '@/components/ui/skeleton'
 import { wholeRupees } from '@/features/fees/labels'
 import {
@@ -72,22 +73,9 @@ export function ReportsTab({ search, onChange }: LibraryTabProps) {
   return (
     <div className='grid gap-4'>
       <div className='flex flex-wrap items-center gap-2'>
-        <Input
-          type='date'
-          aria-label='From'
-          placeholder='From'
-          value={search.from ?? ''}
-          onChange={(event) => onChange({ from: event.target.value || undefined })}
-          className='w-40'
-        />
-        <span className='text-xs text-muted-foreground'>to</span>
-        <Input
-          type='date'
-          aria-label='To'
-          placeholder='To'
-          value={search.to ?? ''}
-          onChange={(event) => onChange({ to: event.target.value || undefined })}
-          className='w-40'
+        <DateRangePicker
+          value={{ from: search.from, to: search.to }}
+          onChange={({ from, to }) => onChange({ from, to })}
         />
         <FilterSelect
           id='report-member-type'
@@ -106,7 +94,7 @@ export function ReportsTab({ search, onChange }: LibraryTabProps) {
         <StatCard
           label='Titles'
           value={stock.data?.titles ?? 0}
-          icon={Library}
+          icon={BookIcon}
           loading={stock.isPending}
         />
         <StatCard
@@ -119,7 +107,7 @@ export function ReportsTab({ search, onChange }: LibraryTabProps) {
         <StatCard
           label='Stock value'
           value={wholeRupees(stock.data?.value ?? 0)}
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           tone='warning'
           loading={stock.isPending}
         />

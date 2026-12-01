@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CalendarClock, CircleOff, ListChecks, PenLine, Plus, Power } from 'lucide-react'
+import { CircleOff, Power } from 'lucide-react'
+import { CalendarIcon, EditIcon, ListIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { TrashIcon } from '@/components/common/icon'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -28,7 +28,7 @@ import {
 } from '../labels'
 import type { MaintenanceSearch, TabProps } from '../search'
 import { ScheduleFormModal } from './schedule-form-modal'
-import { BusCell } from './shared'
+import { BusCell, MAINTENANCE_CONTROL_CLASS } from './shared'
 
 const LIMIT = 20
 
@@ -156,7 +156,7 @@ export function SchedulesTab({
             openEdit(schedule)
           }}
         >
-          <PenLine className='size-4' />
+          <EditIcon className='size-4' />
         </Button>
         <Button
           variant='ghost'
@@ -264,7 +264,7 @@ export function SchedulesTab({
         </div>
         {canManage && (
           <Button variant='outline' size='sm' onClick={() => setApplying(true)}>
-            <ListChecks className='size-3.5' />
+            <ListIcon className='size-3.5' />
             Apply standard plan
           </Button>
         )}
@@ -292,6 +292,8 @@ export function SchedulesTab({
             allLabel='All statuses'
             value={search.due}
             options={DUE_STATUS_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ due: value as MaintenanceSearch['due'] })}
           />
           <FilterSelect
@@ -300,6 +302,8 @@ export function SchedulesTab({
             allLabel='All services'
             value={search.category}
             options={SERVICE_CATEGORY_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ category: value as MaintenanceSearch['category'] })}
           />
           <FilterSelect
@@ -308,6 +312,8 @@ export function SchedulesTab({
             allLabel='All buses'
             value={search.vehicle_id ? String(search.vehicle_id) : undefined}
             options={busOptions}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
           />
         </ListToolbar>
@@ -320,14 +326,14 @@ export function SchedulesTab({
           onRetry={() => schedules.refetch()}
           onRowClick={canManage ? openEdit : undefined}
           empty={{
-            icon: filtered ? CircleOff : CalendarClock,
+            icon: filtered ? CircleOff : CalendarIcon,
             title: filtered ? 'No service rules match these filters' : 'No service rules yet',
             description: filtered
               ? 'Try another bus, service or status, or clear the filters.'
               : 'Apply the standard plan to every bus in one click, or add your own rule.',
             action: !filtered && canManage && (
               <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <Plus className='size-3.5' />
+                <PlusIcon className='size-3.5' />
                 Add rule
               </Button>
             ),

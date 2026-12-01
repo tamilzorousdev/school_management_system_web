@@ -541,7 +541,7 @@ export function DateRangePicker({
           disabled={disabled}
           data-slot="date-range-picker"
           className={cn(
-            'group relative flex h-9 w-full min-w-[240px] items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none',
+            'group relative flex h-9 w-full min-w-[220px] items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none sm:w-auto',
             'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
             disabled && 'cursor-not-allowed opacity-50',
             className

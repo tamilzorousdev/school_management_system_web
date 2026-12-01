@@ -23,7 +23,13 @@ import {
 } from '../api'
 import { PAYMENT_MODE_OPTIONS, rupees } from '../labels'
 import { applyFieldErrors } from '../helpers'
-import { FileField, FormAlert, MAINTENANCE_INPUT_CLASS, type AttachedFile } from './shared'
+import {
+  FileField,
+  FormAlert,
+  MAINTENANCE_CONTROL_CLASS,
+  MAINTENANCE_INPUT_CLASS,
+  type AttachedFile,
+} from './shared'
 
 const FORM_ID = 'fuel-form'
 
@@ -222,7 +228,8 @@ function FuelForm({
               searchPlaceholder='Search buses'
               emptyText='No buses yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.vehicle_id)}
               onChange={(value) => field.onChange(value ?? '')}
             />
@@ -236,6 +243,7 @@ function FuelForm({
           render={({ field }) => (
             <DatePicker
               id='fuel-date'
+              size='sm'
               max={today()}
               className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.filled_on)}
@@ -333,7 +341,8 @@ function FuelForm({
               placeholder='Choose how it was paid'
               searchPlaceholder='Search payment modes'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.payment_mode)}
               onChange={(value) => field.onChange(value ?? '')}
             />
@@ -355,7 +364,8 @@ function FuelForm({
               searchPlaceholder='Search stations'
               emptyText='No saved stations yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? '')}
             />
           )}
@@ -388,7 +398,8 @@ function FuelForm({
               searchPlaceholder='Search drivers'
               emptyText='No drivers or attendants yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.filled_by)}
               onChange={(value) => field.onChange(value ?? '')}
             />
@@ -417,6 +428,7 @@ function FuelForm({
             id='fuel-reason'
             maxLength={300}
             placeholder='Wrong amount typed'
+            className={MAINTENANCE_CONTROL_CLASS}
             aria-invalid={Boolean(errors.reason) || undefined}
             {...register('reason')}
           />

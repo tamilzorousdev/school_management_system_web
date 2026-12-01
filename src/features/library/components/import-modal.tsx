@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { CheckCircle2, Download, FileSpreadsheet, RotateCcw, Upload } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import { DocumentTextIcon, DownloadIcon, RefreshIcon, UploadIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -85,7 +86,7 @@ export function ImportModal({ onClose }: { onClose: () => void }) {
                   loading={run.isPending}
                   disabled={!report.ok_rows}
                 >
-                  <Upload />
+                  <UploadIcon />
                   Import {plural(report.ok_rows, 'row')}
                 </Button>
               ) : (
@@ -115,11 +116,11 @@ export function ImportModal({ onClose }: { onClose: () => void }) {
                 setDownloading(false)
               }}
             >
-              <Download />
+              <DownloadIcon />
               Download template
             </Button>
             <Button variant='outline' onClick={() => input.current?.click()}>
-              <FileSpreadsheet />
+              <DocumentTextIcon />
               {file ? 'Choose another file' : 'Choose file'}
             </Button>
             <input
@@ -163,7 +164,7 @@ export function ImportModal({ onClose }: { onClose: () => void }) {
               </Button>
               {!imported && (
                 <Button variant='ghost' size='sm' onClick={() => setReport(null)}>
-                  <RotateCcw />
+                  <RefreshIcon />
                   Start again
                 </Button>
               )}

@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ClipboardCheck,
-  HelpCircle,
-  Lock,
-  MapPinOff,
-  PackageSearch,
-  Save,
-  ScanLine,
-  SearchX,
-  ShieldAlert,
-} from 'lucide-react'
+import { ArrowLeft, MapPinOff, PackageSearch, ScanLine, SearchX, ShieldAlert } from 'lucide-react'
+import { CheckCircleIcon, ClipboardEditIcon, HelpCircleIcon, LockIcon, SaveIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -96,7 +85,7 @@ export function AuditHeader({
         </div>
         {open && canClose && (
           <Button variant='outline' onClick={onClose}>
-            <Lock />
+            <LockIcon />
             Close audit
           </Button>
         )}
@@ -235,7 +224,7 @@ export function AssetAuditView({
       key: 'found',
       label: 'Found in place',
       value: audit.found,
-      icon: CheckCircle2,
+      icon: CheckCircleIcon,
       tone: 'success',
       active: finding === 'found',
       onClick: () => setFinding(finding === 'found' ? undefined : 'found'),
@@ -265,17 +254,17 @@ export function AssetAuditView({
   const columns: Column<AuditItem>[] = [
     {
       key: 'asset',
-      header: 'Asset',
+      header: 'ASSET',
       cell: (item) => <AuditAssetCell item={item} />,
     },
     {
       key: 'finding',
-      header: 'Finding',
+      header: 'FINDING',
       cell: (item) => <FindingBadge finding={item.finding} />,
     },
     {
       key: 'where',
-      header: 'Where',
+      header: 'WHERE',
       hideBelow: 'lg',
       cell: (item) => (
         <span className='grid text-xs'>
@@ -288,7 +277,7 @@ export function AssetAuditView({
     },
     {
       key: 'scanned',
-      header: 'Scanned',
+      header: 'SCANNED',
       hideBelow: 'xl',
       cell: (item) => (
         <span className='text-muted-foreground'>
@@ -383,7 +372,7 @@ export function AssetAuditView({
           error={items.isError ? items.error.message : null}
           onRetry={() => items.refetch()}
           empty={{
-            icon: finding === 'missing' ? CheckCircle2 : PackageSearch,
+            icon: finding === 'missing' ? CheckCircleIcon : PackageSearch,
             title: finding === 'missing' ? 'Nothing missing' : 'Nothing here yet',
             description:
               finding === 'missing'
@@ -391,7 +380,7 @@ export function AssetAuditView({
                 : 'Scanned assets show up here.',
           }}
           card={(item) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <AuditAssetCell item={item} />
                 <FindingBadge finding={item.finding} />
@@ -434,7 +423,7 @@ function AuditAssetCell({ item }: { item: AuditItem }) {
     return (
       <span className='grid min-w-0'>
         <span className='flex items-center gap-1 font-semibold text-muted-foreground'>
-          <HelpCircle className='size-3.5' />
+          <HelpCircleIcon className='size-3.5' />
           Not in the register
         </span>
         <span className='font-mono text-[11px] text-muted-foreground'>{item.code}</span>
@@ -542,7 +531,7 @@ export function StockCountView({ audit, access }: { audit: Audit; access: Invent
   const columns: Column<CountLine>[] = [
     {
       key: 'item',
-      header: 'Item',
+      header: 'ITEM',
       cell: (line) => (
         <span className='grid min-w-0'>
           <span className='truncate font-semibold'>{line.item.name}</span>
@@ -552,7 +541,7 @@ export function StockCountView({ audit, access }: { audit: Audit; access: Invent
     },
     {
       key: 'system',
-      header: 'In the system',
+      header: 'IN THE SYSTEM',
       align: 'right',
       cell: (line) => <span className='tabular'>{qty(line.system_quantity, line.unit)}</span>,
     },
@@ -565,7 +554,7 @@ export function StockCountView({ audit, access }: { audit: Audit; access: Invent
       key: 'counted',
       label: 'Counted',
       value: `${audit.checked}/${audit.expected}`,
-      icon: ClipboardCheck,
+      icon: ClipboardEditIcon,
       tone: 'primary',
     },
     {
@@ -601,7 +590,7 @@ export function StockCountView({ audit, access }: { audit: Audit; access: Invent
               loading={save.isPending}
               onClick={() => void submit()}
             >
-              <Save />
+              <SaveIcon />
               Save {changed.length ? `${changed.length} ` : ''}counts
             </Button>
           )}
@@ -624,7 +613,7 @@ export function StockCountView({ audit, access }: { audit: Audit; access: Invent
             description: 'Receive stock into the store first.',
           }}
           card={(line) => (
-            <div className='grid gap-2'>
+            <div className='table-typography grid gap-2'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='truncate font-semibold'>{line.item.name}</span>
                 {differenceText(line)}

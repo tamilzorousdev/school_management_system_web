@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheckIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -35,7 +35,13 @@ import {
   wholeText,
 } from '../labels'
 import { applyFieldErrors } from '../helpers'
-import { FileField, FormAlert, MAINTENANCE_INPUT_CLASS, type AttachedFile } from './shared'
+import {
+  FileField,
+  FormAlert,
+  MAINTENANCE_CONTROL_CLASS,
+  MAINTENANCE_INPUT_CLASS,
+  type AttachedFile,
+} from './shared'
 
 const FORM_ID = 'ticket-form'
 const FAULT_CODE = /^[PCBU][0-9A-F]{4}$/
@@ -148,7 +154,7 @@ function WarrantyNotice({ ticket }: { ticket: Ticket }) {
   if (!text) return null
   return (
     <p className='flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm font-medium text-success sm:col-span-2'>
-      <ShieldCheck className='mt-0.5 size-4 shrink-0' />
+      <ShieldCheckIcon className='mt-0.5 size-4 shrink-0' />
       <span>Claim warranty: {text}</span>
     </p>
   )
@@ -270,7 +276,8 @@ function TicketForm({
                 placeholder='Choose status'
                 searchPlaceholder='Search status'
                 highlightSelected={false}
-                className='sm:w-full'
+                size='sm'
+                className={MAINTENANCE_INPUT_CLASS}
                 invalid={Boolean(errors.status)}
                 onChange={(value) => field.onChange((value ?? 'open') as TicketStatus)}
               />
@@ -292,7 +299,8 @@ function TicketForm({
                 searchPlaceholder='Search buses'
                 emptyText='No buses yet'
                 highlightSelected={false}
-                className='sm:w-full'
+                size='sm'
+                className={MAINTENANCE_INPUT_CLASS}
                 invalid={Boolean(errors.vehicle_id)}
                 onChange={(value) => field.onChange(value ?? '')}
               />
@@ -313,7 +321,8 @@ function TicketForm({
               placeholder='Choose type'
               searchPlaceholder='Search type'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? 'repair')}
             />
           )}
@@ -333,7 +342,8 @@ function TicketForm({
               placeholder='Not set'
               searchPlaceholder='Search category'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.category)}
               onChange={(value) => field.onChange(value ?? '')}
             />
@@ -354,7 +364,8 @@ function TicketForm({
               placeholder='Not set'
               searchPlaceholder='Search severity'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? '')}
             />
           )}
@@ -372,6 +383,7 @@ function TicketForm({
           autoFocus
           maxLength={150}
           placeholder='Replace front brake pads'
+          className={MAINTENANCE_CONTROL_CLASS}
           aria-invalid={Boolean(errors.title) || undefined}
           {...register('title')}
         />
@@ -440,7 +452,8 @@ function TicketForm({
               searchPlaceholder='Search garages'
               emptyText='No saved garages yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? '')}
             />
           )}

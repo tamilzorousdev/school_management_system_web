@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Printer } from 'lucide-react'
+import { CheckCircleIcon, PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -169,7 +169,7 @@ export function AssetFormModal(props: {
                 )
               }
             >
-              <Printer />
+              <PrinterIcon />
               Print {created.length === 1 ? 'label' : `${created.length} labels`}
             </Button>
           </DialogFooter>
@@ -207,7 +207,7 @@ function CreatedList({ assets }: { assets: Asset[] }) {
   return (
     <div className='grid gap-3'>
       <p className='flex items-center gap-2 text-sm font-semibold text-success'>
-        <CheckCircle2 className='size-4' />
+        <CheckCircleIcon className='size-4' />
         {assets.length} {assets.length === 1 ? 'asset' : 'assets'} added to the register
       </p>
       <ul className='grid max-h-72 gap-1 overflow-y-auto rounded-lg border p-2'>

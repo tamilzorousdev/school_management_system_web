@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BookPlus, CopyPlus, PencilLine, TriangleAlert } from 'lucide-react'
+import { BookPlus, CopyPlus } from 'lucide-react'
+import { AlertTriangleIcon, EditIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -64,7 +65,7 @@ export function IsbnScanModal({
               onCreate(null)
             }}
           >
-            <PencilLine />
+            <EditIcon />
             Type the details instead
           </Button>
           {result && !existing && (
@@ -105,7 +106,7 @@ export function IsbnScanModal({
           />
           {error && (
             <p className='flex items-center gap-2 text-sm font-medium text-destructive'>
-              <TriangleAlert className='size-4' />
+              <AlertTriangleIcon className='size-4' />
               {error}
             </p>
           )}

@@ -1,14 +1,6 @@
 import { useState } from 'react'
-import {
-  Ban,
-  CheckCircle2,
-  CircleOff,
-  ClipboardCheck,
-  ImageIcon,
-  ShieldAlert,
-  ShieldCheck,
-  XCircle,
-} from 'lucide-react'
+import { Ban, CircleOff, ShieldAlert, XCircle } from 'lucide-react'
+import { CheckCircleIcon, ClipboardEditIcon, ImageIcon, ShieldCheckIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
@@ -35,7 +27,7 @@ import {
 import { CHECK_STATE, CHECK_STATE_OPTIONS } from '../labels'
 import type { MaintenanceSearch, TabProps } from '../search'
 import { openStoredFile } from '../helpers'
-import { BusCell, NoteDialog } from './shared'
+import { BusCell, MAINTENANCE_CONTROL_CLASS, NoteDialog } from './shared'
 
 const LIMIT = 20
 
@@ -182,7 +174,7 @@ export function PreTripTab({
                     ? ShieldAlert
                     : row.check.failed_count
                       ? XCircle
-                      : CheckCircle2
+                      : CheckCircleIcon
               return (
                 <li key={row.vehicle.id}>
                   <button
@@ -238,6 +230,8 @@ export function PreTripTab({
             allLabel='All results'
             value={search.state}
             options={CHECK_STATE_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ state: value as MaintenanceSearch['state'] })}
           />
           <FilterSelect
@@ -246,6 +240,8 @@ export function PreTripTab({
             allLabel='All buses'
             value={search.vehicle_id ? String(search.vehicle_id) : undefined}
             options={busOptions}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
           />
           <DatePicker
@@ -254,7 +250,7 @@ export function PreTripTab({
             value={search.date ?? ''}
             max={today()}
             onChange={(value: string) => setSearch({ date: value || undefined })}
-            className='w-full sm:w-40'
+            className={`${MAINTENANCE_CONTROL_CLASS} w-full sm:w-40`}
           />
         </ListToolbar>
         <DataTable
@@ -266,7 +262,7 @@ export function PreTripTab({
           onRetry={() => checks.refetch()}
           onRowClick={setViewing}
           empty={{
-            icon: filtered ? CircleOff : ClipboardCheck,
+            icon: filtered ? CircleOff : ClipboardEditIcon,
             title: filtered ? 'No checks match these filters' : 'No pre-trip checks yet',
             description: filtered
               ? 'Try another bus, day or result, or clear the filters.'
@@ -348,7 +344,7 @@ function CheckDetailModal({
             )}
             {check?.blocked && canManage && (
               <Button variant='primary' size='sm' onClick={() => setClearing(true)}>
-                <ShieldCheck className='size-3.5' />
+                <ShieldCheckIcon className='size-3.5' />
                 Clear for trips
               </Button>
             )}
@@ -383,7 +379,7 @@ function CheckDetailModal({
                   )}
                 >
                   {item.ok ? (
-                    <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
+                    <CheckCircleIcon className='mt-0.5 size-4 shrink-0 text-success' />
                   ) : (
                     <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
                   )}

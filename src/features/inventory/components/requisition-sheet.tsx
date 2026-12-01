@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, Check, PackageCheck, X } from 'lucide-react'
+import { Ban, PackageCheck } from 'lucide-react'
+import { CheckIcon, CloseXIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -79,11 +80,11 @@ export function RequisitionSheet({
                   {canApprove && (
                     <>
                       <Button size='sm' onClick={() => setAction('approve')}>
-                        <Check />
+                        <CheckIcon />
                         Approve
                       </Button>
                       <Button size='sm' variant='outline' onClick={() => setAction('reject')}>
-                        <X />
+                        <CloseXIcon />
                         Reject
                       </Button>
                     </>

@@ -253,7 +253,8 @@ function CloseForm({
               searchPlaceholder='Search garages'
               emptyText='No saved garages yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? '')}
             />
           )}

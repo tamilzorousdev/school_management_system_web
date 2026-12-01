@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { CheckCircle2, Download, FileSpreadsheet, RotateCcw, Upload, XCircle } from 'lucide-react'
+import { FileSpreadsheet, RotateCcw, XCircle } from 'lucide-react'
+import { CheckCircleIcon, DownloadIcon, UploadIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -95,7 +96,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
                     : 'bg-muted'
               )}
             >
-              {step > index + 1 ? <CheckCircle2 className='size-3.5' /> : index + 1}
+              {step > index + 1 ? <CheckCircleIcon className='size-3.5' /> : index + 1}
             </span>
             {label}
           </li>
@@ -123,7 +124,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
                 setDownloading(false)
               }}
             >
-              <Download />
+              <DownloadIcon />
               Download template
             </Button>
           </div>
@@ -138,7 +139,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
               )}
             >
               <span className='grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary'>
-                {file ? <FileSpreadsheet className='size-5' /> : <Upload className='size-5' />}
+                {file ? <FileSpreadsheet className='size-5' /> : <UploadIcon className='size-5' />}
               </span>
               <span className='grid min-w-0'>
                 <span className='truncate font-semibold'>

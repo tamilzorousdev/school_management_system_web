@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, BookCopy, CopyPlus, History, Pencil, Printer, Trash2 } from 'lucide-react'
+import { ArrowLeft, CopyPlus, History } from 'lucide-react'
+import { BookIcon, EditIcon, PrinterIcon, TrashOutlineIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DetailList, ErrorState } from '@/components/common/display'
@@ -94,7 +95,7 @@ export function BookPage() {
         aria-label={`Print label for ${copy.accession_no}`}
         onClick={() => openLabels({ copy_ids: String(copy.id) })}
       >
-        <Printer />
+        <PrinterIcon />
       </Button>
       {canManage && (
         <Button
@@ -103,7 +104,7 @@ export function BookPage() {
           aria-label={`Edit ${copy.accession_no}`}
           onClick={() => setEditCopy(copy)}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
       )}
     </div>
@@ -193,7 +194,7 @@ export function BookPage() {
               />
             ) : (
               <span className='hidden h-28 w-20 shrink-0 place-items-center rounded-md border bg-muted text-muted-foreground sm:grid'>
-                <BookCopy className='size-6' />
+                <BookIcon className='size-6' />
               </span>
             )}
             <div className='grid min-w-0 content-start gap-1'>
@@ -212,13 +213,13 @@ export function BookPage() {
               onClick={() => openLabels({ book_id: data.id })}
               disabled={!data.copies.total}
             >
-              <Printer />
+              <PrinterIcon />
               Print labels
             </Button>
             {canManage && (
               <>
                 <Button variant='outline' onClick={() => setEditing(true)}>
-                  <Pencil />
+                  <EditIcon />
                   Edit
                 </Button>
                 <Button onClick={() => setAdding(true)}>
@@ -232,7 +233,7 @@ export function BookPage() {
                   className='text-destructive hover:bg-destructive/10'
                   onClick={() => setDeleting(true)}
                 >
-                  <Trash2 />
+                  <TrashOutlineIcon />
                 </Button>
               </>
             )}
@@ -285,7 +286,7 @@ export function BookPage() {
           error={copies.isError ? copies.error.message : null}
           onRetry={() => copies.refetch()}
           empty={{
-            icon: BookCopy,
+            icon: BookIcon,
             title: 'No copies yet',
             description: 'Add copies when the books arrive.',
             action: canManage && (

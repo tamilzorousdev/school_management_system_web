@@ -1,19 +1,6 @@
 import { useState } from 'react'
-import {
-  Ban,
-  Check,
-  CheckCircle2,
-  CircleDot,
-  CircleOff,
-  Cpu,
-  FileText,
-  ImageIcon,
-  IndianRupee,
-  PenLine,
-  Plus,
-  Timer,
-  Wrench,
-} from 'lucide-react'
+import { Ban, CircleDot, CircleOff, Cpu } from 'lucide-react'
+import { CheckCircleIcon, CheckIcon, DocumentTextIcon, EditIcon, ImageIcon, PlusIcon, RupeeCircleIcon, TimerIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -39,7 +26,7 @@ import {
 import type { MaintenanceSearch, TabProps } from '../search'
 import { CloseTicketModal } from './close-ticket-modal'
 import { isPhone, openStoredFile } from '../helpers'
-import { ActionSheet, BusCell, type SheetAction } from './shared'
+import { ActionSheet, BusCell, MAINTENANCE_CONTROL_CLASS, type SheetAction } from './shared'
 import { TicketFormModal } from './ticket-form-modal'
 
 const LIMIT = 20
@@ -154,7 +141,7 @@ export function TicketsTab({
       label: 'In progress',
       value: data?.in_progress ?? 0,
       hint: 'At the garage',
-      icon: Timer,
+      icon: TimerIcon,
       tone: 'warning',
       active: search.status === 'in_progress' && !search.source,
       onClick: () => only({ status: 'in_progress' }),
@@ -184,7 +171,7 @@ export function TicketsTab({
       label: 'Done',
       value: data?.done ?? 0,
       hint: 'Closed tickets',
-      icon: CheckCircle2,
+      icon: CheckCircleIcon,
       tone: 'success',
       active: search.status === 'done' && !search.source,
       onClick: () => only({ status: 'done' }),
@@ -194,7 +181,7 @@ export function TicketsTab({
       label: 'Cost this month',
       value: rupees(data?.cost_this_month ?? 0),
       hint: 'Closed this month',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'primary',
     },
   ]
@@ -206,7 +193,7 @@ export function TicketsTab({
           ticket.status !== 'done' && {
             key: 'close',
             label: 'Close ticket',
-            icon: <Check className='size-4 stroke-[2.25]' />,
+            icon: <CheckIcon className='size-4 stroke-[2.25]' />,
             onClick: () => {
               setClosing(ticket)
               setCloseOpen(true)
@@ -217,7 +204,7 @@ export function TicketsTab({
         ticket.bill_file && {
           key: 'bill',
           label: 'Open bill',
-          icon: <FileText className='size-4' />,
+          icon: <DocumentTextIcon className='size-4' />,
           onClick: () => openStoredFile(ticket.bill_file),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -233,7 +220,7 @@ export function TicketsTab({
         canManage && {
           key: 'edit',
           label: 'Edit',
-          icon: <PenLine className='size-4' />,
+          icon: <EditIcon className='size-4' />,
           onClick: () => openEdit(ticket),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -393,6 +380,8 @@ export function TicketsTab({
             allLabel='All statuses'
             value={search.status}
             options={TICKET_STATUS_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ status: value as MaintenanceSearch['status'] })}
           />
           <FilterSelect
@@ -401,6 +390,8 @@ export function TicketsTab({
             allLabel='Services and repairs'
             value={search.kind}
             options={TICKET_KIND_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ kind: value as MaintenanceSearch['kind'] })}
           />
           <FilterSelect
@@ -409,6 +400,8 @@ export function TicketsTab({
             allLabel='All categories'
             value={search.category}
             options={SERVICE_CATEGORY_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ category: value as MaintenanceSearch['category'] })}
           />
           <FilterSelect
@@ -417,6 +410,8 @@ export function TicketsTab({
             allLabel='All sources'
             value={search.source}
             options={TICKET_SOURCE_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ source: value as MaintenanceSearch['source'] })}
           />
           <FilterSelect
@@ -425,6 +420,8 @@ export function TicketsTab({
             allLabel='Off road or not'
             value={search.off_road === undefined ? undefined : String(search.off_road)}
             options={OFF_ROAD_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ off_road: value ? value === 'true' : undefined })}
           />
           <FilterSelect
@@ -433,6 +430,8 @@ export function TicketsTab({
             allLabel='All buses'
             value={search.vehicle_id ? String(search.vehicle_id) : undefined}
             options={busOptions}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
           />
         </ListToolbar>
@@ -447,14 +446,14 @@ export function TicketsTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<MaintenanceSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Wrench,
+            icon: filtered ? CircleOff : WrenchToolsIcon,
             title: filtered ? 'No tickets match these filters' : 'No services or repairs yet',
             description: filtered
               ? 'Try another bus, type or status, or clear the filters.'
               : 'Tickets come from engine fault codes, driver reports and failed pre-trip checks, or you can add one by hand.',
             action: !filtered && canManage && (
               <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <Plus className='size-3.5' />
+                <PlusIcon className='size-3.5' />
                 Add ticket
               </Button>
             ),

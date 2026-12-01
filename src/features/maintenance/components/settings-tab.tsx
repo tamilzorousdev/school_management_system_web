@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleOff, History, Lock, LockOpen, PenLine, Plus, Store } from 'lucide-react'
+import { CircleOff, History, LockOpen, Store } from 'lucide-react'
+import { EditIcon, LockIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
-import { TrashIcon } from '@/components/common/icon'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -33,7 +33,7 @@ import { VENDOR_KIND, VENDOR_KIND_OPTIONS, rupees } from '../labels'
 import type { TabProps } from '../search'
 import { HistoryModal } from './history-modal'
 import { applyFieldErrors } from '../helpers'
-import { FormAlert, MAINTENANCE_INPUT_CLASS } from './shared'
+import { FormAlert, MAINTENANCE_CONTROL_CLASS, MAINTENANCE_INPUT_CLASS } from './shared'
 import { VendorFormModal } from './vendor-form-modal'
 
 const LIMIT = 20
@@ -292,7 +292,7 @@ function MonthLock({ settings, canManage }: { settings: FleetSettings; canManage
           Month lock
           {settings.locked_until ? (
             <Badge tone='warning' className='font-medium'>
-              <Lock className='size-3' />
+              <LockIcon className='size-3' />
               Locked to {formatDate(settings.locked_until)}
             </Badge>
           ) : (
@@ -316,11 +316,12 @@ function MonthLock({ settings, canManage }: { settings: FleetSettings; canManage
             placeholder='Choose a month'
             searchPlaceholder='Search months'
             highlightSelected={false}
-            className='w-full sm:w-56'
+            size='sm'
+            className={`${MAINTENANCE_CONTROL_CLASS} w-full sm:w-80`}
             onChange={setMonth}
           />
           <Button variant='primary' size='sm' disabled={!month} onClick={() => setConfirm('lock')}>
-            <Lock className='size-3.5' />
+            <LockIcon className='size-3.5' />
             Lock
           </Button>
           {settings.locked_until && (
@@ -452,7 +453,7 @@ function VendorsCard({
                 openEdit(vendor)
               }}
             >
-              <PenLine className='size-4' />
+              <EditIcon className='size-4' />
             </Button>
             <Button
               variant='ghost'
@@ -487,7 +488,7 @@ function VendorsCard({
         </div>
         {canManage && (
           <Button variant='outline' size='sm' onClick={() => onAddingChange(true)}>
-            <Plus className='size-3.5' />
+            <PlusIcon className='size-3.5' />
             Add garage or station
           </Button>
         )}
@@ -521,6 +522,8 @@ function VendorsCard({
           allLabel='All kinds'
           value={kind}
           options={VENDOR_KIND_OPTIONS}
+          size='sm'
+          className={MAINTENANCE_CONTROL_CLASS}
           onChange={(value) => {
             setKind(value as VendorKind | undefined)
             setPage(1)

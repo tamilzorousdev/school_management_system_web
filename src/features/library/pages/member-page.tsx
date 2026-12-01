@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, DoorOpen, IndianRupee, Settings2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { OpenDoorPanelIcon, RupeeCircleIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { ErrorState } from '@/components/common/display'
 import { Page } from '@/components/common/page'
 import { Badge } from '@/components/ui/badge'
@@ -99,7 +100,7 @@ export function MemberPage() {
             )}
             {can(me, 'library.manage') && (
               <Button variant='outline' onClick={() => setEditing(true)}>
-                <Settings2 />
+                <SettingsSlidersIcon />
                 {data.member.status === 'suspended' ? 'Reactivate or limits' : 'Suspend or limits'}
               </Button>
             )}
@@ -146,7 +147,7 @@ export function MemberPage() {
                   <span className='tabular font-bold text-destructive'>{rupees(fine.balance)}</span>
                   {can(me, 'library.fines') && (
                     <Button size='sm' onClick={() => setCollecting(target(fine))}>
-                      <IndianRupee />
+                      <RupeeCircleIcon />
                       Collect
                     </Button>
                   )}
@@ -196,7 +197,7 @@ export function MemberPage() {
         <Section
           title={
             <span className='flex items-center gap-2'>
-              <DoorOpen className='size-4 text-primary' />
+              <OpenDoorPanelIcon className='size-4 text-primary' />
               Library visits
             </span>
           }

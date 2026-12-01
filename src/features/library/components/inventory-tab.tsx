@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BookCopy, CalendarRange, CircleOff, History, Pencil, Printer } from 'lucide-react'
+import { BookCopy, CircleOff, History } from 'lucide-react'
+import { CalendarIcon, EditIcon, PrinterIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Button } from '@/components/ui/button'
@@ -57,7 +58,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
         aria-label={`Print label for ${copy.accession_no}`}
         onClick={() => openLabels({ copy_ids: String(copy.id) })}
       >
-        <Printer />
+        <PrinterIcon />
       </Button>
       {canManage && (
         <Button
@@ -66,7 +67,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
           aria-label={`Edit ${copy.accession_no}`}
           onClick={() => setEditing(copy)}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
       )}
     </div>
@@ -222,7 +223,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
             {selected.length > 0 && (
               <>
                 <Button size='sm' onClick={() => openLabels({ copy_ids: selected.join(',') })}>
-                  <Printer />
+                  <PrinterIcon />
                   Print {selected.length} {selected.length === 1 ? 'label' : 'labels'}
                 </Button>
                 <Button variant='ghost' size='sm' onClick={() => setSelected([])}>
@@ -231,7 +232,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
               </>
             )}
             <Button variant='outline' size='sm' onClick={() => setByDate(true)}>
-              <CalendarRange />
+              <CalendarIcon />
               Labels by date
             </Button>
           </div>

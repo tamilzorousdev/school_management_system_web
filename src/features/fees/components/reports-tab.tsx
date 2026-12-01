@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { ChartBarIcon, DocumentTextIcon, DownloadIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { alerts } from '@/lib/alerts'
 import { downloadFile } from '@/lib/files'
@@ -304,28 +304,13 @@ export function ReportsTab({
               options={collectors.data ?? []}
               onChange={(value) => onChange({ received_by: value ? Number(value) : undefined })}
             />
-            <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-              <span className='w-10 shrink-0 sm:w-auto'>From</span>
-              <Input
-                type='date'
-                aria-label='From date'
-                value={search.from ?? report.data?.from ?? ''}
-                max={search.to}
-                className='h-9 sm:w-40'
-                onChange={(event) => onChange({ from: event.target.value || undefined })}
-              />
-            </label>
-            <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-              <span className='w-10 shrink-0 sm:w-auto'>To</span>
-              <Input
-                type='date'
-                aria-label='To date'
-                value={search.to ?? report.data?.to ?? ''}
-                min={search.from}
-                className='h-9 sm:w-40'
-                onChange={(event) => onChange({ to: event.target.value || undefined })}
-              />
-            </label>
+            <DateRangePicker
+              value={{
+                from: search.from ?? report.data?.from ?? undefined,
+                to: search.to ?? report.data?.to ?? undefined,
+              }}
+              onChange={({ from, to }) => onChange({ from, to })}
+            />
           </>
         )}
       </ListToolbar>

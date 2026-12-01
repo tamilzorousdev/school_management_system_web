@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Check, ScanLine, Search, X } from 'lucide-react'
+import { ScanLine } from 'lucide-react'
+import { CheckIcon, CloseXIcon, SearchIcon } from '@/components/common/icon'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
@@ -460,7 +461,7 @@ export function AssetMultiPicker({
                 onClick={() => toggle(asset)}
                 className='grid size-4 place-items-center rounded-full hover:bg-info/20'
               >
-                <X className='size-3' />
+                <CloseXIcon className='size-3' />
               </button>
             </Badge>
           ))}
@@ -468,7 +469,7 @@ export function AssetMultiPicker({
       )}
       <div className='flex flex-wrap items-center gap-2'>
         <div className='relative min-w-0 flex-1'>
-          <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
+          <SearchIcon className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
           <Input
             id={id}
             type='search'
@@ -526,7 +527,7 @@ export function AssetMultiPicker({
                           : 'border-input bg-card'
                       )}
                     >
-                      {selected && <Check className='size-3' strokeWidth={3} />}
+                      {selected && <CheckIcon className='size-3' strokeWidth={3} />}
                     </span>
                     <span className='grid min-w-0 flex-1'>
                       <span className='truncate font-semibold'>{asset.name}</span>

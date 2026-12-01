@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, HandCoins, IndianRupee, ReceiptText, Wallet } from 'lucide-react'
+import { CircleOff } from 'lucide-react'
+import { HandRupeeIcon, ReceiptIcon, RupeeCircleIcon, WalletIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -7,7 +8,7 @@ import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { can, useMe } from '@/features/auth/api'
 import { rupees, wholeRupees } from '@/features/fees/labels'
 import { formatDate } from '@/lib/format'
@@ -48,7 +49,7 @@ export function FinesTab(props: LibraryTabProps) {
       label: 'Outstanding',
       value: wholeRupees(data?.outstanding ?? 0),
       hint: `${data?.outstanding_count ?? 0} fines unpaid`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: data?.outstanding ? 'danger' : 'success',
       active: view === 'fines' && search.outstanding === true,
       onClick: () =>
@@ -63,7 +64,7 @@ export function FinesTab(props: LibraryTabProps) {
       label: 'Collected this month',
       value: wholeRupees(data?.collected_this_month ?? 0),
       hint: `${wholeRupees(data?.raised_this_month ?? 0)} raised this month`,
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'success',
       active: view === 'collections',
       onClick: () => onChange({ view: view === 'collections' ? undefined : 'collections' }),
@@ -72,14 +73,14 @@ export function FinesTab(props: LibraryTabProps) {
       key: 'today',
       label: 'Collected today',
       value: wholeRupees(data?.collected_today ?? 0),
-      icon: HandCoins,
+      icon: HandRupeeIcon,
       tone: 'info',
     },
     {
       key: 'waived',
       label: 'Waived this month',
       value: wholeRupees(data?.waived_this_month ?? 0),
-      icon: ReceiptText,
+      icon: ReceiptIcon,
       tone: 'neutral',
       active: view === 'fines' && search.status === 'waived',
       onClick: () =>
@@ -291,7 +292,7 @@ function FineList({ search, onChange }: LibraryTabProps) {
         sort={{ sort: search.sort, order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange(next)}
         empty={{
-          icon: filtered ? CircleOff : IndianRupee,
+          icon: filtered ? CircleOff : RupeeCircleIcon,
           title: filtered ? 'No fines match these filters' : 'No fines yet',
           description: filtered
             ? 'Clear the filters to see more.'
@@ -345,7 +346,7 @@ function Collections({ search, onChange }: LibraryTabProps) {
 
   const receipt = (payment: FinePayment) => (
     <Button size='sm' variant='outline' onClick={() => openFineReceipt(payment.id)}>
-      <ReceiptText />
+      <ReceiptIcon />
       Receipt
     </Button>
   )
@@ -425,25 +426,10 @@ function Collections({ search, onChange }: LibraryTabProps) {
           options={optionsOf(PAYMENT_MODE)}
           onChange={(next) => onChange({ mode: next })}
         />
-        <div className='flex items-center gap-1.5'>
-          <Input
-            type='date'
-            aria-label='Paid from'
-            placeholder='From'
-            value={search.from ?? ''}
-            onChange={(event) => onChange({ from: event.target.value || undefined })}
-            className='w-36'
-          />
-          <span className='text-xs text-muted-foreground'>to</span>
-          <Input
-            type='date'
-            aria-label='Paid to'
-            placeholder='To'
-            value={search.to ?? ''}
-            onChange={(event) => onChange({ to: event.target.value || undefined })}
-            className='w-36'
-          />
-        </div>
+        <DateRangePicker
+          value={{ from: search.from, to: search.to }}
+          onChange={({ from, to }) => onChange({ from, to })}
+        />
       </ListToolbar>
       <DataTable
         rows={payments.data?.items ?? []}
@@ -455,7 +441,7 @@ function Collections({ search, onChange }: LibraryTabProps) {
         sort={{ sort: search.sort, order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange(next)}
         empty={{
-          icon: filtered ? CircleOff : Wallet,
+          icon: filtered ? CircleOff : WalletIcon,
           title: filtered ? 'No collections match these filters' : 'No fines collected yet',
         }}
         card={(payment) => (
