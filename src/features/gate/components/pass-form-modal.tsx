@@ -48,6 +48,7 @@ const schema = z
       .refine((value) => value >= today(), 'The date cannot be in the past'),
     from_time: z.string().regex(TIME, 'Choose from when the student may leave'),
     until_time: z.string(),
+    expected_return_at: z.string(),
     reason: z
       .string()
       .trim()
@@ -61,6 +62,15 @@ const schema = z
         code: 'custom',
         path: ['until_time'],
         message: 'Until must be after the from time',
+      })
+    if (
+      values.expected_return_at &&
+      values.expected_return_at <= `${values.pass_date}T${values.from_time}`
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['expected_return_at'],
+        message: 'Expected back must be after the pass starts',
       })
     if (values.pickup !== 'other') return
     if (values.name.length < 2 || values.name.length > 80)
@@ -86,6 +96,7 @@ const FIELDS: (keyof FormValues)[] = [
   'pass_date',
   'from_time',
   'until_time',
+  'expected_return_at',
   'reason',
   'approve_now',
 ]
@@ -160,6 +171,7 @@ function PassForm({
       pass_date: today(),
       from_time: '',
       until_time: '',
+      expected_return_at: '',
       reason: '',
       approve_now: true,
     },
@@ -195,6 +207,9 @@ function PassForm({
         pass_date: values.pass_date,
         from_time: values.from_time,
         until_time: values.until_time || undefined,
+        expected_return_at: values.expected_return_at
+          ? new Date(values.expected_return_at).toISOString()
+          : undefined,
         reason: values.reason,
         pickup: input,
         approve_now: values.approve_now,
@@ -432,6 +447,26 @@ function PassForm({
           />
         </FormField>
       </div>
+      <FormField
+        id='pass-expected-back'
+        label='Expected back'
+        error={errors.expected_return_at?.message}
+        hint='Optional. The office is alerted if the student is not back by then.'
+      >
+        <Controller
+          control={control}
+          name='expected_return_at'
+          render={({ field }) => (
+            <Input
+              id='pass-expected-back'
+              type='datetime-local'
+              aria-invalid={Boolean(errors.expected_return_at) || undefined}
+              value={field.value}
+              onChange={(event) => field.onChange(event.target.value)}
+            />
+          )}
+        />
+      </FormField>
       <FormField
         id='pass-reason'
         label='Reason'

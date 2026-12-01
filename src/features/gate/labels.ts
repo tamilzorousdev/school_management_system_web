@@ -19,6 +19,7 @@ export const PASS_STATUS: Record<PassStatus, Tag> = {
   rejected: { label: 'Rejected', tone: 'danger' },
   cancelled: { label: 'Cancelled', tone: 'neutral' },
   released: { label: 'Released', tone: 'success' },
+  returned: { label: 'Returned', tone: 'neutral' },
   expired: { label: 'Expired', tone: 'neutral' },
 }
 
@@ -169,6 +170,8 @@ export const CHECK_METHOD_OPTIONS = (['qr', 'code', 'manual'] as CheckMethod[]).
   value,
   label: CHECK_METHOD[value].label,
 }))
+export const OVERDUE_OPTIONS = [{ value: 'true', label: 'Overdue only' }]
+
 export const EMERGENCY_OPTIONS = [
   { value: 'true', label: 'Emergency only' },
   { value: 'false', label: 'Planned only' },

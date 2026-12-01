@@ -12,7 +12,7 @@ const date = z
   .catch(undefined)
 const sort = z.string().trim().max(30).optional().catch(undefined)
 
-export const MESS_TABS = ['today', 'menu', 'skips', 'feedback'] as const
+export const MESS_TABS = ['today', 'menu', 'feedback'] as const
 export const messSearchSchema = z.object({
   tab: z.enum(MESS_TABS).catch('today'),
   hostel_id: id,
@@ -46,7 +46,7 @@ export const laundrySearchSchema = z.object({
 })
 export type LaundrySearch = z.infer<typeof laundrySearchSchema>
 
-export const DUTY_TABS = ['today', 'roster', 'shifts', 'swaps', 'rounds', 'report'] as const
+export const DUTY_TABS = ['today', 'roster', 'shifts', 'swaps', 'rounds'] as const
 export const dutySearchSchema = z.object({
   tab: z.enum(DUTY_TABS).catch('today'),
   hostel_id: id,

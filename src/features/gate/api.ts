@@ -2,7 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api, type Paginated } from '@/lib/api/client'
 import { downloadFile, type UploadedFile } from '@/lib/files'
 
-export type PassStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'released' | 'expired'
+export type PassStatus =
+  'pending' | 'approved' | 'rejected' | 'cancelled' | 'released' | 'returned' | 'expired'
 export type PassSource = 'parent' | 'staff' | 'office' | 'gate'
 export type PickupKind = 'guardian' | 'authorised' | 'other'
 export type CheckMethod = 'qr' | 'code' | 'manual'
@@ -91,6 +92,11 @@ export interface GatePass {
   released_by: GateRef | null
   release_method: CheckMethod | null
   release_photo: UploadedFile | null
+  returned_at: string | null
+  returned_by: GateRef | null
+  return_note: string | null
+  expected_return_at: string | null
+  is_overdue: boolean
   id_proof_kind: IdProof | null
   id_proof_last4: string | null
   escalated: boolean
@@ -258,6 +264,7 @@ export interface StaffPassInput {
   reason: string
   pickup: PickupInput
   approve_now?: boolean
+  expected_return_at?: string
 }
 
 export interface InviteInput {
@@ -309,6 +316,7 @@ export interface PassListParams extends DateRange {
   source?: PassSource
   method?: CheckMethod
   emergency?: boolean
+  overdue?: boolean
   class_id?: number
   section_id?: number
 }
@@ -368,6 +376,8 @@ export const gateApi = {
   decidePass: (id: number, approve: boolean, note?: string) =>
     api.post<GatePass>(`${gate}/passes/${id}/decision`, { approve, note: note || undefined }),
   cancelPass: (id: number) => api.post<GatePass>(`${gate}/passes/${id}/cancel`),
+  returnPass: (id: number, note?: string) =>
+    api.post<GatePass>(`${gate}/passes/${id}/return`, { note: note || undefined }),
   students: (search: string) => api.get<GateStudentCard[]>(`${gate}/students`, { search }),
   pickups: (studentId: number) =>
     api.get<AuthorisedPickup[]>(`${gate}/students/${studentId}/pickups`),

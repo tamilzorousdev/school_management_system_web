@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { BuildingIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
-import { Controller, useForm } from 'react-hook-form'
+import {
+  BuildingIcon,
+  EditIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@/components/common/icon'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -41,6 +47,7 @@ import {
   CODE_PATTERN,
   MOBILE_PATTERN,
   optionalText,
+  wardenGenderFor,
 } from './setup-helpers'
 
 const FORM_ID = 'hostel-form'
@@ -352,6 +359,8 @@ function HostelForm({
     },
   })
 
+  const hostelGender = useWatch({ control, name: 'gender' })
+
   const submit = handleSubmit(async (values) => {
     try {
       await onSubmit({
@@ -369,7 +378,7 @@ function HostelForm({
         error,
         setError,
         ['name', 'code', 'gender', 'status', 'warden_user_id', 'phone', 'address', 'notes'],
-        { HOSTEL_CODE_TAKEN: 'code' }
+        { HOSTEL_CODE_TAKEN: 'code', HOSTEL_WARDEN_GENDER_MISMATCH: 'warden_user_id' }
       )
     }
   })
@@ -454,6 +463,7 @@ function HostelForm({
             render={({ field }) => (
               <WardenPicker
                 id='hostel-warden'
+                gender={wardenGenderFor(hostelGender)}
                 label='Warden'
                 value={field.value}
                 invalid={Boolean(errors.warden_user_id)}
