@@ -628,7 +628,7 @@ function CrewForm({
               maxLength={255}
               placeholder='Street address'
               aria-invalid={Boolean(errors.address) || undefined}
-              className='w-full border-[#9AA49F] bg-white px-3 py-2 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+              className='w-full rounded-md border-[#9AA49F] bg-white px-3 py-2 text-[13px] focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
               {...register('address')}
             />
           </FormField>
@@ -718,7 +718,7 @@ function MobileInput({
         size='sm'
         inputMode='numeric'
         maxLength={10}
-        className='tabular rounded-l-none h-8 border-[#9AA49F] bg-white px-3 text-[13px]'
+        className='tabular h-8 rounded-l-none border-[#9AA49F] bg-white px-3 text-[13px]'
         value={value}
         aria-invalid={invalid || undefined}
         onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(-10))}

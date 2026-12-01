@@ -75,7 +75,7 @@ export function ClearanceTab({
                 <Button
                   size='sm'
                   variant='secondary'
-                  className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                  className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                   onClick={onRemind}
                 >
                   <Bell className='size-3.5 stroke-[1.75]' />
@@ -83,12 +83,7 @@ export function ClearanceTab({
                 </Button>
               )}
               {member.duty_status !== 'approved' && (
-                <Button
-                  size='sm'
-                  variant='primary'
-                  onClick={onApprove}
-                  disabled={!member.clear}
-                >
+                <Button size='sm' variant='primary' onClick={onApprove} disabled={!member.clear}>
                   <ShieldCheck className='size-3.5 stroke-[1.75]' />
                   Approve for duty
                 </Button>
@@ -147,7 +142,7 @@ export function ClearanceTab({
                     <Button
                       size='sm'
                       variant='secondary'
-                      className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                      className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                       onClick={() => setUploading(check)}
                     >
                       <Upload className='size-3.5 stroke-[1.75]' />
@@ -158,7 +153,7 @@ export function ClearanceTab({
                     <Button
                       size='sm'
                       variant='secondary'
-                      className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                      className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                       loading={verify.isPending && verify.variables === check.document_id}
                       onClick={() => verifyNow(check)}
                     >
@@ -319,7 +314,7 @@ export function ProfileTab({ member }: { member: CrewDetail }) {
             <Button
               size='sm'
               variant='secondary'
-              className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+              className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
               asChild
             >
               <Link to='/transport' search={{ tab: 'buses' }}>
