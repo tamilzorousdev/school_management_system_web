@@ -1,12 +1,6 @@
-import { useState } from 'react'
-import {
-  BookDown,
-  MoreHorizontal,
-  PhoneCall,
-  RefreshCw,
-  SearchCheck,
-  TriangleAlert,
-} from 'lucide-react'
+import { useState, type ComponentType } from 'react'
+import { BookDown, MoreHorizontal, RefreshCw, SearchCheck } from 'lucide-react'
+import { AlertTriangleIcon, PhoneCallIcon } from '@/components/common/icon'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -43,11 +37,11 @@ import { CollectFineModal, WaiveFineModal, type FineTarget } from './fine-modals
 import { BookLine, LoanStateBadge, MemberLine, PhoneText } from './library-parts'
 import { LoanActionModal } from './loan-modals'
 
-const ACTION_LABEL: Record<LoanAction, { label: string; icon: typeof RefreshCw }> = {
+const ACTION_LABEL: Record<LoanAction, { label: string; icon: ComponentType<{ className?: string }> }> = {
   return: { label: 'Return', icon: BookDown },
   renew: { label: 'Renew', icon: RefreshCw },
-  'follow-up': { label: 'Log follow-up', icon: PhoneCall },
-  lost: { label: 'Mark lost', icon: TriangleAlert },
+  'follow-up': { label: 'Log follow-up', icon: PhoneCallIcon },
+  lost: { label: 'Mark lost', icon: AlertTriangleIcon },
   found: { label: 'Mark found', icon: SearchCheck },
 }
 

@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowDownToLine,
-  ArrowLeft,
-  ArrowUpFromLine,
-  Pencil,
-  SearchX,
-  SlidersHorizontal,
-  Trash2,
-  Warehouse,
-} from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, SearchX, Warehouse } from 'lucide-react'
+import { EditIcon, SettingsSlidersIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
@@ -18,7 +10,7 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { Skeleton } from '@/components/ui/skeleton'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
@@ -200,28 +192,15 @@ export function StockItemPage() {
             options={options(MOVEMENT_KIND)}
             onChange={(value) => setSearch({ kind: pick(MOVEMENT_KINDS, value) })}
           />
-          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-            <span className='w-10 shrink-0 sm:w-auto'>From</span>
-            <Input
-              type='date'
-              aria-label='From date'
-              value={search.from ?? ''}
-              max={search.to}
-              className='h-9 sm:w-40'
-              onChange={(event) => setSearch({ from: event.target.value || undefined })}
-            />
-          </label>
-          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-            <span className='w-10 shrink-0 sm:w-auto'>To</span>
-            <Input
-              type='date'
-              aria-label='To date'
-              value={search.to ?? ''}
-              min={search.from}
-              className='h-9 sm:w-40'
-              onChange={(event) => setSearch({ to: event.target.value || undefined })}
-            />
-          </label>
+          <DateRangePicker
+            id='stock-item-date-range'
+            value={{ from: search.from, to: search.to }}
+            placeholder='Date range'
+            className='w-full sm:w-auto'
+            onChange={(range) =>
+              setSearch({ from: range.from || undefined, to: range.to || undefined })
+            }
+          />
         </ListToolbar>
         <MovementsTable
           rows={movements.data?.items ?? []}
@@ -327,7 +306,7 @@ function Header({
         {canStock && (
           <div className='flex flex-wrap gap-2'>
             <Button variant='outline' size='sm' onClick={() => onAction('edit')}>
-              <Pencil />
+              <EditIcon />
               Edit
             </Button>
             <Button
@@ -336,11 +315,11 @@ function Header({
               className='text-destructive hover:bg-destructive/10'
               onClick={() => onAction('delete')}
             >
-              <Trash2 />
+              <TrashIcon />
               Delete
             </Button>
             <Button variant='outline' size='sm' onClick={() => onAction('adjust')}>
-              <SlidersHorizontal />
+              <SettingsSlidersIcon />
               Adjust
             </Button>
             <Button variant='outline' size='sm' onClick={() => onAction('issue')}>

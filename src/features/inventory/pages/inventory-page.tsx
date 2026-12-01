@@ -1,18 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowRightLeft,
-  BarChart3,
-  Boxes,
-  ClipboardCheck,
-  ClipboardList,
-  Database,
-  HandHelping,
-  LayoutDashboard,
-  Package,
-  Settings2,
-  Trash2,
-  Wrench,
-} from 'lucide-react'
+import { ArrowRightLeft, Boxes, ClipboardList, Database, HandHelping, Package } from 'lucide-react'
+import { ChartBarIcon, ClipboardEditIcon, DashboardGridIcon, SettingsSlidersIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs, type PageTab } from '@/components/common/page-tabs'
 import { useInventoryAccess, type InventoryAccess } from '../api'
@@ -33,18 +21,18 @@ import type { InventorySearchPatch, InventoryTab } from '../search'
 const route = getRouteApi('/_app/inventory')
 
 const TABS: (PageTab<InventoryTab> & { allowed: (access: InventoryAccess) => boolean })[] = [
-  { value: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, allowed: (a) => a.view },
+  { value: 'dashboard', label: 'Dashboard', icon: DashboardGridIcon, allowed: (a) => a.view },
   { value: 'assets', label: 'Assets', icon: Boxes, allowed: (a) => a.view },
   { value: 'allocations', label: 'Allocations', icon: HandHelping, allowed: (a) => a.view },
   { value: 'transfers', label: 'Transfers', icon: ArrowRightLeft, allowed: (a) => a.view },
-  { value: 'maintenance', label: 'Maintenance', icon: Wrench, allowed: (a) => a.view },
+  { value: 'maintenance', label: 'Maintenance', icon: WrenchToolsIcon, allowed: (a) => a.view },
   { value: 'stock', label: 'Stock', icon: Package, allowed: (a) => a.view },
   { value: 'requisitions', label: 'Requisitions', icon: ClipboardList, allowed: (a) => a.view },
-  { value: 'audits', label: 'Audits', icon: ClipboardCheck, allowed: (a) => a.view },
-  { value: 'disposals', label: 'Disposals', icon: Trash2, allowed: (a) => a.view },
-  { value: 'reports', label: 'Reports', icon: BarChart3, allowed: (a) => a.view },
+  { value: 'audits', label: 'Audits', icon: ClipboardEditIcon, allowed: (a) => a.view },
+  { value: 'disposals', label: 'Disposals', icon: TrashIcon, allowed: (a) => a.view },
+  { value: 'reports', label: 'Reports', icon: ChartBarIcon, allowed: (a) => a.view },
   { value: 'masters', label: 'Masters', icon: Database, allowed: (a) => a.view },
-  { value: 'settings', label: 'Settings', icon: Settings2, allowed: (a) => a.manage },
+  { value: 'settings', label: 'Settings', icon: SettingsSlidersIcon, allowed: (a) => a.manage },
 ]
 
 export function InventoryPage() {

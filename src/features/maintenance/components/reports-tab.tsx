@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BarChart3, Download, HandCoins } from 'lucide-react'
+import { HandCoins } from 'lucide-react'
+import { ChartBarIcon, DownloadIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
@@ -25,7 +26,7 @@ import {
 } from '../api'
 import { rupees } from '../labels'
 import type { ReportView, TabProps } from '../search'
-import { BusCell, DateRangeInputs } from './shared'
+import { BusCell, DateRangeInputs, MAINTENANCE_CONTROL_CLASS } from './shared'
 
 const VIEWS: { value: ReportView; label: string; description: string }[] = [
   {
@@ -118,6 +119,8 @@ export function ReportsTab({ search, setSearch, canManage }: TabProps) {
                 allLabel='All buses'
                 value={search.vehicle_id ? String(search.vehicle_id) : undefined}
                 options={busOptions}
+                size='sm'
+                className={MAINTENANCE_CONTROL_CLASS}
                 onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
               />
             </>
@@ -134,7 +137,7 @@ export function ReportsTab({ search, setSearch, canManage }: TabProps) {
             />
           )}
           <Button variant='outline' size='sm' onClick={download} loading={downloading}>
-            <Download className='size-3.5' />
+            <DownloadIcon className='size-3.5' />
             Excel
           </Button>
         </ListToolbar>
@@ -154,7 +157,7 @@ export function ReportsTab({ search, setSearch, canManage }: TabProps) {
 }
 
 const emptyReport = {
-  icon: BarChart3,
+  icon: ChartBarIcon,
   title: 'Nothing for these dates',
   description: 'Try a wider date range or another bus.',
 }

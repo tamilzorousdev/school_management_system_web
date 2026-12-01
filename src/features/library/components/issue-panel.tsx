@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BookCheck, TriangleAlert, UserRoundX, X } from 'lucide-react'
+import { BookCheck, UserRoundX } from 'lucide-react'
+import { AlertTriangleIcon, CloseXIcon } from '@/components/common/icon'
 import { FormField } from '@/components/common/form-field'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
@@ -211,7 +212,7 @@ export function IssuePanel() {
             />
             {copyError && (
               <p className='flex items-center gap-2 text-sm font-medium text-destructive'>
-                <TriangleAlert className='size-4' />
+                <AlertTriangleIcon className='size-4' />
                 {copyError}
               </p>
             )}
@@ -248,7 +249,7 @@ export function IssuePanel() {
                         )
                       }
                     >
-                      <X />
+                      <CloseXIcon />
                     </Button>
                   </li>
                 ))}

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Printer } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import { PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Button } from '@/components/ui/button'
@@ -45,7 +46,7 @@ export function AddCopiesModal({
             <Button
               onClick={() => openLabels({ copy_ids: added.map((copy) => copy.id).join(',') })}
             >
-              <Printer />
+              <PrinterIcon />
               Print labels
             </Button>
           </DialogFooter>

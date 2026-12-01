@@ -149,7 +149,7 @@ export function AllocationsTab(props: {
   const columns: Column<Allocation>[] = [
     {
       key: 'asset',
-      header: 'Asset',
+      header: 'ASSET',
       cell: (allocation) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{allocation.asset.name}</span>
@@ -161,7 +161,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'assignee',
-      header: 'With',
+      header: 'WITH',
       cell: (allocation) => (
         <span className='grid min-w-0'>
           <span className='truncate font-semibold'>{assigneeText(allocation.assignee)}</span>
@@ -173,7 +173,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'allocated_on',
-      header: 'Given',
+      header: 'GIVEN',
       sortKey: 'allocated_on',
       cell: (allocation) => (
         <span className='grid'>
@@ -186,7 +186,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'expected_return_on',
-      header: 'Due back',
+      header: 'DUE BACK',
       sortKey: 'expected_return_on',
       hideBelow: 'lg',
       cell: (allocation) => (
@@ -197,7 +197,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'returned_on',
-      header: 'Returned',
+      header: 'RETURNED',
       sortKey: 'returned_on',
       hideBelow: 'xl',
       cell: (allocation) =>
@@ -216,7 +216,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (allocation) => (
         <span
           title={
@@ -231,7 +231,7 @@ export function AllocationsTab(props: {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: actions,
     },
@@ -263,6 +263,9 @@ export function AllocationsTab(props: {
         </div>
       )}
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Allocations</h2>
+        </div>
         <ListToolbar
           summary={allocations.data ? `${allocations.data.total} allocations` : ''}
           onClear={
@@ -286,6 +289,8 @@ export function AllocationsTab(props: {
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Asset tag, name or person'
             label='Search allocations'
+                      compact
+            showShortcut={false}
           />
           <FilterSelect
             id='allocations-status'
@@ -364,7 +369,7 @@ export function AllocationsTab(props: {
             ),
           }}
           card={(allocation) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='grid min-w-0'>
                   <span className='truncate font-bold'>{allocation.asset.name}</span>

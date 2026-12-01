@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { IndianRupee, Library } from 'lucide-react'
+import { IndianRupee } from 'lucide-react'
+import { BookIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -36,7 +37,7 @@ export function PersonLibraryTab({ kind, id }: { kind: 'student' | 'staff'; id: 
     return (
       <Card>
         <EmptyState
-          icon={Library}
+          icon={BookIcon}
           title='Not a library member'
           description='Enrol them from the library members page, or scan their ID card at the issue desk.'
           action={

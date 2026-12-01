@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { CloseXIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
 import { Avatar } from '@/components/common/avatar'
@@ -137,7 +138,7 @@ function RosterForm({
                     : 'border-success/30 bg-success/10 text-success'
                 )}
               >
-                {isAbsent ? <X className='size-3.5' /> : <Check className='size-3.5' />}
+                {isAbsent ? <CloseXIcon className='size-3.5' /> : <Check className='size-3.5' />}
                 {isAbsent ? 'Absent' : 'Present'}
               </button>
             </li>

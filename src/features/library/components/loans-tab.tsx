@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { BookOpen, CalendarClock, CalendarX2, Clock3, Download, PhoneCall } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
+import { CalendarIcon, ClockIcon, DownloadIcon, PhoneCallIcon } from '@/components/common/icon'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { wholeRupees } from '@/features/fees/labels'
 import {
   ISSUE_PURPOSES,
@@ -67,7 +68,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
       label: 'Overdue',
       value: data?.overdue ?? 0,
       hint: `${wholeRupees(data?.running_fines ?? 0)} in late fines building`,
-      icon: CalendarX2,
+      icon: CalendarIcon,
       tone: data?.overdue ? 'danger' : 'success',
       active: state === 'overdue',
       onClick: () => pickState('overdue'),
@@ -77,7 +78,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
       label: 'Due today',
       value: data?.due_today ?? 0,
       hint: 'Remind them at the desk',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: 'warning',
       active: state === 'due_today',
       onClick: () => pickState('due_today'),
@@ -87,7 +88,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
       label: 'Due soon',
       value: data?.due_soon ?? 0,
       hint: `${data?.lost ?? 0} lost this year`,
-      icon: Clock3,
+      icon: ClockIcon,
       tone: 'info',
       active: state === 'due_soon',
       onClick: () => pickState('due_soon'),
@@ -97,7 +98,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
       label: 'Follow-ups due',
       value: data?.follow_ups_due ?? 0,
       hint: 'Overdue loans to call about',
-      icon: PhoneCall,
+      icon: PhoneCallIcon,
       tone: data?.follow_ups_due ? 'warning' : 'neutral',
       onClick: () => onGo('follow-ups'),
     },
@@ -175,25 +176,10 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
             options={optionsOf(ISSUE_PURPOSE)}
             onChange={(purpose) => onChange({ purpose })}
           />
-          <div className='flex items-center gap-1.5'>
-            <Input
-              type='date'
-              aria-label='Issued from'
-              placeholder='From'
-              value={search.from ?? ''}
-              onChange={(event) => onChange({ from: event.target.value || undefined })}
-              className='w-36'
-            />
-            <span className='text-xs text-muted-foreground'>to</span>
-            <Input
-              type='date'
-              aria-label='Issued to'
-              placeholder='To'
-              value={search.to ?? ''}
-              onChange={(event) => onChange({ to: event.target.value || undefined })}
-              className='w-36'
-            />
-          </div>
+          <DateRangePicker
+            value={{ from: search.from, to: search.to }}
+            onChange={({ from, to }) => onChange({ from, to })}
+          />
           <Button
             variant='outline'
             size='sm'
@@ -204,7 +190,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
               setExporting(false)
             }}
           >
-            <Download />
+            <DownloadIcon />
             Export CSV
           </Button>
         </ListToolbar>

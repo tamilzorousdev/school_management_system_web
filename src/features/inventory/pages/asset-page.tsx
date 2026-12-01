@@ -1,25 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeft,
-  ArrowRightLeft,
-  CalendarClock,
-  ChevronDown,
-  FileText,
-  HandHelping,
-  History,
-  ImageOff,
-  Info,
-  Pencil,
-  Plus,
-  Printer,
-  SearchCheck,
-  SearchX,
-  ShieldOff,
-  Trash2,
-  Undo2,
-  Wrench,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRightLeft, HandHelping, History, ImageOff, SearchCheck, SearchX, ShieldOff, Undo2 } from 'lucide-react'
+import { CalendarIcon, ChevronDownIcon, DocumentTextIcon, EditIcon, InfoCircleIcon, PlusIcon, PrinterIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, EmptyState, ErrorState } from '@/components/common/display'
 import { Page } from '@/components/common/page'
@@ -157,11 +139,11 @@ export function AssetPage() {
         value={tab}
         onChange={go}
         tabs={[
-          { value: 'details', label: 'Details', icon: Info },
+          { value: 'details', label: 'Details', icon: InfoCircleIcon },
           {
             value: 'maintenance',
             label: 'Maintenance',
-            icon: Wrench,
+            icon: WrenchToolsIcon,
             count: data.open_tickets || undefined,
           },
           { value: 'allocations', label: 'Allocations', icon: HandHelping },
@@ -232,7 +214,7 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
         </div>
         <div className='flex flex-wrap gap-2'>
           <Button variant='outline' onClick={printLabel}>
-            <Printer />
+            <PrinterIcon />
             Label
           </Button>
           {access.manage && primary && (
@@ -246,12 +228,12 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
               <DropdownMenuTrigger asChild>
                 <Button variant='outline'>
                   More
-                  <ChevronDown />
+                  <ChevronDownIcon />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onSelect={() => setDialog('edit')}>
-                  <Pencil />
+                  <EditIcon />
                   Edit details
                 </DropdownMenuItem>
                 {live && (
@@ -262,7 +244,7 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
                 )}
                 {live && (
                   <DropdownMenuItem onSelect={() => setDialog('ticket')}>
-                    <Wrench />
+                    <WrenchToolsIcon />
                     Open repair ticket
                   </DropdownMenuItem>
                 )}
@@ -275,13 +257,13 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
                 )}
                 {asset.status !== 'allocated' && asset.status !== 'disposed' && (
                   <DropdownMenuItem destructive onSelect={() => setDialog('dispose')}>
-                    <Trash2 />
+                    <TrashIcon />
                     Dispose
                   </DropdownMenuItem>
                 )}
                 {asset.status === 'in_store' && (
                   <DropdownMenuItem destructive onSelect={() => setDialog('delete')}>
-                    <Trash2 />
+                    <TrashIcon />
                     Delete (registered by mistake)
                   </DropdownMenuItem>
                 )}
@@ -473,7 +455,7 @@ function DetailsSection({ asset }: { asset: Asset }) {
               variant='outline'
               onClick={() => openInventoryFile(inventoryFiles.fileContent(asset.invoice_file_id!))}
             >
-              <FileText />
+              <DocumentTextIcon />
               Open invoice
             </Button>
           )
@@ -547,7 +529,7 @@ function MaintenanceSection({ asset, access }: { asset: Asset; access: Inventory
           access.manage &&
           live && (
             <Button size='sm' onClick={() => setTicketOpen(true)}>
-              <Plus />
+              <PlusIcon />
               Open ticket
             </Button>
           )
@@ -559,7 +541,7 @@ function MaintenanceSection({ asset, access }: { asset: Asset; access: Inventory
           <Skeleton className='h-32' />
         ) : tickets.data.items.length === 0 ? (
           <EmptyState
-            icon={Wrench}
+            icon={WrenchToolsIcon}
             title='No tickets'
             description='Repairs and services show here.'
           />
@@ -602,7 +584,7 @@ function MaintenanceSection({ asset, access }: { asset: Asset; access: Inventory
           access.manage &&
           live && (
             <Button size='sm' variant='outline' onClick={() => setSchedule({ item: null })}>
-              <Plus />
+              <PlusIcon />
               Add schedule
             </Button>
           )
@@ -614,7 +596,7 @@ function MaintenanceSection({ asset, access }: { asset: Asset; access: Inventory
           <Skeleton className='h-32' />
         ) : schedules.data.items.length === 0 ? (
           <EmptyState
-            icon={CalendarClock}
+            icon={CalendarIcon}
             title='No schedules'
             description='Add one for regular servicing, like an AC service every 6 months.'
           />
@@ -654,7 +636,7 @@ function MaintenanceSection({ asset, access }: { asset: Asset; access: Inventory
                       aria-label={`Edit ${item.title}`}
                       onClick={() => setSchedule({ item })}
                     >
-                      <Pencil />
+                      <EditIcon />
                     </Button>
                   </span>
                 )}

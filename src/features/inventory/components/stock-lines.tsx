@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -143,7 +143,7 @@ export function StockLinesEditor({
                 disabled={value.length === 1}
                 onClick={() => onChange(value.filter((_, at) => at !== index))}
               >
-                <Trash2 />
+                <TrashIcon />
               </Button>
             </li>
           )
@@ -157,7 +157,7 @@ export function StockLinesEditor({
           disabled={value.length >= 50}
           onClick={() => onChange([...value, emptyLine()])}
         >
-          <Plus />
+          <PlusIcon />
           Add item
         </Button>
         {withRate && (

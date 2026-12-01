@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download } from 'lucide-react'
+import { DownloadIcon } from '@/components/common/icon'
 import { FilterSelect, ListToolbar } from '@/components/common/list-toolbar'
 import { PageTabs } from '@/components/common/page-tabs'
 import { Button } from '@/components/ui/button'
@@ -181,7 +181,7 @@ export function ReportsTab({
               loading={downloading === 'register'}
               onClick={() => void download('register')}
             >
-              <Download />
+              <DownloadIcon />
               Asset register (CSV)
             </Button>
             <Button
@@ -190,7 +190,7 @@ export function ReportsTab({
               loading={downloading === 'movements'}
               onClick={() => void download('movements')}
             >
-              <Download />
+              <DownloadIcon />
               Stock ledger (CSV)
             </Button>
           </div>
@@ -246,35 +246,35 @@ function GroupReport({ filters, groupBy }: { filters: ReportParams; groupBy: Gro
     },
     {
       key: 'assets',
-      header: 'Assets',
+      header: 'ASSETS',
       numeric: true,
       cell: (row) => qty(row.assets),
       total: qty(sum(rows, (row) => row.assets)),
     },
     {
       key: 'allocated',
-      header: 'Allocated',
+      header: 'ALLOCATED',
       numeric: true,
       cell: (row) => qty(row.allocated),
       total: qty(sum(rows, (row) => row.allocated)),
     },
     {
       key: 'maintenance',
-      header: 'Under maintenance',
+      header: 'UNDER MAINTENANCE',
       numeric: true,
       cell: (row) => qty(row.in_maintenance),
       total: qty(sum(rows, (row) => row.in_maintenance)),
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: 'COST',
       numeric: true,
       cell: (row) => money(row.cost),
       total: money(sum(rows, (row) => row.cost)),
     },
     {
       key: 'book',
-      header: 'Book value',
+      header: 'BOOK VALUE',
       numeric: true,
       cell: (row) => money(row.book_value),
       total: money(sum(rows, (row) => row.book_value)),
@@ -300,40 +300,40 @@ function DepreciationReport({ filters }: { filters: ReportParams }) {
   const columns: ReportColumn<DepreciationRow>[] = [
     {
       key: 'category',
-      header: 'Category',
+      header: 'CATEGORY',
       cell: (row) => <span className='font-semibold'>{row.category.name}</span>,
     },
     {
       key: 'assets',
-      header: 'Assets',
+      header: 'ASSETS',
       numeric: true,
       cell: (row) => qty(row.assets),
       total: qty(sum(rows, (row) => row.assets)),
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: 'COST',
       numeric: true,
       cell: (row) => money(row.cost),
       total: money(sum(rows, (row) => row.cost)),
     },
     {
       key: 'opening',
-      header: 'Opening value',
+      header: 'OPENING VALUE',
       numeric: true,
       cell: (row) => money(row.opening_value),
       total: money(sum(rows, (row) => row.opening_value)),
     },
     {
       key: 'depreciation',
-      header: 'Depreciation',
+      header: 'DEPRECIATION',
       numeric: true,
       cell: (row) => money(row.depreciation),
       total: money(sum(rows, (row) => row.depreciation)),
     },
     {
       key: 'closing',
-      header: 'Closing value',
+      header: 'CLOSING VALUE',
       numeric: true,
       cell: (row) => money(row.closing_value),
       total: money(sum(rows, (row) => row.closing_value)),
@@ -359,33 +359,33 @@ function MaintenanceReport({ filters }: { filters: ReportParams }) {
   const columns: ReportColumn<MaintenanceCostRow>[] = [
     {
       key: 'category',
-      header: 'Category',
+      header: 'CATEGORY',
       cell: (row) => <span className='font-semibold'>{row.category.name}</span>,
     },
     {
       key: 'tickets',
-      header: 'Tickets',
+      header: 'TICKETS',
       numeric: true,
       cell: (row) => qty(row.tickets),
       total: qty(sum(rows, (row) => row.tickets)),
     },
     {
       key: 'resolved',
-      header: 'Resolved',
+      header: 'RESOLVED',
       numeric: true,
       cell: (row) => qty(row.resolved),
       total: qty(sum(rows, (row) => row.resolved)),
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: 'COST',
       numeric: true,
       cell: (row) => money(row.cost),
       total: money(sum(rows, (row) => row.cost)),
     },
     {
       key: 'downtime',
-      header: 'Average downtime',
+      header: 'AVERAGE DOWNTIME',
       numeric: true,
       cell: (row) =>
         row.average_downtime_days === null ? '—' : `${qty(row.average_downtime_days)} days`,
@@ -411,23 +411,23 @@ function ConsumptionReport({ filters }: { filters: ReportParams }) {
   const columns: ReportColumn<ConsumptionRow>[] = [
     {
       key: 'department',
-      header: 'Department',
+      header: 'DEPARTMENT',
       cell: (row) => row.department?.name ?? 'Not given',
     },
     {
       key: 'item',
-      header: 'Item',
+      header: 'ITEM',
       cell: (row) => <span className='font-semibold'>{row.item.name}</span>,
     },
     {
       key: 'quantity',
-      header: 'Quantity',
+      header: 'QUANTITY',
       numeric: true,
       cell: (row) => qty(row.quantity, row.unit),
     },
     {
       key: 'value',
-      header: 'Value',
+      header: 'VALUE',
       numeric: true,
       cell: (row) => money(row.value),
       total: money(sum(rows, (row) => row.value)),
@@ -453,7 +453,7 @@ function ValuationReport({ filters }: { filters: ReportParams }) {
   const columns: ReportColumn<StockValuationRow>[] = [
     {
       key: 'item',
-      header: 'Item',
+      header: 'ITEM',
       cell: (row) => (
         <span className='grid'>
           <span className='font-semibold'>{row.item.name}</span>
@@ -463,7 +463,7 @@ function ValuationReport({ filters }: { filters: ReportParams }) {
     },
     {
       key: 'quantity',
-      header: 'On hand',
+      header: 'ON HAND',
       numeric: true,
       cell: (row) => (
         <span className={row.low ? 'font-bold text-destructive' : undefined}>
@@ -473,19 +473,19 @@ function ValuationReport({ filters }: { filters: ReportParams }) {
     },
     {
       key: 'reorder',
-      header: 'Reorder level',
+      header: 'REORDER LEVEL',
       numeric: true,
       cell: (row) => qty(row.reorder_level, row.unit),
     },
     {
       key: 'rate',
-      header: 'Average rate',
+      header: 'AVERAGE RATE',
       numeric: true,
       cell: (row) => money(row.average_rate),
     },
     {
       key: 'value',
-      header: 'Value',
+      header: 'VALUE',
       numeric: true,
       cell: (row) => money(row.value),
       total: money(sum(rows, (row) => row.value)),

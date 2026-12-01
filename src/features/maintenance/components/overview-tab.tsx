@@ -1,16 +1,5 @@
-import {
-  AlertTriangle,
-  Ban,
-  CalendarClock,
-  ChevronRight,
-  FileWarning,
-  Gauge,
-  HandCoins,
-  Hourglass,
-  IndianRupee,
-  ShieldAlert,
-  Wallet,
-} from 'lucide-react'
+import { Ban, FileWarning, HandCoins, Hourglass, ShieldAlert } from 'lucide-react'
+import { AlertTriangleIcon, CalendarIcon, ChevronRightIcon, RupeeCircleIcon, SpeedometerIcon, WalletIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Badge } from '@/components/ui/badge'
@@ -44,7 +33,7 @@ export function OverviewTab({ goTo }: TabProps) {
       label: 'Spent this month',
       value: rupees(data?.total_this_month ?? 0),
       hint: `Fuel ${rupees(data?.fuel_this_month ?? 0)}`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'primary',
       onClick: () => goTo('reports', { report: 'costs' }),
     },
@@ -53,7 +42,7 @@ export function OverviewTab({ goTo }: TabProps) {
       label: 'Services overdue',
       value: data?.overdue_services ?? 0,
       hint: `${data?.due_soon_services ?? 0} due soon`,
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: data?.overdue_services ? 'danger' : 'warning',
       onClick: () => goTo('schedules', { due: data?.overdue_services ? 'overdue' : 'due_soon' }),
     },
@@ -62,7 +51,7 @@ export function OverviewTab({ goTo }: TabProps) {
       label: 'Average mileage',
       value: formatNumber(data?.avg_km_per_litre, 1, 'km/l'),
       hint: 'Full fills, all buses',
-      icon: Gauge,
+      icon: SpeedometerIcon,
       tone: 'success',
       onClick: () => goTo('reports', { report: 'mileage' }),
     },
@@ -107,7 +96,7 @@ export function OverviewTab({ goTo }: TabProps) {
       label: 'Over budget',
       value: data?.over_budget_buses ?? 0,
       hint: 'Buses this month',
-      icon: Wallet,
+      icon: WalletIcon,
       tone: data?.over_budget_buses ? 'danger' : 'neutral',
       onClick: () => goTo('reports', { report: 'costs' }),
     },
@@ -144,7 +133,7 @@ export function OverviewTab({ goTo }: TabProps) {
             <ErrorState message={due.error.message} onRetry={() => due.refetch()} />
           ) : services.length === 0 ? (
             <EmptyState
-              icon={CalendarClock}
+              icon={CalendarIcon}
               title='No services due'
               description='Services due soon or overdue show here. Add service rules in Schedules.'
             />
@@ -167,7 +156,7 @@ export function OverviewTab({ goTo }: TabProps) {
                       <DueLeft schedule={schedule} />
                     </span>
                     <DueBadge schedule={schedule} />
-                    <ChevronRight className='size-4 shrink-0 text-slate-400' />
+                    <ChevronRightIcon className='size-4 shrink-0 text-slate-400' />
                   </button>
                 </li>
               ))}
@@ -212,7 +201,7 @@ export function OverviewTab({ goTo }: TabProps) {
                     className='flex w-full items-center gap-3 px-4 py-3 text-left outline-none hover:bg-muted/50 focus-visible:bg-accent/60'
                   >
                     {document.days_left < 0 ? (
-                      <AlertTriangle className='size-4 shrink-0 text-destructive' />
+                      <AlertTriangleIcon className='size-4 shrink-0 text-destructive' />
                     ) : (
                       <FileWarning className='size-4 shrink-0 text-warning' />
                     )}
@@ -228,7 +217,7 @@ export function OverviewTab({ goTo }: TabProps) {
                     <Badge tone={daysTone(document.days_left)} className='font-medium'>
                       {daysLabel(document.days_left)}
                     </Badge>
-                    <ChevronRight className='size-4 shrink-0 text-slate-400' />
+                    <ChevronRightIcon className='size-4 shrink-0 text-slate-400' />
                   </button>
                 </li>
               ))}

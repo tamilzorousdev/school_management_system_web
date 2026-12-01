@@ -61,7 +61,11 @@ export function SearchBox({
         }}
         placeholder={placeholder}
         aria-label={label}
-        className={`pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden${compact ? 'h-8' : ''}`}
+        className={`pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden${
+          compact
+            ? ' h-8 border-[#DFE4E1] bg-white text-[13px] dark:border-border dark:bg-card'
+            : ''
+        }`}
       />
       {text ? (
         <button
@@ -92,6 +96,7 @@ interface FilterSelectProps {
   options: FilterOption[]
   allLabel: string
   onChange: (value: string | undefined) => void
+  size?: 'default' | 'sm'
   className?: string
 }
 
@@ -102,6 +107,7 @@ export function FilterSelect({
   options,
   allLabel,
   onChange,
+  size,
   className,
 }: FilterSelectProps) {
   return (
@@ -114,6 +120,7 @@ export function FilterSelect({
       placeholder={allLabel}
       searchPlaceholder={`Search ${label.replace(/^Filter by /i, '')}`}
       onChange={onChange}
+      size={size}
       className={className}
     />
   )

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { X } from 'lucide-react'
+import { CloseXIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -30,7 +30,7 @@ import {
   wholeText,
 } from '../labels'
 import { applyFieldErrors } from '../helpers'
-import { FormAlert, MAINTENANCE_INPUT_CLASS } from './shared'
+import { FormAlert, MAINTENANCE_CONTROL_CLASS, MAINTENANCE_INPUT_CLASS } from './shared'
 
 const FORM_ID = 'schedule-form'
 
@@ -213,7 +213,8 @@ function ScheduleForm({
               searchPlaceholder='Search buses'
               emptyText='Every bus is added'
               highlightSelected={false}
-              className='w-full sm:w-72'
+              size='sm'
+              className={`${MAINTENANCE_CONTROL_CLASS} w-full sm:w-80`}
               invalid={Boolean(busError)}
               onChange={(value) => {
                 if (!value) return
@@ -249,7 +250,7 @@ function ScheduleForm({
                     onClick={() => setBuses((current) => current.filter((item) => item !== value))}
                     className='grid size-5 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground'
                   >
-                    <X className='size-3' />
+                    <CloseXIcon className='size-3' />
                   </button>
                 </li>
               ))}
@@ -266,6 +267,7 @@ function ScheduleForm({
               <Input
                 id='schedule-category'
                 value={SERVICE_CATEGORY[schedule.category]}
+                className={MAINTENANCE_INPUT_CLASS}
                 disabled
                 readOnly
               />
@@ -278,7 +280,8 @@ function ScheduleForm({
                 placeholder='Choose the service'
                 searchPlaceholder='Search services'
                 highlightSelected={false}
-                className='sm:w-full'
+                size='sm'
+                className={MAINTENANCE_INPUT_CLASS}
                 invalid={Boolean(errors.category)}
                 onChange={(value) => field.onChange(value ?? '')}
               />
@@ -346,6 +349,7 @@ function ScheduleForm({
           render={({ field }) => (
             <DatePicker
               id='schedule-last-on'
+              size='sm'
               max={today()}
               className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.last_done_on)}

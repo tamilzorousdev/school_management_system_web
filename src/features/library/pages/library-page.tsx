@@ -1,18 +1,6 @@
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  BarChart3,
-  BookCopy,
-  BookOpen,
-  ClipboardCheck,
-  DoorOpen,
-  IndianRupee,
-  LayoutDashboard,
-  PhoneCall,
-  ScanBarcode,
-  Settings,
-  UsersRound,
-  type LucideIcon,
-} from 'lucide-react'
+import type { ComponentType } from 'react'
+import { BookIcon, ChartBarIcon, ClipboardEditIcon, DashboardGridIcon, OpenBookIcon, OpenDoorPanelIcon, PhoneCallIcon, QrCodeIcon, RupeeCircleIcon, SettingsSlidersIcon, UsersIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -33,19 +21,19 @@ import type { LibrarySearch, LibraryTab } from '../search'
 
 const route = getRouteApi('/_app/library')
 
-const TABS: { value: LibraryTab; label: string; icon: LucideIcon; permission: string }[] = [
-  { value: 'dashboard', label: 'Overview', icon: LayoutDashboard, permission: 'library.view' },
-  { value: 'catalogue', label: 'Catalogue', icon: BookOpen, permission: 'library.view' },
-  { value: 'inventory', label: 'Inventory', icon: BookCopy, permission: 'library.view' },
-  { value: 'desk', label: 'Issue desk', icon: ScanBarcode, permission: 'library.manage' },
-  { value: 'loans', label: 'Loans', icon: BookOpen, permission: 'library.view' },
-  { value: 'follow-ups', label: 'Follow-ups', icon: PhoneCall, permission: 'library.view' },
-  { value: 'members', label: 'Members', icon: UsersRound, permission: 'library.view' },
-  { value: 'fines', label: 'Fines', icon: IndianRupee, permission: 'library.view' },
-  { value: 'attendance', label: 'Attendance', icon: DoorOpen, permission: 'library.view' },
-  { value: 'stock-check', label: 'Stock check', icon: ClipboardCheck, permission: 'library.view' },
-  { value: 'reports', label: 'Reports', icon: BarChart3, permission: 'library.view' },
-  { value: 'settings', label: 'Settings', icon: Settings, permission: 'library.view' },
+const TABS: { value: LibraryTab; label: string; icon: ComponentType<{ className?: string }>; permission: string }[] = [
+  { value: 'dashboard', label: 'Overview', icon: DashboardGridIcon, permission: 'library.view' },
+  { value: 'catalogue', label: 'Catalogue', icon: OpenBookIcon, permission: 'library.view' },
+  { value: 'inventory', label: 'Inventory', icon: BookIcon, permission: 'library.view' },
+  { value: 'desk', label: 'Issue desk', icon: QrCodeIcon, permission: 'library.manage' },
+  { value: 'loans', label: 'Loans', icon: OpenBookIcon, permission: 'library.view' },
+  { value: 'follow-ups', label: 'Follow-ups', icon: PhoneCallIcon, permission: 'library.view' },
+  { value: 'members', label: 'Members', icon: UsersIcon, permission: 'library.view' },
+  { value: 'fines', label: 'Fines', icon: RupeeCircleIcon, permission: 'library.view' },
+  { value: 'attendance', label: 'Attendance', icon: OpenDoorPanelIcon, permission: 'library.view' },
+  { value: 'stock-check', label: 'Stock check', icon: ClipboardEditIcon, permission: 'library.view' },
+  { value: 'reports', label: 'Reports', icon: ChartBarIcon, permission: 'library.view' },
+  { value: 'settings', label: 'Settings', icon: SettingsSlidersIcon, permission: 'library.view' },
 ]
 
 export function LibraryPage() {
@@ -75,7 +63,7 @@ export function LibraryPage() {
       />
       {!can(me, 'library.view') && me ? (
         <EmptyState
-          icon={BookOpen}
+          icon={OpenBookIcon}
           title='No access to the library'
           description='Ask the school admin for the library permission.'
         />

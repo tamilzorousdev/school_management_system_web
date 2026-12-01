@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, ClipboardList, Plus } from 'lucide-react'
+import { CircleOff, ClipboardList } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -59,7 +60,7 @@ export function RequisitionsTab({
   const columns: Column<Requisition>[] = [
     {
       key: 'requisition',
-      header: 'Requisition',
+      header: 'REQUISITION',
       sortKey: 'created_at',
       cell: (requisition) => (
         <span className='grid min-w-0'>
@@ -73,19 +74,19 @@ export function RequisitionsTab({
     { key: 'for', header: 'For', cell: requisitionFor },
     {
       key: 'store',
-      header: 'Store',
+      header: 'STORE',
       hideBelow: 'lg',
       cell: (requisition) => requisition.store.name,
     },
     {
       key: 'items',
-      header: 'Items',
+      header: 'ITEMS',
       hideBelow: 'xl',
       cell: (requisition) => <span className='tabular'>{requisition.lines.length}</span>,
     },
     {
       key: 'needed_by',
-      header: 'Needed by',
+      header: 'NEEDED BY',
       sortKey: 'needed_by',
       hideBelow: 'lg',
       cell: (requisition) => <span className='tabular'>{formatDate(requisition.needed_by)}</span>,
@@ -95,6 +96,9 @@ export function RequisitionsTab({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Requisitions</h2>
+      </div>
       <ListToolbar
         summary={requisitions.data ? `${requisitions.data.total} requisitions` : ''}
         onClear={
@@ -114,6 +118,8 @@ export function RequisitionsTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Number or purpose'
           label='Search requisitions'
+                  compact
+          showShortcut={false}
         />
         <FilterSelect
           id='requisition-status-filter'
@@ -139,7 +145,7 @@ export function RequisitionsTab({
         />
         {access.stock && (
           <Button size='sm' onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             New requisition
           </Button>
         )}
@@ -162,13 +168,13 @@ export function RequisitionsTab({
             : 'Departments and teachers ask the store for stock here.',
           action: !filtered && access.stock && (
             <Button onClick={() => setCreating(true)}>
-              <Plus />
+              <PlusIcon />
               New requisition
             </Button>
           ),
         }}
         card={(requisition) => (
-          <div className='grid gap-1.5'>
+          <div className='table-typography grid gap-1.5'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{requisition.purpose}</span>

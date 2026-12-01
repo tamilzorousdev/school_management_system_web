@@ -1,19 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowRightLeft,
-  BadgeIndianRupee,
-  Boxes,
-  CalendarClock,
-  ClipboardList,
-  HandHelping,
-  Package,
-  PackageX,
-  ShieldAlert,
-  Trash2,
-  Undo2,
-  Wrench,
-} from 'lucide-react'
+import { ArrowRightLeft, BadgeIndianRupee, Boxes, ClipboardList, HandHelping, Package, PackageX, ShieldAlert, Undo2 } from 'lucide-react'
+import { CalendarIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Badge } from '@/components/ui/badge'
@@ -185,7 +173,7 @@ export function DashboardTab({
       label: 'Open repairs',
       value: qty(data?.open_tickets ?? 0),
       hint: `${data?.maintenance_due ?? 0} services due`,
-      icon: Wrench,
+      icon: WrenchToolsIcon,
       tone: data?.open_tickets ? 'warning' : 'success',
       onClick: () => go({ tab: 'maintenance', view: 'tickets', active: true }),
     },
@@ -194,7 +182,7 @@ export function DashboardTab({
       label: 'Maintenance due',
       value: qty(data?.maintenance_due ?? 0),
       hint: 'Overdue or due soon',
-      icon: CalendarClock,
+      icon: CalendarIcon,
       tone: data?.maintenance_due ? 'warning' : 'success',
       onClick: () => go({ tab: 'maintenance', view: 'schedules' }),
     },
@@ -221,7 +209,7 @@ export function DashboardTab({
       label: 'Disposals waiting',
       value: qty(data?.pending_disposals ?? 0),
       hint: 'For approval',
-      icon: Trash2,
+      icon: TrashIcon,
       tone: data?.pending_disposals ? 'warning' : 'neutral',
       onClick: () => go({ tab: 'disposals', status: 'requested' }),
     },
