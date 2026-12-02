@@ -436,7 +436,7 @@ function StaffForm({
               allowInput
               className={FIELD_CLASS}
               value={draft.dob}
-              onChange={(value) => set('dob', value)}
+              onChange={(value: string) => set('dob', value)}
             />
           </FormField>
         </div>
@@ -548,7 +548,7 @@ function StaffForm({
               allowInput
               className={FIELD_CLASS}
               value={draft.joining_date}
-              onChange={(value) => set('joining_date', value)}
+              onChange={(value: string) => set('joining_date', value)}
             />
           </FormField>
           <FormField

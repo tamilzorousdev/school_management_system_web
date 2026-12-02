@@ -157,7 +157,7 @@ export function DatePicker({
   onChange,
   min,
   max,
-  placeholder = 'Select date',
+  placeholder = 'dd-mm-yyyy',
   disabled = false,
   className,
   invalid = false,
@@ -165,7 +165,7 @@ export function DatePicker({
   align = 'start',
   size = 'default',
   clearable = true,
-  allowInput = false,
+  allowInput = true,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -173,7 +173,6 @@ export function DatePicker({
   const selectedIso = value !== undefined ? value || '' : defaultValue || ''
   const selectedParsed = React.useMemo(() => parseDate(selectedIso), [selectedIso])
   const [editingText, setEditingText] = React.useState<string | null>(null)
-  const displayText = editingText ?? formatDmy(selectedIso)
 
   const today = getTodayIst()
 
@@ -220,6 +219,7 @@ export function DatePicker({
   }
 
   const [pendingIso, setPendingIso] = React.useState<string>(selectedIso)
+  const displayText = editingText ?? formatDmy(open && pendingIso ? pendingIso : selectedIso)
 
   // Reset to days view whenever popover opens or closes
   const handleOpenChange = (newOpen: boolean) => {
@@ -260,11 +260,13 @@ export function DatePicker({
 
   const handleSelectDay = (year: number, month: number, day: number) => {
     const iso = toIso(year, month, day)
+    setEditingText(null)
     setPendingIso(iso)
   }
 
   const handleDoubleClickDay = (year: number, month: number, day: number) => {
     const iso = toIso(year, month, day)
+    setEditingText(null)
     setPendingIso(iso)
     triggerChange(iso)
     setOpen(false)
@@ -286,6 +288,7 @@ export function DatePicker({
 
   const handleToday = () => {
     if (isDateDisabled(today.year, today.month, today.day)) return
+    setEditingText(null)
     setPendingIso(today.iso)
     setNavYear(today.year)
     setNavMonth(today.month)
