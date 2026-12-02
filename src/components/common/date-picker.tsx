@@ -172,11 +172,8 @@ export function DatePicker({
   // Controlled or uncontrolled value
   const selectedIso = value !== undefined ? value || '' : defaultValue || ''
   const selectedParsed = React.useMemo(() => parseDate(selectedIso), [selectedIso])
-  const [inputText, setInputText] = React.useState(() => formatDmy(selectedIso))
-
-  React.useEffect(() => {
-    setInputText(formatDmy(selectedIso))
-  }, [selectedIso])
+  const [editingText, setEditingText] = React.useState<string | null>(null)
+  const displayText = editingText ?? formatDmy(selectedIso)
 
   const today = getTodayIst()
 
@@ -405,7 +402,7 @@ export function DatePicker({
               name={name}
               type='text'
               inputMode='numeric'
-              value={inputText}
+              value={displayText}
               placeholder={placeholder}
               disabled={disabled}
               required={required}
@@ -413,36 +410,39 @@ export function DatePicker({
               maxLength={10}
               onChange={(e) => {
                 const formatted = formatTypingDmy(e.target.value)
-                setInputText(formatted)
                 if (!formatted) {
+                  setEditingText(null)
                   setPendingIso('')
                   triggerChange('')
                   return
                 }
                 const iso = parseDmyToIso(formatted, min, max)
                 if (iso) {
+                  setEditingText(null)
                   setPendingIso(iso)
                   triggerChange(iso)
+                } else {
+                  setEditingText(formatted)
                 }
               }}
               onBlur={() => {
-                if (!inputText.trim()) {
-                  if (selectedIso) triggerChange('')
-                  return
+                if (editingText !== null && !editingText.trim() && selectedIso) {
+                  triggerChange('')
                 }
-                if (!parseDmyToIso(inputText, min, max)) {
-                  setInputText(formatDmy(selectedIso))
-                }
+                setEditingText(null)
               }}
               className='w-full min-w-0 bg-transparent font-medium text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:cursor-not-allowed dark:text-slate-100'
             />
           </div>
 
-          {clearable && (selectedIso || inputText) && !disabled && (
+          {clearable && (selectedIso || displayText) && !disabled && (
             <button
               type='button'
               aria-label='Clear date'
-              onClick={handleClear}
+              onClick={(e) => {
+                setEditingText(null)
+                handleClear(e)
+              }}
               className='ml-1.5 shrink-0 rounded-sm p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
             >
               <X className='h-3.5 w-3.5' />
