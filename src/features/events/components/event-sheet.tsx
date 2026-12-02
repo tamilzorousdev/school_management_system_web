@@ -7,6 +7,7 @@ import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
+import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
@@ -30,10 +31,14 @@ import {
   useEvent,
   useEventAction,
   useEventResponses,
+  useEventStaffResponses,
   type EventResponseRow,
+  type EventStaffResponseRow,
   type ResponseFilter,
   type ResponseParams,
+  type RsvpCounts,
   type SchoolEvent,
+  type StaffResponseParams,
 } from '../api'
 import { EVENT_STATUS, RESPONSE_LABEL, eventTime } from '../labels'
 
@@ -169,7 +174,10 @@ export function EventSheet({
               <Block title='Details'>
                 <dl className='grid gap-x-6 gap-y-3 rounded-lg border p-3 sm:grid-cols-2'>
                   {[
-                    ['Invited', data.audience_label],
+                    [
+                      'Invited',
+                      data.invite_staff ? `${data.audience_label} and staff` : data.audience_label,
+                    ],
                     [
                       'Reply by',
                       data.rsvp_required
@@ -191,17 +199,7 @@ export function EventSheet({
                 </dl>
               </Block>
 
-              <Block title='Replies'>
-                <div className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
-                  <Count label='Invited' value={data.counts.invited} />
-                  <Count label='Attending' value={data.counts.attending} tone='success' />
-                  <Count label='Maybe' value={data.counts.maybe} tone='warning' />
-                  <Count label='Not attending' value={data.counts.not_attending} tone='danger' />
-                  <Count label='No reply' value={data.counts.no_response} />
-                </div>
-              </Block>
-
-              {data.status !== 'draft' && <Responses key={data.id} eventId={data.id} />}
+              <RepliesSection key={data.id} event={data} />
             </SheetBody>
 
             <ConfirmDialog
@@ -213,7 +211,7 @@ export function EventSheet({
                   ? data.status === 'published'
                     ? 'It disappears from the parent calendar without a notice. Cancel it instead to tell parents.'
                     : 'It goes away for good.'
-                  : `Parents of ${data.counts.invited} students get a notification now.`
+                  : `${invitedText(data)} get a notification now.`
               }
               confirmText={confirm === 'delete' ? 'Delete' : 'Publish'}
               destructive={confirm === 'delete'}
@@ -228,7 +226,11 @@ export function EventSheet({
               open={cancelling}
               onOpenChange={setCancelling}
               title='Cancel this event?'
-              description='Parents of every invited student get a notification.'
+              description={
+                data.staff_counts
+                  ? 'Parents of every invited student and the invited staff get a notification.'
+                  : 'Parents of every invited student get a notification.'
+              }
               formId='cancel-event-form'
               submitText='Cancel event'
               loading={cancel.isPending}
@@ -261,6 +263,54 @@ export function EventSheet({
         )}
       </SheetContent>
     </Sheet>
+  )
+}
+
+function invitedText(event: SchoolEvent) {
+  const parents = `Parents of ${event.counts.invited} students`
+  return event.staff_counts ? `${parents} and ${event.staff_counts.invited} staff` : parents
+}
+
+type ReplyGroup = 'parents' | 'staff'
+
+function RepliesSection({ event }: { event: SchoolEvent }) {
+  const [group, setGroup] = useState<ReplyGroup>('parents')
+  const staffCounts = group === 'staff' ? event.staff_counts : null
+  return (
+    <>
+      <Block title='Replies'>
+        {event.staff_counts && (
+          <SegmentedControl
+            label='Show replies from'
+            value={group}
+            onChange={setGroup}
+            className='justify-self-start'
+            options={[
+              { value: 'parents', label: 'Parents' },
+              { value: 'staff', label: 'Staff' },
+            ]}
+          />
+        )}
+        <CountRow
+          counts={staffCounts ?? event.counts}
+          invitedLabel={staffCounts ? 'Staff invited' : 'Invited'}
+        />
+      </Block>
+      {event.status !== 'draft' &&
+        (staffCounts ? <StaffResponses eventId={event.id} /> : <Responses eventId={event.id} />)}
+    </>
+  )
+}
+
+function CountRow({ counts, invitedLabel }: { counts: RsvpCounts; invitedLabel: string }) {
+  return (
+    <div className='grid grid-cols-2 gap-2 sm:grid-cols-5'>
+      <Count label={invitedLabel} value={counts.invited} />
+      <Count label='Attending' value={counts.attending} tone='success' />
+      <Count label='Maybe' value={counts.maybe} tone='warning' />
+      <Count label='Not attending' value={counts.not_attending} tone='danger' />
+      <Count label='No reply' value={counts.no_response} />
+    </div>
   )
 }
 
@@ -416,6 +466,118 @@ function Responses({ eventId }: { eventId: number }) {
             limit: RESPONSES_LIMIT,
             total: responses.data?.total ?? 0,
             label: 'students',
+            onPageChange: (page) => setParams((current) => ({ ...current, page })),
+          }}
+        />
+      </div>
+    </Block>
+  )
+}
+
+function StaffResponses({ eventId }: { eventId: number }) {
+  const [params, setParams] = useState<StaffResponseParams>({ page: 1, limit: RESPONSES_LIMIT })
+  const responses = useEventStaffResponses(eventId, params)
+  const update = (patch: Partial<StaffResponseParams>) =>
+    setParams((current) => ({ ...current, page: 1, ...patch }))
+  const filtered = Boolean(params.response || params.search)
+
+  const columns: Column<EventStaffResponseRow>[] = [
+    {
+      key: 'staff',
+      header: 'Staff',
+      cell: (row) => (
+        <span className='grid min-w-0'>
+          <span className='font-semibold break-words'>{row.staff.name}</span>
+          <span className='text-xs text-muted-foreground'>
+            {[row.designation, row.employee_no].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: 'response',
+      header: 'Reply',
+      cell: (row) => (
+        <Badge tone={RESPONSE_LABEL[row.response].tone} dot>
+          {RESPONSE_LABEL[row.response].label}
+        </Badge>
+      ),
+    },
+    {
+      key: 'when',
+      header: 'Replied',
+      align: 'right',
+      cell: (row) => (
+        <span className='grid text-xs text-muted-foreground'>
+          <span className='tabular'>
+            {row.responded_at ? formatDateTime(row.responded_at) : '—'}
+          </span>
+          {row.mobile && <span className='tabular'>+91 {row.mobile}</span>}
+        </span>
+      ),
+    },
+  ]
+
+  return (
+    <Block title='Who replied'>
+      <div className='overflow-hidden rounded-lg border'>
+        <ListToolbar
+          summary={responses.data ? `${responses.data.total} staff` : ''}
+          onClear={filtered ? () => update({ response: undefined, search: undefined }) : undefined}
+        >
+          <SearchBox
+            value={params.search ?? ''}
+            onChange={(value) => update({ search: value || undefined })}
+            placeholder='Name, employee no or mobile'
+            label='Search staff'
+          />
+          <FilterSelect
+            id='event-staff-response-filter'
+            label='Filter by reply'
+            allLabel='Any reply'
+            value={params.response}
+            options={(Object.keys(RESPONSE_LABEL) as ResponseFilter[]).map((value) => ({
+              value,
+              label: RESPONSE_LABEL[value].label,
+            }))}
+            onChange={(value) => update({ response: value as ResponseFilter | undefined })}
+          />
+        </ListToolbar>
+        <DataTable
+          rows={responses.data?.items ?? []}
+          columns={columns}
+          rowKey={(row) => row.staff.id}
+          loading={responses.isFetching}
+          error={responses.isError ? responses.error.message : null}
+          onRetry={() => responses.refetch()}
+          empty={{
+            icon: UsersIcon,
+            title: filtered ? 'Nobody matches these filters' : 'No staff invited',
+          }}
+          card={(row) => (
+            <div className='grid gap-1'>
+              <div className='flex items-start justify-between gap-2'>
+                <span className='font-semibold break-words'>{row.staff.name}</span>
+                <Badge tone={RESPONSE_LABEL[row.response].tone} dot>
+                  {RESPONSE_LABEL[row.response].label}
+                </Badge>
+              </div>
+              <span className='text-xs break-words text-muted-foreground'>
+                {[
+                  row.designation,
+                  row.responded_at ? formatDateTime(row.responded_at) : null,
+                  row.mobile ? `+91 ${row.mobile}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </div>
+          )}
+          pagination={{
+            page: params.page,
+            limit: RESPONSES_LIMIT,
+            total: responses.data?.total ?? 0,
+            label: 'staff',
             onPageChange: (page) => setParams((current) => ({ ...current, page })),
           }}
         />

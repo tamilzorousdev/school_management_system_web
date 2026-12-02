@@ -1,6 +1,6 @@
 import { type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Shirt, UtensilsCrossed } from 'lucide-react'
+import { UtensilsCrossed } from 'lucide-react'
 import {
   CalendarIcon,
   ClipboardEditIcon,
@@ -37,7 +37,6 @@ const LINKS: {
   { to: '/hostel/duty', label: 'Staff duty', icon: CalendarIcon, module: 'staff_duty' },
   { to: '/hostel/lockers', label: 'Lockers', icon: LockIcon, module: 'lockers' },
   { to: '/hostel/inspections', label: 'Inspections', icon: ClipboardEditIcon },
-  { to: '/hostel/laundry', label: 'Laundry', icon: Shirt, module: 'laundry' },
 ]
 
 export function HostelLifeTabs({ active }: { active: HostelLifePath }) {

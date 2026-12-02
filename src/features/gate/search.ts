@@ -25,6 +25,7 @@ const PASS_STATUSES = [
   'rejected',
   'cancelled',
   'released',
+  'returned',
   'expired',
 ] as const
 const VISIT_STATUSES = [
@@ -83,6 +84,7 @@ export const gateSearchSchema = z.object({
   source: z.enum(['parent', 'staff', 'office', 'gate']).optional().catch(undefined),
   method: z.enum(['qr', 'code', 'manual']).optional().catch(undefined),
   emergency: z.boolean().optional().catch(undefined),
+  overdue: z.boolean().optional().catch(undefined),
   class_id: id,
   section_id: id,
   purpose: z.enum(PURPOSES).optional().catch(undefined),

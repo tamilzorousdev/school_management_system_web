@@ -101,6 +101,7 @@ export const inventorySearchSchema = z.object({
   assignee_type: z.enum(ASSIGNEE_TYPES).optional().catch(undefined),
   overdue: flag,
   unacknowledged: flag,
+  reported_lost: flag,
   kind: z.enum(KINDS).optional().catch(undefined),
   priority: z.enum(TICKET_PRIORITIES).optional().catch(undefined),
   active: flag,

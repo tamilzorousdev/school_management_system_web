@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { downloadFile, openFile } from '@/lib/files'
 import { examKeys, type ResultStatus } from './api'
@@ -77,6 +77,12 @@ export interface ReportCard {
     photo_url: string | null
     class_teacher_signature_url?: string | null
     parent_signature_url?: string | null
+    parent_signed?: boolean
+    parent_signed_at?: string | null
+    parent_signature_updated_at?: string | null
+    teacher_signed?: boolean
+    teacher_signed_at?: string | null
+    teacher_signature_updated_at?: string | null
   }
   scope: {
     kind: 'year' | 'term' | 'exam'
@@ -99,6 +105,10 @@ export interface ReportCard {
   }
   attendance: { working_days: number; present_days: number; percent: number | null }
   remarks: string
+  teacher_remark: string | null
+  auto_remark: string
+  remark_by: ReportCardOption | null
+  remark_updated_at: string | null
   grade_scale: { grade: string; min: number; max: number }[]
   options: {
     academic_years: ReportCardOption[]
@@ -107,6 +117,10 @@ export interface ReportCard {
   }
   pdf_path: string
   generated_at: string
+}
+
+export interface UpdateReportCardRemarkInput extends ReportCardParams {
+  remark: string | null
 }
 
 const reportCardKey = (studentId: number, params: ReportCardParams) =>
@@ -118,6 +132,8 @@ const sectionPdfUrl = (sectionId: number) => `/admin/report-cards/sections/${sec
 export const reportCardsApi = {
   get: (studentId: number, params: ReportCardParams) =>
     api.get<ReportCard>(`/admin/students/${studentId}/report-card`, { ...params }),
+  updateRemark: (studentId: number, body: UpdateReportCardRemarkInput) =>
+    api.put<ReportCard>(`/admin/students/${studentId}/report-card/remark`, body),
   openPdf: (studentId: number, params: ReportCardParams) =>
     openFile(cardPdfUrl(studentId), { ...params }),
   downloadPdf: (studentId: number, params: ReportCardParams, filename: string) =>
@@ -131,5 +147,15 @@ export function useReportCard(studentId: number, params: ReportCardParams) {
     queryKey: reportCardKey(studentId, params),
     queryFn: () => reportCardsApi.get(studentId, params),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useUpdateReportCardRemark(studentId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdateReportCardRemarkInput) => reportCardsApi.updateRemark(studentId, body),
+    meta: { silent: true },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [...examKeys.all, 'report-card', studentId] }),
   })
 }

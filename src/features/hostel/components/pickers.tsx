@@ -279,11 +279,47 @@ export function StudentPicker(props: PickerProps) {
   )
 }
 
-export function WardenPicker(props: PickerProps) {
+export function HostelStudentPicker(props: PickerProps) {
+  const [query, setQuery] = useState('')
+  const search = useDebouncedValue(query.trim(), 300)
+  const students = useQuery({
+    queryKey: ['hostel', 'students', 'search', search],
+    queryFn: () => hostelApi.searchStudents(search),
+    enabled: search.length >= 2,
+    placeholderData: keepPreviousData,
+    meta: { silent: true },
+  })
+  const options = (search.length >= 2 ? (students.data ?? []) : []).map((item) => ({
+    value: String(item.id),
+    label: item.name,
+    disabled: item.hostel_admission_id !== null,
+    hint: item.hostel_admission_id
+      ? 'Already in hostel'
+      : [item.admission_no, [item.class_name, item.section_name].filter(Boolean).join(' ')]
+          .filter(Boolean)
+          .join(' · '),
+  }))
+  return (
+    <SearchCombobox
+      {...props}
+      options={options}
+      loading={students.isFetching}
+      onSearch={setQuery}
+      searchPlaceholder='Search student name or admission number'
+      emptyText={search.length >= 2 ? 'No students found' : 'Type at least 2 letters of the name or admission number'}
+    />
+  )
+}
+
+export function WardenPicker({ gender, ...props }: PickerProps & { gender?: 'male' | 'female' }) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim(), 300)
   const users = useQuery({
-    queryKey: ['users', 'list', { page: 1, limit: 50, status: 'active', search, wardenPicker: true }],
+    queryKey: [
+      'users',
+      'list',
+      { page: 1, limit: 50, status: 'active', search, gender, wardenPicker: true },
+    ],
     queryFn: async () => {
       const [wardens, assistants] = await Promise.all([
         usersApi.list({
@@ -292,6 +328,7 @@ export function WardenPicker(props: PickerProps) {
           status: 'active',
           role: 'WARDEN',
           search: search || undefined,
+          gender,
         }),
         usersApi.list({
           page: 1,
@@ -299,6 +336,7 @@ export function WardenPicker(props: PickerProps) {
           status: 'active',
           role: 'ASSISTANT_WARDEN',
           search: search || undefined,
+          gender,
         }),
       ])
       const seen = new Set<number>()
@@ -315,12 +353,7 @@ export function WardenPicker(props: PickerProps) {
   const options = (users.data?.items ?? []).map((item) => ({
     value: String(item.id),
     label: item.name,
-    hint: [
-      item.roles.map((role) => role.name).join(', '),
-      item.mobile,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    hint: [item.roles.map((role) => role.name).join(', '), item.mobile].filter(Boolean).join(' · '),
   }))
   return (
     <SearchCombobox

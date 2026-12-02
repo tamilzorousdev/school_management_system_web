@@ -143,6 +143,9 @@ export function AllocationsTab(props: {
       {allocation.status === 'active' &&
         allocation.assignee.type === 'staff' &&
         !allocation.acknowledged_at && <Badge tone='warning'>Not acknowledged</Badge>}
+      {allocation.status === 'active' && allocation.lost_reported_at && (
+        <Badge tone='warning'>Reported lost</Badge>
+      )}
     </span>
   )
 

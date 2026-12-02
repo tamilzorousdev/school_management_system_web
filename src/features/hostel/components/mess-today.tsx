@@ -108,14 +108,7 @@ export function MessHeadcountCard({
 }) {
   const headcount = useMessHeadcount({ hostel_id: hostelId, date, meal })
   const data = headcount.data
-  const tiles = data
-    ? [
-        { label: 'Ate', value: data.ate },
-        { label: 'Skipped', value: data.skipped },
-        { label: 'Not marked', value: data.unmarked },
-        { label: 'Away on leave', value: data.on_leave },
-      ]
-    : []
+  const tiles = data ? [{ label: 'Away on leave', value: data.on_leave }] : []
   return (
     <Card className='gap-3 p-4'>
       <div className='flex items-center justify-between gap-2'>
@@ -157,12 +150,6 @@ export function MessHeadcountCard({
               </div>
             ))}
           </dl>
-          {data.skipping > 0 && (
-            <p className='text-xs text-muted-foreground'>
-              {data.skipping} {data.skipping === 1 ? 'resident has' : 'residents have'} asked to
-              skip this meal.
-            </p>
-          )}
         </>
       )}
     </Card>

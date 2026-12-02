@@ -29,6 +29,7 @@ const schema = z
     venue: z.string().trim().max(150, 'Keep the venue under 150 letters'),
     audience: z.enum(['school', 'classes']),
     class_ids: z.array(z.number()),
+    invite_staff: z.boolean(),
     rsvp_required: z.boolean(),
     rsvp_deadline: z.string(),
     publish: z.boolean(),
@@ -89,6 +90,7 @@ export function EventFormModal({
       venue: event?.venue ?? '',
       audience: event?.audience ?? 'school',
       class_ids: event?.classes.map((item) => item.id) ?? [],
+      invite_staff: event?.invite_staff ?? false,
       rsvp_required: event?.rsvp_required ?? true,
       rsvp_deadline: toLocalInput(event?.rsvp_deadline ?? null),
       publish: false,
@@ -110,6 +112,7 @@ export function EventFormModal({
       audience: values.audience,
       class_ids: values.audience === 'classes' ? values.class_ids : [],
       section_ids: [],
+      invite_staff: values.invite_staff,
       rsvp_required: values.rsvp_required,
       rsvp_deadline: values.rsvp_required ? fromLocalInput(values.rsvp_deadline) : null,
       ...(published ? {} : { publish: values.publish }),
@@ -120,7 +123,7 @@ export function EventFormModal({
         published
           ? 'Event updated'
           : saved.status === 'published'
-            ? `Published to ${saved.counts.invited} students' parents`
+            ? publishedText(saved)
             : 'Draft saved'
       )
       onOpenChange(false)
@@ -272,6 +275,23 @@ export function EventFormModal({
         )}
         <Controller
           control={control}
+          name='invite_staff'
+          render={({ field }) => (
+            <SwitchRow
+              title='Invite staff'
+              hint='Teachers see it in the Teacher app and reply for themselves'
+              className='sm:col-span-2'
+            >
+              <Switch
+                checked={field.value}
+                onCheckedChange={field.onChange}
+                aria-label='Invite staff'
+              />
+            </SwitchRow>
+          )}
+        />
+        <Controller
+          control={control}
           name='rsvp_required'
           render={({ field }) => (
             <SwitchRow
@@ -320,6 +340,11 @@ export function EventFormModal({
       </form>
     </AppModal>
   )
+}
+
+function publishedText(event: SchoolEvent) {
+  const parents = `Published to parents of ${event.counts.invited} students`
+  return event.staff_counts ? `${parents} and ${event.staff_counts.invited} staff` : parents
 }
 
 function SwitchRow({

@@ -34,11 +34,13 @@ export interface SchoolEvent {
   rsvp_required: boolean
   rsvp_deadline: string | null
   rsvp_open: boolean
+  invite_staff: boolean
   status: EventStatus
   published_at: string | null
   cancelled_at: string | null
   cancel_reason: string | null
   counts: RsvpCounts
+  staff_counts: RsvpCounts | null
   created_by: Ref
   created_at: string
 }
@@ -51,6 +53,15 @@ export interface EventResponseRow {
   responded_by: Ref | null
   responded_at: string | null
   parent_mobile: string | null
+}
+
+export interface EventStaffResponseRow {
+  staff: Ref
+  employee_no: string
+  designation: string
+  response: ResponseFilter
+  responded_at: string | null
+  mobile: string | null
 }
 
 export interface EventInsights {
@@ -72,6 +83,7 @@ export interface EventInput {
   class_ids?: number[]
   section_ids?: number[]
   rsvp_required: boolean
+  invite_staff: boolean
   rsvp_deadline?: string | null
   publish?: boolean
 }
@@ -97,6 +109,13 @@ export interface ResponseParams {
   search?: string
 }
 
+export interface StaffResponseParams {
+  page: number
+  limit: number
+  response?: ResponseFilter
+  search?: string
+}
+
 export const eventKeys = {
   all: ['events'] as const,
   list: (params: EventListParams) => [...eventKeys.all, 'list', params] as const,
@@ -104,6 +123,8 @@ export const eventKeys = {
   detail: (id: number) => [...eventKeys.all, 'detail', id] as const,
   responses: (id: number, params: ResponseParams) =>
     [...eventKeys.all, 'responses', id, params] as const,
+  staffResponses: (id: number, params: StaffResponseParams) =>
+    [...eventKeys.all, 'staff-responses', id, params] as const,
 }
 
 export const eventsApi = {
@@ -113,6 +134,10 @@ export const eventsApi = {
   detail: (id: number) => api.get<SchoolEvent>(`/admin/events/${id}`),
   responses: (id: number, params: ResponseParams) =>
     api.get<Paginated<EventResponseRow>>(`/admin/events/${id}/responses`, { ...params }),
+  staffResponses: (id: number, params: StaffResponseParams) =>
+    api.get<Paginated<EventStaffResponseRow>>(`/admin/events/${id}/staff-responses`, {
+      ...params,
+    }),
   create: (input: EventInput) => api.post<SchoolEvent>('/admin/events', input),
   update: (id: number, input: EventInput) => api.patch<SchoolEvent>(`/admin/events/${id}`, input),
   publish: (id: number) => api.post<SchoolEvent>(`/admin/events/${id}/publish`, {}),
@@ -147,6 +172,19 @@ export function useEventResponses(id: number | null, params: ResponseParams) {
     queryKey: eventKeys.responses(id ?? 0, params),
     queryFn: () => eventsApi.responses(id ?? 0, params),
     enabled: Boolean(id),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useEventStaffResponses(
+  id: number | null,
+  params: StaffResponseParams,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: eventKeys.staffResponses(id ?? 0, params),
+    queryFn: () => eventsApi.staffResponses(id ?? 0, params),
+    enabled: Boolean(id) && enabled,
     placeholderData: keepPreviousData,
   })
 }

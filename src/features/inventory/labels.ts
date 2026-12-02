@@ -215,6 +215,7 @@ export const EVENT_KIND: Record<AssetEventKind, Tagged> = {
   condition_changed: { label: 'Condition changed', tone: 'neutral' },
   audited: { label: 'Verified in audit', tone: 'info' },
   marked_lost: { label: 'Marked lost', tone: 'danger' },
+  reported_lost: { label: 'Reported lost', tone: 'warning' },
   found: { label: 'Found', tone: 'success' },
   disposal_requested: { label: 'Disposal requested', tone: 'warning' },
   disposed: { label: 'Disposed', tone: 'neutral' },

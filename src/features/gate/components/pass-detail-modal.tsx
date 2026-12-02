@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useMe } from '@/features/auth/api'
+import { can, useMe } from '@/features/auth/api'
 import { openStoredFile } from '@/features/maintenance/helpers'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { gateApi, useGateMutation, useGatePass, type GatePass } from '../api'
@@ -14,6 +14,7 @@ import { runAction } from '../helpers'
 import { ID_PROOF, PASS_SOURCE, PICKUP_KIND } from '../labels'
 import { printGatePass } from '../print-gate-pass'
 import { DecisionDialog } from './decision-dialog'
+import { ReturnPassDialog } from './return-pass-dialog'
 import { PassBadges, PassStatusBadge, PersonCell, StudentCell, Timeline } from './shared'
 
 interface PassDetailModalProps {
@@ -33,7 +34,10 @@ export function PassDetailModal({
 }: PassDetailModalProps) {
   const query = useGatePass(passId)
   const pass = query.data
-  const school = useMe().data?.school ?? null
+  const me = useMe().data
+  const school = me?.school ?? null
+  const [returning, setReturning] = useState(false)
+  const returnable = can(me, 'gate.operate') && pass?.status === 'released'
   const [decision, setDecision] = useState<boolean | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const decide = useGateMutation(({ approve, note }: { approve: boolean; note: string }) =>
@@ -59,6 +63,12 @@ export function PassDetailModal({
               <Button variant='outline' onClick={() => printGatePass(pass, school)}>
                 <PrinterIcon />
                 Print slip
+              </Button>
+            )}
+            {returnable && (
+              <Button variant='outline' onClick={() => setReturning(true)}>
+                <CheckIcon />
+                Mark returned
               </Button>
             )}
             {cancellable && (
@@ -114,6 +124,7 @@ export function PassDetailModal({
         successText={decision ? 'Gate pass approved' : 'Gate pass rejected'}
         onDecide={(note) => decide.mutateAsync({ approve: decision === true, note })}
       />
+      <ReturnPassDialog pass={returning && pass ? pass : null} onOpenChange={setReturning} />
       <ConfirmDialog
         open={cancelling}
         onOpenChange={setCancelling}
@@ -206,6 +217,20 @@ function PassBody({ pass }: { pass: GatePass }) {
                 },
               ]
             : []),
+          ...(pass.expected_return_at
+            ? [{ label: 'Expected back', value: formatDateTime(pass.expected_return_at) }]
+            : []),
+          ...(pass.returned_at
+            ? [
+                {
+                  label: 'Returned',
+                  value: `${formatDateTime(pass.returned_at)}${pass.returned_by ? ` · ${pass.returned_by.name}` : ''}`,
+                },
+              ]
+            : pass.is_overdue
+              ? [{ label: 'Returned', value: 'Not back yet · overdue' }]
+              : []),
+          ...(pass.return_note ? [{ label: 'Return note', value: pass.return_note }] : []),
           ...(pass.id_proof_kind || pass.id_proof_last4
             ? [
                 {

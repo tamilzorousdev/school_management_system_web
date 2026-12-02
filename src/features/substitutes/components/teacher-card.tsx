@@ -1,10 +1,17 @@
-import { UserRoundPlus, X } from 'lucide-react'
+import { Repeat, UserRoundPlus, X } from 'lucide-react'
 import { Avatar } from '@/components/common/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import type { AbsentPeriod, AbsentTeacher } from '../api'
-import { combinedText, periodTime, reasonTone } from '../labels'
+import {
+  SUBSTITUTION_STATUS,
+  combinedText,
+  declinedText,
+  isCovered,
+  periodTime,
+  reasonTone,
+} from '../labels'
 
 export function TeacherCard({
   item,
@@ -19,7 +26,7 @@ export function TeacherCard({
   onAssign: (period: AbsentPeriod) => void
   onRemove: (period: AbsentPeriod) => void
 }) {
-  const covered = item.periods.filter((period) => period.substitution_id).length
+  const covered = item.periods.filter(isCovered).length
   const total = item.periods.length
 
   return (
@@ -66,7 +73,7 @@ export function TeacherCard({
                 </div>
               </div>
               <div className='flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end'>
-                {period.substitution_id ? (
+                {isCovered(period) ? (
                   <>
                     <span className='grid min-w-0 sm:text-right'>
                       <span className='text-[11px] font-bold tracking-wider text-muted-foreground uppercase'>
@@ -82,8 +89,15 @@ export function TeacherCard({
                           </span>
                         ))
                       ) : (
-                        <span className='truncate font-semibold text-success'>
-                          {period.substitute?.name}
+                        <span className='flex min-w-0 items-center gap-2 sm:justify-end'>
+                          <span className='truncate font-semibold text-success'>
+                            {period.substitute?.name}
+                          </span>
+                          {period.status && (
+                            <Badge tone={SUBSTITUTION_STATUS[period.status].tone}>
+                              {SUBSTITUTION_STATUS[period.status].label}
+                            </Badge>
+                          )}
                         </span>
                       )}
                       {period.note && (
@@ -92,6 +106,17 @@ export function TeacherCard({
                         </span>
                       )}
                     </span>
+                    {editable && (
+                      <Button
+                        variant='ghost'
+                        size='sm'
+                        aria-label={`Change the cover for period ${period.period_no}`}
+                        onClick={() => onAssign(period)}
+                      >
+                        <Repeat />
+                        Change
+                      </Button>
+                    )}
                     {editable && period.substitution_id && (
                       <Button
                         variant='ghost'
@@ -108,7 +133,14 @@ export function TeacherCard({
                   </>
                 ) : (
                   <>
-                    <Badge tone='danger'>Not covered</Badge>
+                    <span className='grid min-w-0 justify-items-start gap-0.5 sm:justify-items-end'>
+                      <Badge tone='danger'>Not covered</Badge>
+                      {period.status === 'declined' && (
+                        <span className='max-w-64 truncate text-xs text-muted-foreground'>
+                          {declinedText(period)}
+                        </span>
+                      )}
+                    </span>
                     {editable && (
                       <Button
                         size='sm'

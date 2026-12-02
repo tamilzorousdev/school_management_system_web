@@ -706,6 +706,9 @@ const hostelLaundryRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/hostel/laundry',
   validateSearch: laundrySearchSchema,
+  beforeLoad: () => {
+    throw redirect({ to: '/hostel/mess', search: { tab: 'today', page: 1 } })
+  },
   component: lazyRouteComponent(
     () => import('@/features/hostel/pages/laundry-page'),
     'LaundryPage'

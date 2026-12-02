@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { CircleOff, Gavel, Layers, Sofa } from 'lucide-react'
-import { CalendarIcon, ClipboardEditIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
+import {
+  CalendarIcon,
+  ClipboardEditIcon,
+  EditIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  TrashIcon,
+  WrenchToolsIcon,
+} from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DateRangePicker } from '@/components/common/date-range-picker'
@@ -340,6 +348,19 @@ function InspectionsTab({
           )}
           {row.case_no && <Gavel className='size-3.5 text-muted-foreground' aria-label='Case' />}
         </div>
+      ),
+    },
+    {
+      key: 'remarks',
+      header: 'REMARKS',
+      hideBelow: 'lg',
+      cell: (row) => (
+        <span
+          className='block max-w-56 truncate text-sm text-muted-foreground'
+          title={row.notes ?? undefined}
+        >
+          {row.notes || '—'}
+        </span>
       ),
     },
   ]

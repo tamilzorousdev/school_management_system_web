@@ -1,15 +1,13 @@
-import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BedDouble, UtensilsCrossed, UserX } from 'lucide-react'
-import { CalendarIcon, MessageIcon, PlusIcon } from '@/components/common/icon'
+import { BedDouble, UtensilsCrossed } from 'lucide-react'
+import { CalendarIcon, MessageIcon } from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { can, useMe } from '@/features/auth/api'
@@ -20,7 +18,6 @@ import { nowTime, todayIso } from '../components/leave-helpers'
 import { MessFeedbackView } from '../components/mess-feedback'
 import { mealAt, MEAL_OPTIONS } from '../components/mess-helpers'
 import { MessMenuEditor, MessOverrides } from '../components/mess-menu'
-import { MessSkipsView } from '../components/mess-skips'
 import { MessAttendanceView, MessDayMenu, MessHeadcountCard } from '../components/mess-today'
 import { HostelSelect } from '../components/pickers'
 import type { MessSearch } from '../search-life'
@@ -34,11 +31,7 @@ export function MessPage() {
   const canView = can(me, 'hostel.view')
   const modules = useHostelModules(canView)
   const header = (
-    <PageHeader
-      eyebrow='Hostel'
-      title='Mess'
-      description='Menu, meal headcount and attendance, meal skips and feedback.'
-    />
+    <PageHeader eyebrow='Hostel' title='Mess' description='Menu, meal headcount and feedback.' />
   )
 
   if (me && !canView) {
@@ -91,7 +84,6 @@ function MessBody() {
     me?.roles.some((r) => r.code === 'ADMIN' || r.code === 'SUPER_ADMIN' || r.code === 'PRINCIPAL')
   )
   const hostels = useHostels()
-  const [adding, setAdding] = useState(false)
   const tab: Tab = search.tab
   const today = todayIso()
   const date = search.date ?? today
@@ -103,27 +95,12 @@ function MessBody() {
   const setPage = (page: number) => navigate({ search: (prev) => ({ ...prev, page }) })
   const setHostel = (value?: number) => setSearch({ hostel_id: value, page: 1 })
 
-  useShortcut('hostel.create', () => setAdding(true), {
-    enabled: canEdit && tab === 'skips',
-  })
   useShortcut('app.refresh', () => {
     void queryClient.invalidateQueries({ queryKey: careKeys.all })
   })
 
   const header = (
-    <PageHeader
-      eyebrow='Hostel'
-      title='Mess'
-      description='Menu, meal headcount and attendance, meal skips and feedback.'
-      actions={
-        canEdit && tab === 'skips' ? (
-          <Button onClick={() => setAdding(true)}>
-            <PlusIcon />
-            Add meal skip
-          </Button>
-        ) : undefined
-      }
-    />
+    <PageHeader eyebrow='Hostel' title='Mess' description='Menu, meal headcount and feedback.' />
   )
 
   if (hostels.data && hostels.data.length === 0) {
@@ -154,7 +131,6 @@ function MessBody() {
         tabs={[
           { value: 'today', label: 'Today', icon: UtensilsCrossed },
           { value: 'menu', label: 'Menu', icon: CalendarIcon },
-          { value: 'skips', label: 'Meal skips', icon: UserX },
           { value: 'feedback', label: 'Feedback', icon: MessageIcon },
         ]}
       />
@@ -228,18 +204,6 @@ function MessBody() {
           <MessOverrides hostelId={search.hostel_id} canEdit={canEdit} />
           <MessMenuEditor hostelId={search.hostel_id} canEdit={canEdit} />
         </>
-      )}
-
-      {tab === 'skips' && (
-        <MessSkipsView
-          hostelId={search.hostel_id}
-          page={search.page}
-          canEdit={canEdit}
-          adding={adding}
-          onAddingChange={setAdding}
-          onHostelChange={setHostel}
-          onPageChange={setPage}
-        />
       )}
 
       {tab === 'feedback' && (
