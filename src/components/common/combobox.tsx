@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Search } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
+import { Check, ChevronDown, Plus, Search } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
@@ -8,6 +8,13 @@ export interface ComboboxOption {
   label: string
   hint?: string
   disabled?: boolean
+}
+
+export interface ComboboxRowAction {
+  label: string
+  icon: ComponentType<{ className?: string }>
+  onClick: (option: ComboboxOption) => void
+  tone?: 'default' | 'destructive'
 }
 
 interface ComboboxProps {
@@ -25,6 +32,10 @@ interface ComboboxProps {
   emptyText?: string
   onSearch?: (query: string) => void
   size?: 'default' | 'sm'
+  /** Shown as a row under the list when the typed query has no exact match. */
+  onCreate?: (query: string) => void
+  /** Icon buttons shown on each row (e.g. edit, delete), hidden on the selected row. */
+  rowActions?: ComboboxRowAction[]
 }
 
 const VISIBLE_ROWS = 5
@@ -44,6 +55,8 @@ export function Combobox({
   emptyText = 'No options yet',
   onSearch,
   size = 'default',
+  onCreate,
+  rowActions,
 }: ComboboxProps) {
   const listId = useId()
   const listRef = useRef<HTMLDivElement>(null)
@@ -60,6 +73,7 @@ export function Combobox({
   }, [allLabel, options, query, onSearch])
 
   const selected = options.find((option) => option.value === value)
+  const displayLabel = selected?.label ?? (onSearch && value ? value : undefined)
 
   useEffect(() => {
     if (!open) return
@@ -123,12 +137,12 @@ export function Combobox({
             open && 'border-[#127D48] ring-2 ring-[#127D48]/20 dark:border-[#127D48]',
             invalid &&
               'border-[#D92D20] focus-visible:border-[#D92D20] focus-visible:ring-[#D92D20]/20',
-            highlightSelected && selected && 'border-primary/50 text-primary',
+            highlightSelected && displayLabel && 'border-primary/50 text-primary',
             className
           )}
         >
-          <span className={cn('truncate', !selected && !allLabel && 'text-muted-foreground')}>
-            {selected?.label ?? allLabel ?? placeholder}
+          <span className={cn('truncate', !displayLabel && !allLabel && 'text-muted-foreground')}>
+            {displayLabel ?? allLabel ?? placeholder}
           </span>
           <ChevronDown
             className={cn(
@@ -172,43 +186,84 @@ export function Combobox({
           className='overflow-y-auto overscroll-contain p-1'
           style={{ maxHeight: `calc(${VISIBLE_ROWS} * 2.25rem + 0.5rem)` }}
         >
-          {items.length === 0 ? (
+          {items.length === 0 && !(onCreate && query.trim()) ? (
             <p className='px-3 py-6 text-center text-sm text-muted-foreground'>
               {options.length === 0 ? emptyText : 'No match'}
             </p>
           ) : (
-            items.map((option, index) => {
-              const isSelected = (value ?? '') === option.value
-              return (
-                <div
-                  key={option.value || '__all'}
-                  id={`${listId}-${index}`}
-                  data-index={index}
-                  role='option'
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  onMouseMove={() => setActive(index)}
+            <>
+              {items.map((option, index) => {
+                const isSelected = (value ?? '') === option.value
+                return (
+                  <div
+                    key={option.value || '__all'}
+                    id={`${listId}-${index}`}
+                    data-index={index}
+                    role='option'
+                    aria-selected={isSelected}
+                    aria-disabled={option.disabled || undefined}
+                    onMouseMove={() => setActive(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => choose(option)}
+                    className={cn(
+                      'group flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm select-none',
+                      index === active && 'bg-muted',
+                      isSelected && 'font-semibold',
+                      option.disabled && 'cursor-not-allowed opacity-50'
+                    )}
+                  >
+                    <Check
+                      className={cn('size-4 shrink-0 text-primary', !isSelected && 'invisible')}
+                    />
+                    <span className='truncate'>{option.label}</span>
+                    {option.hint && (
+                      <span className='tabular ml-auto shrink-0 text-xs text-muted-foreground'>
+                        {option.hint}
+                      </span>
+                    )}
+                    {rowActions && !option.disabled && (
+                      <span className='ml-auto flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100'>
+                        {rowActions.map((action) => (
+                          <button
+                            key={action.label}
+                            type='button'
+                            aria-label={`${action.label} ${option.label}`}
+                            title={action.label}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              action.onClick(option)
+                            }}
+                            className={cn(
+                              'rounded-sm p-1 hover:bg-background',
+                              action.tone === 'destructive'
+                                ? 'text-destructive hover:bg-destructive/10'
+                                : 'text-muted-foreground'
+                            )}
+                          >
+                            <action.icon className='size-3.5' />
+                          </button>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+              {onCreate && query.trim() && !items.some((item) => item.label.toLowerCase() === query.trim().toLowerCase()) && (
+                <button
+                  type='button'
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => choose(option)}
-                  className={cn(
-                    'flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm select-none',
-                    index === active && 'bg-muted',
-                    isSelected && 'font-semibold',
-                    option.disabled && 'cursor-not-allowed opacity-50'
-                  )}
+                  onClick={() => {
+                    onCreate(query.trim())
+                    changeOpen(false)
+                  }}
+                  className='flex h-9 w-full items-center gap-2 rounded-md px-2.5 text-left text-sm select-none hover:bg-muted'
                 >
-                  <Check
-                    className={cn('size-4 shrink-0 text-primary', !isSelected && 'invisible')}
-                  />
-                  <span className='truncate'>{option.label}</span>
-                  {option.hint && (
-                    <span className='tabular ml-auto shrink-0 text-xs text-muted-foreground'>
-                      {option.hint}
-                    </span>
-                  )}
-                </div>
-              )
-            })
+                  <Plus className='size-4 shrink-0 text-primary' />
+                  <span className='truncate'>Create new “{query.trim()}”</span>
+                </button>
+              )}
+            </>
           )}
         </div>
       </PopoverContent>

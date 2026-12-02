@@ -293,7 +293,7 @@ export function HealthTab({ data }: { data: Student360 }) {
         <EmptyState
           icon={HeartPulse}
           title='No health record'
-          description='Allergies, conditions and medicines show here once the school records them.'
+          description='Health issues and medicines show here once the school records them.'
         />
       </Card>
     )
@@ -309,8 +309,10 @@ export function HealthTab({ data }: { data: Student360 }) {
         <DetailList
           items={[
             { label: 'Blood group', value: data.student.blood_group ?? '—' },
-            { label: 'Allergies', value: health.allergies ?? 'None recorded' },
-            { label: 'Conditions', value: health.conditions ?? 'None recorded' },
+            {
+              label: 'Health issues',
+              value: health.health_issues.length ? health.health_issues.join(', ') : 'None recorded',
+            },
             { label: 'Medicines', value: health.medications ?? 'None recorded' },
             { label: 'Last check-up', value: formatDate(health.last_checkup_on) },
           ]}

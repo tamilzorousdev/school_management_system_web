@@ -62,7 +62,6 @@ interface Draft {
   identification_marks: string
   is_specially_abled: boolean
   disability_category: string
-  disability_percentage: string
   is_adopted: boolean
   photo_file_id: number | null
   photo_url: string | null
@@ -87,7 +86,6 @@ const emptyDraft = (): Draft => ({
   identification_marks: '',
   is_specially_abled: false,
   disability_category: '',
-  disability_percentage: '',
   is_adopted: false,
   photo_file_id: null,
   photo_url: null,
@@ -220,10 +218,6 @@ function StudentForm({
         identification_marks: blank(draft.identification_marks),
         is_specially_abled: draft.is_specially_abled,
         disability_category: draft.is_specially_abled ? blank(draft.disability_category) : null,
-        disability_percentage:
-          draft.is_specially_abled && draft.disability_percentage
-            ? Number(draft.disability_percentage)
-            : null,
         is_adopted: draft.is_adopted,
         photo_file_id: draft.photo_file_id,
         ...toIdentityInput(identity),
@@ -550,7 +544,7 @@ function StudentForm({
           </label>
 
           {draft.is_specially_abled && (
-            <div className='grid gap-3 rounded-md border bg-background/50 p-3 sm:grid-cols-2'>
+            <div className='grid gap-3 rounded-md border bg-background/50 p-3'>
               <FormField id='disability_category' label='Disability Category'>
                 <Combobox
                   id='disability_category'
@@ -560,17 +554,6 @@ function StudentForm({
                   options={DISABILITY_CATEGORIES}
                   onChange={(val) => set('disability_category', val ?? '')}
                   className='sm:w-full'
-                />
-              </FormField>
-              <FormField id='disability_percentage' label='Disability Percentage (%)'>
-                <Input
-                  id='disability_percentage'
-                  type='number'
-                  min={0}
-                  max={100}
-                  placeholder='e.g. 40'
-                  value={draft.disability_percentage}
-                  onChange={(e) => set('disability_percentage', e.target.value)}
                 />
               </FormField>
             </div>

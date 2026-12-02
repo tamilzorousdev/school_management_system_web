@@ -118,7 +118,6 @@ export interface StudentInput extends IdentityInput {
   identification_marks?: string | null
   is_specially_abled?: boolean
   disability_category?: string | null
-  disability_percentage?: number | null
   is_adopted?: boolean
   admission_no?: string
   admission_date?: string
@@ -291,8 +290,10 @@ export const studentsApi = {
   get: (id: number) => api.get<StudentDetail>(`/admin/students/${id}`),
   aadhaar: (id: number) => api.get<AadhaarReveal>(`/admin/students/${id}/aadhaar`),
   create: (input: StudentInput) => api.post<StudentDetail>('/admin/students', input),
-  update: (id: number, input: Partial<StudentInput> & { status?: StudentStatus }) =>
-    api.patch<StudentDetail>(`/admin/students/${id}`, input),
+  update: (
+    id: number,
+    input: Partial<StudentInput> & { status?: StudentStatus; disability_percentage?: number | null }
+  ) => api.patch<StudentDetail>(`/admin/students/${id}`, input),
   enrollment: (
     id: number,
     input: { class_id: number; section_id: number | null; roll_no: number | null }

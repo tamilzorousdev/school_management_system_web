@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Medal } from 'lucide-react'
-import { DocumentTextIcon, EditIcon, EyeOffIcon, PaperclipIcon, PlusIcon, TrashIcon, TrophyStarIcon } from '@/components/common/icon'
+import { DocumentTextIcon, EditIcon, EyeOffIcon, PlusIcon, TrashIcon, TrophyStarIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
+import { FileSlot } from '@/features/inventory/components/asset-file-slot'
 import { FormField } from '@/components/common/form-field'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { Badge } from '@/components/ui/badge'
@@ -12,19 +13,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { useDebouncedValue } from '@/hooks/use-debounce'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
-import { filesApi, openFile } from '@/lib/files'
+import { openFile } from '@/lib/files'
 import { formatDate } from '@/lib/format'
 import {
-  CATEGORY_LABELS,
-  LEVEL_LABELS,
-  LEVEL_TONE,
+  categoryLabel,
+  levelLabel,
+  levelTone,
   optionsOf,
   PARTICIPATION_LABELS,
-  RESULT_LABELS,
-  RESULT_TONE,
-  SCOPE_LABELS,
+  resultLabel,
+  resultTone,
+  scopeLabel,
   VENUE_LABELS,
 } from '../achievement-labels'
 import { useStudentMutation } from '../api'
@@ -35,7 +37,10 @@ import {
   type AchievementCategory,
   type AchievementInput,
   type AchievementLevel,
+  type AchievementLevelOption,
+  type AchievementOption,
   type AchievementResult,
+  type AchievementResultOption,
   type EventScope,
   type Participation,
   type VenueType,
@@ -90,10 +95,10 @@ export function AchievementsTab({
               <div className='grid min-w-0 flex-1 gap-1'>
                 <span className='font-semibold'>{item.title}</span>
                 <div className='flex flex-wrap items-center gap-1.5'>
-                  <Badge tone='info'>{CATEGORY_LABELS[item.category]}</Badge>
-                  <Badge tone={LEVEL_TONE[item.level]}>{LEVEL_LABELS[item.level]} level</Badge>
-                  <Badge tone={RESULT_TONE[item.result]}>{RESULT_LABELS[item.result]}</Badge>
-                  <Badge tone='neutral'>{SCOPE_LABELS[item.event_scope]}</Badge>
+                  <Badge tone='info'>{categoryLabel(item.category)}</Badge>
+                  <Badge tone={levelTone(item.level)}>{levelLabel(item.level)} level</Badge>
+                  <Badge tone={resultTone(item.result)}>{resultLabel(item.result)}</Badge>
+                  <Badge tone='neutral'>{scopeLabel(item.event_scope)}</Badge>
                   {item.venue_type && <Badge tone='neutral'>{VENUE_LABELS[item.venue_type]}</Badge>}
                   {item.participation === 'team' && (
                     <Badge tone='neutral'>
@@ -325,47 +330,37 @@ function AchievementModal({
           />
         </FormField>
         <FormField id='achievement-category' label='Category' required>
-          <Combobox
+          <SearchOrAddPicker
             id='achievement-category'
             label='Category'
             value={draft.category}
-            placeholder='Choose category'
-            options={optionsOf(CATEGORY_LABELS)}
-            onChange={(value) => value && set('category', value as AchievementCategory)}
-            className='sm:w-full'
+            search={recordsApi.achievementCategories}
+            create={recordsApi.createAchievementCategory}
+            onChange={(name) => set('category', name as AchievementCategory)}
           />
         </FormField>
         <FormField id='achievement-level' label='Level' required>
-          <Combobox
+          <LevelPicker
             id='achievement-level'
-            label='Level'
             value={draft.level}
-            placeholder='Choose level'
-            options={optionsOf(LEVEL_LABELS)}
-            onChange={(value) => value && set('level', value as AchievementLevel)}
-            className='sm:w-full'
+            onChange={(name) => set('level', name as AchievementLevel)}
           />
         </FormField>
         <FormField id='achievement-result' label='Result' required>
-          <Combobox
+          <ResultPicker
             id='achievement-result'
-            label='Result'
             value={draft.result}
-            placeholder='Choose result'
-            options={optionsOf(RESULT_LABELS)}
-            onChange={(value) => value && set('result', value as AchievementResult)}
-            className='sm:w-full'
+            onChange={(name) => set('result', name as AchievementResult)}
           />
         </FormField>
         <FormField id='achievement-scope' label='Event' required>
-          <Combobox
+          <SearchOrAddPicker
             id='achievement-scope'
             label='Event'
             value={draft.event_scope}
-            placeholder='Choose event'
-            options={optionsOf(SCOPE_LABELS)}
-            onChange={(value) => value && set('event_scope', value as EventScope)}
-            className='sm:w-full'
+            search={recordsApi.achievementEventScopes}
+            create={recordsApi.createAchievementEventScope}
+            onChange={(name) => set('event_scope', name as EventScope)}
           />
         </FormField>
         {draft.category === 'sports' && (
@@ -455,37 +450,15 @@ function AchievementModal({
           hint='PDF or image, optional'
           error={errors.file_id}
         >
-          {file ? (
-            <div className='flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm'>
-              <span className='flex min-w-0 items-center gap-2'>
-                <PaperclipIcon className='size-4 shrink-0' />
-                <span className='truncate'>{file.name}</span>
-              </span>
-              <Button type='button' size='sm' variant='ghost' onClick={() => setFile(null)}>
-                Remove
-              </Button>
-            </div>
-          ) : (
-            <Input
-              id='achievement-file'
-              type='file'
-              accept='application/pdf,image/*'
-              disabled={uploading}
-              onChange={async (event) => {
-                const picked = event.target.files?.[0]
-                if (!picked) return
-                setUploading(true)
-                try {
-                  const uploaded = await filesApi.upload(picked, 'achievement')
-                  setFile({ id: uploaded.id, name: uploaded.name })
-                } catch (caught) {
-                  alerts.error(toApiError(caught).message)
-                } finally {
-                  setUploading(false)
-                }
-              }}
-            />
-          )}
+          <FileSlot
+            id='achievement-file'
+            purpose='achievement'
+            accept='application/pdf,image/*'
+            kind='document'
+            value={file}
+            onChange={setFile}
+            onBusyChange={setUploading}
+          />
         </FormField>
         <FormField id='achievement-visible' label='Show to parents'>
           <div className='flex h-9 items-center gap-2'>
@@ -498,6 +471,322 @@ function AchievementModal({
               {draft.visible_to_parent ? 'Parents see it and get a notification' : 'Staff only'}
             </span>
           </div>
+        </FormField>
+      </form>
+    </AppModal>
+  )
+}
+
+function SearchOrAddPicker({
+  id,
+  label,
+  value,
+  search,
+  create,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  search: (query?: string) => Promise<AchievementOption[]>
+  create: (name: string) => Promise<AchievementOption>
+  onChange: (name: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
+  const [options, setOptions] = useState<AchievementOption[]>([])
+  const [creating, setCreating] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    search(debouncedQuery || undefined).then((rows) => {
+      if (active) setOptions(rows)
+    })
+    return () => {
+      active = false
+    }
+  }, [debouncedQuery, search])
+
+  const createAndSelect = async (name: string) => {
+    setCreating(true)
+    try {
+      const option = await create(name)
+      onChange(option.name)
+      alerts.success(`“${option.name}” added`)
+    } catch (error) {
+      alerts.error(toApiError(error).message)
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const current = options.find((option) => option.name === value)
+
+  return (
+    <Combobox
+      id={id}
+      label={label}
+      placeholder={`Search or add ${label.toLowerCase()}`}
+      value={value || undefined}
+      options={[
+        ...(value && !current ? [{ value, label: value }] : []),
+        ...options.map((option) => ({ value: option.name, label: option.name })),
+      ]}
+      onChange={(next) => next && onChange(next)}
+      onSearch={setQuery}
+      onCreate={creating ? undefined : createAndSelect}
+      highlightSelected={false}
+      className='sm:w-full'
+    />
+  )
+}
+
+function LevelPicker({
+  id,
+  value,
+  onChange,
+}: {
+  id: string
+  value: string
+  onChange: (name: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
+  const [options, setOptions] = useState<AchievementLevelOption[]>([])
+  const [pendingName, setPendingName] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    recordsApi.achievementLevels(debouncedQuery || undefined).then((rows) => {
+      if (active) setOptions(rows)
+    })
+    return () => {
+      active = false
+    }
+  }, [debouncedQuery])
+
+  const current = options.find((option) => option.name === value)
+
+  return (
+    <>
+      <Combobox
+        id={id}
+        label='Level'
+        placeholder='Search or add a level'
+        value={value || undefined}
+        options={[
+          ...(value && !current ? [{ value, label: value }] : []),
+          ...options.map((option) => ({ value: option.name, label: option.name })),
+        ]}
+        onChange={(next) => next && onChange(next)}
+        onSearch={setQuery}
+        onCreate={setPendingName}
+        highlightSelected={false}
+        className='sm:w-full'
+      />
+      {pendingName && (
+        <NewLevelModal
+          name={pendingName}
+          onClose={() => setPendingName(null)}
+          onCreated={(name) => {
+            onChange(name)
+            setPendingName(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function NewLevelModal({
+  name,
+  onClose,
+  onCreated,
+}: {
+  name: string
+  onClose: () => void
+  onCreated: (name: string) => void
+}) {
+  const [points, setPoints] = useState('')
+  const [order, setOrder] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  return (
+    <AppModal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={`Add level “${name}”`}
+      description='Points feed the achievement’s score; rank places it on the leaderboard’s best-level, higher outranks lower.'
+      formId='new-level-form'
+      submitText='Add'
+      loading={saving}
+    >
+      <form
+        id='new-level-form'
+        noValidate
+        className='grid gap-4 sm:grid-cols-2'
+        onSubmit={async (event) => {
+          event.preventDefault()
+          const pointsValue = Number(points)
+          const sortOrder = Number(order)
+          if (!points || pointsValue < 1 || pointsValue > 100) {
+            setError('Enter a points value from 1 to 100')
+            return
+          }
+          if (!order || sortOrder < 1 || sortOrder > 100) {
+            setError('Enter a rank from 1 to 100')
+            return
+          }
+          setSaving(true)
+          try {
+            const option = await recordsApi.createAchievementLevel(name, pointsValue, sortOrder)
+            alerts.success(`“${option.name}” added`)
+            onCreated(option.name)
+          } catch (caught) {
+            setError(toApiError(caught).message)
+          } finally {
+            setSaving(false)
+          }
+        }}
+      >
+        <FormField id='new-level-points' label='Points' required error={error ?? undefined}>
+          <Input
+            id='new-level-points'
+            type='number'
+            min={1}
+            max={100}
+            value={points}
+            onChange={(event) => setPoints(event.target.value)}
+          />
+        </FormField>
+        <FormField id='new-level-order' label='Rank (higher outranks lower)' required>
+          <Input
+            id='new-level-order'
+            type='number'
+            min={1}
+            max={100}
+            value={order}
+            onChange={(event) => setOrder(event.target.value)}
+          />
+        </FormField>
+      </form>
+    </AppModal>
+  )
+}
+
+function ResultPicker({
+  id,
+  value,
+  onChange,
+}: {
+  id: string
+  value: string
+  onChange: (name: string) => void
+}) {
+  const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
+  const [options, setOptions] = useState<AchievementResultOption[]>([])
+  const [pendingName, setPendingName] = useState<string | null>(null)
+
+  useEffect(() => {
+    let active = true
+    recordsApi.achievementResults(debouncedQuery || undefined).then((rows) => {
+      if (active) setOptions(rows)
+    })
+    return () => {
+      active = false
+    }
+  }, [debouncedQuery])
+
+  const current = options.find((option) => option.name === value)
+
+  return (
+    <>
+      <Combobox
+        id={id}
+        label='Result'
+        placeholder='Search or add a result'
+        value={value || undefined}
+        options={[
+          ...(value && !current ? [{ value, label: value }] : []),
+          ...options.map((option) => ({ value: option.name, label: option.name })),
+        ]}
+        onChange={(next) => next && onChange(next)}
+        onSearch={setQuery}
+        onCreate={setPendingName}
+        highlightSelected={false}
+        className='sm:w-full'
+      />
+      {pendingName && (
+        <NewResultModal
+          name={pendingName}
+          onClose={() => setPendingName(null)}
+          onCreated={(name) => {
+            onChange(name)
+            setPendingName(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function NewResultModal({
+  name,
+  onClose,
+  onCreated,
+}: {
+  name: string
+  onClose: () => void
+  onCreated: (name: string) => void
+}) {
+  const [points, setPoints] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  return (
+    <AppModal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={`Add result “${name}”`}
+      description='Points multiply the level’s points to work out the final score.'
+      formId='new-result-form'
+      submitText='Add'
+      loading={saving}
+    >
+      <form
+        id='new-result-form'
+        noValidate
+        className='grid gap-4'
+        onSubmit={async (event) => {
+          event.preventDefault()
+          const pointsValue = Number(points)
+          if (!points || pointsValue < 1 || pointsValue > 20) {
+            setError('Enter a points value from 1 to 20')
+            return
+          }
+          setSaving(true)
+          try {
+            const option = await recordsApi.createAchievementResult(name, pointsValue)
+            alerts.success(`“${option.name}” added`)
+            onCreated(option.name)
+          } catch (caught) {
+            setError(toApiError(caught).message)
+          } finally {
+            setSaving(false)
+          }
+        }}
+      >
+        <FormField id='new-result-points' label='Points' required error={error ?? undefined}>
+          <Input
+            id='new-result-points'
+            type='number'
+            min={1}
+            max={20}
+            value={points}
+            onChange={(event) => setPoints(event.target.value)}
+          />
         </FormField>
       </form>
     </AppModal>

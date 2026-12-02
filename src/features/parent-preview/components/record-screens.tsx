@@ -4,11 +4,11 @@ import { useStudentResults } from '@/features/exams/api'
 import { useStudentFees } from '@/features/fees/api'
 import { INVOICE_STATUS, rupees, STUDENT_FEE_STATUS, wholeRupees } from '@/features/fees/labels'
 import {
-  CATEGORY_LABELS,
-  LEVEL_LABELS,
-  LEVEL_TONE,
-  RESULT_LABELS,
-  RESULT_TONE,
+  categoryLabel,
+  levelLabel,
+  levelTone,
+  resultLabel,
+  resultTone,
 } from '@/features/students/achievement-labels'
 import { formatDate, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -234,11 +234,11 @@ export function AchievementsScreen({ studentId }: { studentId: number }) {
                 <div className='grid min-w-0 flex-1 gap-1.5'>
                   <span className='text-sm leading-snug font-bold'>{item.title}</span>
                   <div className='flex flex-wrap gap-1'>
-                    <Badge tone={RESULT_TONE[item.result]}>
-                      {item.position ?? RESULT_LABELS[item.result]}
+                    <Badge tone={resultTone(item.result)}>
+                      {item.position ?? resultLabel(item.result)}
                     </Badge>
-                    <Badge tone={LEVEL_TONE[item.level]}>{LEVEL_LABELS[item.level]}</Badge>
-                    <Badge>{CATEGORY_LABELS[item.category]}</Badge>
+                    <Badge tone={levelTone(item.level)}>{levelLabel(item.level)}</Badge>
+                    <Badge>{categoryLabel(item.category)}</Badge>
                   </div>
                   <span className='text-xs text-muted-foreground'>
                     {formatDate(item.achieved_on)}

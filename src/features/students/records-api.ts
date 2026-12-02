@@ -31,26 +31,39 @@ export interface Vaccination {
   notes: string | null
 }
 
+export interface HealthIssue {
+  id: number
+  name: string
+  description: string | null
+}
+
+export interface StudentHealthIssue {
+  health_issue_id: number
+  name: string
+  issue_description: string | null
+  description: string | null
+}
+
 export interface Health {
   blood_group: string | null
   height_cm: number | null
   weight_kg: number | null
   bmi: number | null
-  allergies: string | null
-  conditions: string | null
+  health_issues: StudentHealthIssue[]
   medications: string | null
   vision: string | null
   doctor_name: string | null
   doctor_mobile: string | null
-  notes: string | null
   last_checkup_on: string | null
   updated_at: string | null
   vaccinations: Vaccination[]
 }
 
 export type HealthInput = Partial<
-  Omit<Health, 'blood_group' | 'bmi' | 'updated_at' | 'vaccinations'>
->
+  Omit<Health, 'blood_group' | 'bmi' | 'updated_at' | 'vaccinations' | 'health_issues'>
+> & {
+  health_issues?: { health_issue_id: number; description?: string | null }[]
+}
 
 export interface VaccinationInput {
   vaccine: string
@@ -223,14 +236,33 @@ export interface PromotionInput {
   detained_ids?: number[]
 }
 
-export type AchievementCategory =
-  'academic' | 'sports' | 'arts' | 'cultural' | 'competition' | 'leadership' | 'other'
-export type AchievementLevel =
-  'class' | 'school' | 'zone' | 'district' | 'state' | 'national' | 'international'
-export type AchievementResult = 'winner' | 'runner_up' | 'third_place' | 'participated'
-export type EventScope = 'sports_day' | 'in_school' | 'inter_school' | 'out_of_school'
+export type AchievementCategory = string
+export type AchievementLevel = string
+export type AchievementResult = string
+export type EventScope = string
 export type VenueType = 'indoor' | 'outdoor'
 export type Participation = 'individual' | 'team'
+
+export interface AchievementOption {
+  id: number
+  name: string
+  description: string | null
+}
+
+export interface AchievementLevelOption {
+  id: number
+  name: string
+  points_value: number
+  sort_order: number
+}
+
+export interface AchievementResultOption {
+  id: number
+  name: string
+  points_value: number
+  is_podium: boolean
+  is_win: boolean
+}
 
 export interface Achievement {
   id: number
@@ -305,6 +337,13 @@ export const recordsApi = {
     api.delete<{ id: number }>(`${base(id)}/documents/${documentId}`),
   health: (id: number) => api.get<Health>(`${base(id)}/health`),
   saveHealth: (id: number, input: HealthInput) => api.put<Health>(`${base(id)}/health`, input),
+  healthIssues: (search?: string) =>
+    api.get<HealthIssue[]>('/admin/health-issues', search ? { search } : undefined),
+  createHealthIssue: (name: string) =>
+    api.post<HealthIssue>('/admin/health-issues', { name }),
+  updateHealthIssue: (id: number, name: string, description?: string | null) =>
+    api.patch<HealthIssue>(`/admin/health-issues/${id}`, { name, description }),
+  removeHealthIssue: (id: number) => api.delete<null>(`/admin/health-issues/${id}`),
   addVaccination: (id: number, input: VaccinationInput) =>
     api.post<Health>(`${base(id)}/vaccinations`, input),
   updateVaccination: (id: number, vaccinationId: number, input: Partial<VaccinationInput>) =>
@@ -325,6 +364,22 @@ export const recordsApi = {
     api.patch<Achievement>(`${base(id)}/achievements/${achievementId}`, input),
   removeAchievement: (id: number, achievementId: number) =>
     api.delete<null>(`${base(id)}/achievements/${achievementId}`),
+  achievementCategories: (search?: string) =>
+    api.get<AchievementOption[]>('/admin/achievement-options/categories', search ? { search } : undefined),
+  createAchievementCategory: (name: string) =>
+    api.post<AchievementOption>('/admin/achievement-options/categories', { name }),
+  achievementEventScopes: (search?: string) =>
+    api.get<AchievementOption[]>('/admin/achievement-options/event-scopes', search ? { search } : undefined),
+  createAchievementEventScope: (name: string) =>
+    api.post<AchievementOption>('/admin/achievement-options/event-scopes', { name }),
+  achievementLevels: (search?: string) =>
+    api.get<AchievementLevelOption[]>('/admin/achievement-options/levels', search ? { search } : undefined),
+  createAchievementLevel: (name: string, points_value: number, sort_order: number) =>
+    api.post<AchievementLevelOption>('/admin/achievement-options/levels', { name, points_value, sort_order }),
+  achievementResults: (search?: string) =>
+    api.get<AchievementResultOption[]>('/admin/achievement-options/results', search ? { search } : undefined),
+  createAchievementResult: (name: string, points_value: number) =>
+    api.post<AchievementResultOption>('/admin/achievement-options/results', { name, points_value }),
   reissueCard: (id: number) => api.post<DigitalId>(`${base(id)}/id-card/reissue`),
   exit: (id: number, input: ExitInput) => api.post<TransferCertificate>(`${base(id)}/exit`, input),
   tc: (id: number) => api.get<TransferCertificate>(`${base(id)}/tc`),
@@ -409,6 +464,30 @@ export function usePromotionPreview(classId: number | null, sectionId?: number |
     queryFn: () => recordsApi.promotionPreview(classId!, sectionId),
     enabled: Boolean(classId),
     retry: false,
+    meta: { silent: true },
+  })
+}
+
+export function useAchievementCategories() {
+  return useQuery({
+    queryKey: ['achievement-categories'],
+    queryFn: () => recordsApi.achievementCategories(),
+    meta: { silent: true },
+  })
+}
+
+export function useAchievementEventScopes() {
+  return useQuery({
+    queryKey: ['achievement-event-scopes'],
+    queryFn: () => recordsApi.achievementEventScopes(),
+    meta: { silent: true },
+  })
+}
+
+export function useAchievementResults() {
+  return useQuery({
+    queryKey: ['achievement-results'],
+    queryFn: () => recordsApi.achievementResults(),
     meta: { silent: true },
   })
 }

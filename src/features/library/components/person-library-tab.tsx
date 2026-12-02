@@ -39,7 +39,7 @@ export function PersonLibraryTab({ kind, id }: { kind: 'student' | 'staff'; id: 
         <EmptyState
           icon={BookIcon}
           title='Not a library member'
-          description='Enrol them from the library members page, or scan their ID card at the issue desk.'
+          description='Enrol them from the library members page, or scan their ID card at the Circulation Desk.'
           action={
             <Button variant='outline' asChild>
               <Link to='/library' search={{ tab: 'members' }}>

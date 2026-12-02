@@ -143,7 +143,7 @@ export function CopyEditModal({ copy, onClose }: { copy: Copy; onClose: () => vo
           hint={
             editableStatus
               ? undefined
-              : `${COPY_STATUS[copy.status].label}: changes through the issue desk`
+              : `${COPY_STATUS[copy.status].label}: changes through the Circulation Desk`
           }
         >
           {editableStatus ? (

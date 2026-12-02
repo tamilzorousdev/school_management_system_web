@@ -24,15 +24,16 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { StatusPill } from '@/features/attendance/components/students-tab'
 import { useClasses, useSections } from '@/features/setup/api'
 import {
-  CATEGORY_LABELS,
-  LEVEL_LABELS,
-  LEVEL_TONE,
+  categoryLabel,
+  levelLabel,
+  levelTone,
   PARTICIPATION_LABELS,
-  RESULT_LABELS,
-  RESULT_TONE,
-  SCOPE_LABELS,
+  resultLabel,
+  resultTone,
+  scopeLabel,
   VENUE_LABELS,
 } from '@/features/students/achievement-labels'
+import { useAchievementEventScopes, useAchievementResults } from '@/features/students/records-api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { formatDate } from '@/lib/format'
@@ -106,6 +107,8 @@ export function ActivitiesPage() {
     section_id: search.section_id,
   }
   const classes = useClasses()
+  const eventScopes = useAchievementEventScopes()
+  const results = useAchievementResults()
   const sections = useSections(search.class_id, Boolean(search.class_id))
   const insights = useActivityInsights(filter)
   const leaderboard = useLeaderboard({ ...filter, limit: 25 }, search.tab === 'leaderboard')
@@ -298,7 +301,7 @@ export function ActivitiesPage() {
               value={search.result}
               options={[
                 { value: 'podium', label: 'Top 3 (won a place)' },
-                ...pairs(RESULT_LABELS),
+                ...(results.data ?? []).map((item) => ({ value: item.name, label: resultLabel(item.name) })),
               ]}
               onChange={(value) => setSearch({ result: value })}
             />
@@ -307,7 +310,10 @@ export function ActivitiesPage() {
               label='Filter by event'
               allLabel='Any event'
               value={search.event_scope}
-              options={pairs(SCOPE_LABELS)}
+              options={(eventScopes.data ?? []).map((item) => ({
+                value: item.name,
+                label: scopeLabel(item.name),
+              }))}
               onChange={(value) => setSearch({ event_scope: value })}
             />
             <FilterSelect
@@ -566,7 +572,7 @@ const leaderboardColumns: Column<LeaderboardRow>[] = [
     key: 'best',
     header: 'BEST LEVEL',
     cell: (row) => (
-      <StatusPill tone={toPillTone(LEVEL_TONE[row.best_level])} label={LEVEL_LABELS[row.best_level]} />
+      <StatusPill tone={toPillTone(levelTone(row.best_level))} label={levelLabel(row.best_level)} />
     ),
   },
 ]
@@ -583,7 +589,7 @@ const achievementColumns: Column<SchoolAchievement>[] = [
         </span>
         <span className='truncate text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
           {[
-            CATEGORY_LABELS[row.category],
+            categoryLabel(row.category),
             row.venue_type ? VENUE_LABELS[row.venue_type] : null,
             row.participation === 'team' ? (row.team_name ?? 'Team') : 'Individual',
           ]
@@ -600,9 +606,9 @@ const achievementColumns: Column<SchoolAchievement>[] = [
     cell: (row) => (
       <div className='grid justify-items-start gap-1'>
         <span className='text-[13px] leading-[18px] text-slate-700 dark:text-slate-300'>
-          {SCOPE_LABELS[row.event_scope]}
+          {scopeLabel(row.event_scope)}
         </span>
-        <StatusPill tone={toPillTone(LEVEL_TONE[row.level])} label={LEVEL_LABELS[row.level]} />
+        <StatusPill tone={toPillTone(levelTone(row.level))} label={levelLabel(row.level)} />
       </div>
     ),
   },
@@ -610,7 +616,7 @@ const achievementColumns: Column<SchoolAchievement>[] = [
     key: 'result',
     header: 'RESULT',
     cell: (row) => (
-      <StatusPill tone={toPillTone(RESULT_TONE[row.result])} label={RESULT_LABELS[row.result]} />
+      <StatusPill tone={toPillTone(resultTone(row.result))} label={resultLabel(row.result)} />
     ),
   },
   {
@@ -660,9 +666,9 @@ function AchievementCard({ row }: { row: SchoolAchievement }) {
         {row.title}
       </span>
       <div className='flex flex-wrap gap-1.5'>
-        <StatusPill tone={toPillTone(RESULT_TONE[row.result])} label={RESULT_LABELS[row.result]} />
-        <StatusPill tone={toPillTone(LEVEL_TONE[row.level])} label={LEVEL_LABELS[row.level]} />
-        <StatusPill tone='neutral' label={SCOPE_LABELS[row.event_scope]} />
+        <StatusPill tone={toPillTone(resultTone(row.result))} label={resultLabel(row.result)} />
+        <StatusPill tone={toPillTone(levelTone(row.level))} label={levelLabel(row.level)} />
+        <StatusPill tone='neutral' label={scopeLabel(row.event_scope)} />
         {row.venue_type && <StatusPill tone='neutral' label={VENUE_LABELS[row.venue_type]} />}
       </div>
       <span className='text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>

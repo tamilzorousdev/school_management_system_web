@@ -1,7 +1,7 @@
 import { Award, Crown, Medal, Trophy } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
-import { LEVEL_LABELS, LEVEL_TONE } from '@/features/students/achievement-labels'
+import { levelLabel, levelTone } from '@/features/students/achievement-labels'
 import { cn } from '@/lib/utils'
 import type { LeaderboardRow } from '../api'
 
@@ -62,7 +62,7 @@ export function ActivityPodium({
                   Rank 3
                 </span>
               )}
-              <Badge tone={LEVEL_TONE[row.best_level]}>{LEVEL_LABELS[row.best_level]}</Badge>
+              <Badge tone={levelTone(row.best_level)}>{levelLabel(row.best_level)}</Badge>
             </div>
 
             <div className='grid min-w-0 gap-0.5'>

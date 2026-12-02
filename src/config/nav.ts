@@ -386,7 +386,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: '/library',
         label: 'Library',
         description:
-          'Books and barcodes, issue and return desk, overdue follow-ups, fines and library attendance',
+          'Books and barcodes, circulation desk, overdue follow-ups, fines and library attendance',
         icon: Library,
         shortcut: 'nav.library',
         permission: 'library.view',

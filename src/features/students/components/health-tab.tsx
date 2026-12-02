@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Syringe } from 'lucide-react'
 import { CheckCircleIcon, EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
+import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
@@ -14,12 +15,14 @@ import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useDebouncedValue } from '@/hooks/use-debounce'
 import { useStudentMutation } from '../api'
 import {
   recordsApi,
   useHealth,
   type Health,
   type HealthInput,
+  type StudentHealthIssue,
   type Vaccination,
   type VaccinationInput,
 } from '../records-api'
@@ -42,7 +45,7 @@ export function HealthTab({ studentId, canManage }: { studentId: number; canMana
   if (!health.data) return <Skeleton className='h-80' />
   const data = health.data
   const empty =
-    !data.height_cm && !data.weight_kg && !data.allergies && !data.conditions && !data.medications
+    !data.height_cm && !data.weight_kg && data.health_issues.length === 0 && !data.medications
 
   return (
     <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
@@ -67,18 +70,14 @@ export function HealthTab({ studentId, canManage }: { studentId: number; canMana
             )
           }
         >
-          {(data.allergies || data.conditions) && (
+          {data.health_issues.length > 0 && (
             <div className='grid gap-1 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm'>
-              {data.allergies && (
-                <span>
-                  <span className='font-bold text-destructive'>Allergies:</span> {data.allergies}
+              {data.health_issues.map((issue) => (
+                <span key={issue.health_issue_id}>
+                  <span className='font-bold text-destructive'>{issue.name}:</span>{' '}
+                  {issue.description ?? issue.issue_description ?? 'No additional notes'}
                 </span>
-              )}
-              {data.conditions && (
-                <span>
-                  <span className='font-bold text-destructive'>Conditions:</span> {data.conditions}
-                </span>
-              )}
+              ))}
             </div>
           )}
           <Facts
@@ -88,7 +87,6 @@ export function HealthTab({ studentId, canManage }: { studentId: number; canMana
               ['Weight', data.weight_kg ? `${data.weight_kg} kg` : '—'],
               ['BMI', data.bmi ?? '—'],
               ['Medicines', data.medications ?? '—'],
-              ['Vision', data.vision ?? '—'],
               [
                 'Family doctor',
                 [data.doctor_name, data.doctor_mobile && `+91 ${data.doctor_mobile}`]
@@ -98,7 +96,6 @@ export function HealthTab({ studentId, canManage }: { studentId: number; canMana
               ['Last check-up', data.last_checkup_on ? formatDate(data.last_checkup_on) : '—'],
             ]}
           />
-          {data.notes && <p className='rounded-lg bg-muted px-3 py-2 text-sm'>{data.notes}</p>}
         </Block>
       </Card>
 
@@ -252,15 +249,12 @@ function HealthModal({
   const [draft, setDraft] = useState({
     height_cm: health.height_cm ? String(health.height_cm) : '',
     weight_kg: health.weight_kg ? String(health.weight_kg) : '',
-    allergies: health.allergies ?? '',
-    conditions: health.conditions ?? '',
     medications: health.medications ?? '',
-    vision: health.vision ?? '',
     doctor_name: health.doctor_name ?? '',
     doctor_mobile: health.doctor_mobile ?? '',
     last_checkup_on: health.last_checkup_on ?? '',
-    notes: health.notes ?? '',
   })
+  const [issues, setIssues] = useState<StudentHealthIssue[]>(health.health_issues)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const save = useStudentMutation((input: HealthInput) => recordsApi.saveHealth(studentId, input))
   const set = (field: keyof typeof draft, value: string) => {
@@ -275,7 +269,7 @@ function HealthModal({
       open
       onOpenChange={(open) => !open && onClose()}
       title='Health record'
-      description='Allergies and conditions are shown in red on the student profile.'
+      description='Health issues are shown in red on the student profile.'
       formId='health-form'
       submitText='Save'
       loading={save.isPending}
@@ -309,14 +303,14 @@ function HealthModal({
             await save.mutateAsync({
               height_cm: number(draft.height_cm),
               weight_kg: number(draft.weight_kg),
-              allergies: text(draft.allergies),
-              conditions: text(draft.conditions),
+              health_issues: issues.map((issue) => ({
+                health_issue_id: issue.health_issue_id,
+                description: issue.description,
+              })),
               medications: text(draft.medications),
-              vision: text(draft.vision),
               doctor_name: text(draft.doctor_name),
               doctor_mobile: text(draft.doctor_mobile),
               last_checkup_on: draft.last_checkup_on || null,
-              notes: text(draft.notes),
             })
             alerts.success('Health record saved')
             onClose()
@@ -345,40 +339,14 @@ function HealthModal({
             onChange={(event) => set('weight_kg', event.target.value.replace(/[^\d.]/g, ''))}
           />
         </FormField>
-        <FormField
-          id='health-allergies'
-          label='Allergies'
-          className='sm:col-span-2'
-          error={errors.allergies}
-        >
-          <Input
-            id='health-allergies'
-            placeholder='Peanuts, dust'
-            value={draft.allergies}
-            onChange={(event) => set('allergies', event.target.value)}
-          />
-        </FormField>
-        <FormField id='health-conditions' label='Conditions' error={errors.conditions}>
-          <Input
-            id='health-conditions'
-            placeholder='Mild asthma'
-            value={draft.conditions}
-            onChange={(event) => set('conditions', event.target.value)}
-          />
+        <FormField id='health-issues' label='Health issue(s)' className='sm:col-span-2'>
+          <HealthIssuePicker values={issues} onChange={setIssues} />
         </FormField>
         <FormField id='health-medications' label='Medicines' error={errors.medications}>
           <Input
             id='health-medications'
             value={draft.medications}
             onChange={(event) => set('medications', event.target.value)}
-          />
-        </FormField>
-        <FormField id='health-vision' label='Vision' error={errors.vision}>
-          <Input
-            id='health-vision'
-            placeholder='6/6'
-            value={draft.vision}
-            onChange={(event) => set('vision', event.target.value)}
           />
         </FormField>
         <FormField id='health-checkup' label='Last check-up' error={errors.last_checkup_on}>
@@ -408,16 +376,249 @@ function HealthModal({
             }
           />
         </FormField>
-        <FormField
-          id='health-notes'
-          label='Notes for teachers'
-          className='sm:col-span-2'
-          error={errors.notes}
-        >
+      </form>
+    </AppModal>
+  )
+}
+
+function HealthIssuePicker({
+  values,
+  onChange,
+}: {
+  values: StudentHealthIssue[]
+  onChange: (values: StudentHealthIssue[]) => void
+}) {
+  const [query, setQuery] = useState('')
+  const debouncedQuery = useDebouncedValue(query)
+  const [options, setOptions] = useState<{ id: number; name: string; description: string | null }[]>([])
+  const [creating, setCreating] = useState(false)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [renaming, setRenaming] = useState<{ id: number; name: string; description: string | null } | null>(null)
+  const [deleting, setDeleting] = useState<{ id: number; name: string } | null>(null)
+
+  const refresh = () => recordsApi.healthIssues(debouncedQuery || undefined).then(setOptions)
+
+  useEffect(() => {
+    let active = true
+    recordsApi.healthIssues(debouncedQuery || undefined).then((rows) => {
+      if (active) setOptions(rows)
+    })
+    return () => {
+      active = false
+    }
+  }, [debouncedQuery])
+
+  const add = (issue: { id: number; name: string; description: string | null }) => {
+    if (values.some((value) => value.health_issue_id === issue.id)) return
+    onChange([
+      ...values,
+      { health_issue_id: issue.id, name: issue.name, issue_description: issue.description, description: null },
+    ])
+  }
+
+  const createAndAdd = async (name: string) => {
+    setCreating(true)
+    try {
+      const issue = await recordsApi.createHealthIssue(name)
+      add(issue)
+      alerts.success(`“${issue.name}” added to the health issues list`)
+    } catch (error) {
+      alerts.error(toApiError(error).message)
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  return (
+    <div className='grid gap-2'>
+      <Combobox
+        id='health-issue-picker'
+        label='Health issue'
+        placeholder='Search or add a health issue'
+        options={options
+          .filter((option) => !values.some((value) => value.health_issue_id === option.id))
+          .map((option) => ({ value: String(option.id), label: option.name }))}
+        onChange={(value) => {
+          const option = options.find((item) => String(item.id) === value)
+          if (option) add(option)
+        }}
+        onSearch={setQuery}
+        onCreate={creating ? undefined : createAndAdd}
+        highlightSelected={false}
+        className='sm:w-full'
+        rowActions={[
+          {
+            label: 'Edit',
+            icon: EditIcon,
+            onClick: (option) => {
+              const issue = options.find((item) => String(item.id) === option.value)
+              if (issue) setRenaming(issue)
+            },
+          },
+          {
+            label: 'Delete',
+            icon: TrashIcon,
+            tone: 'destructive',
+            onClick: (option) => {
+              const issue = options.find((item) => String(item.id) === option.value)
+              if (issue) setDeleting(issue)
+            },
+          },
+        ]}
+      />
+      {renaming && (
+        <RenameHealthIssueModal
+          issue={renaming}
+          onClose={() => setRenaming(null)}
+          onSaved={async () => {
+            setRenaming(null)
+            await refresh()
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={`Delete ${deleting?.name ?? ''}?`}
+        description='This removes it from the shared health issues list for every school. It cannot be mapped to any student right now to be deleted.'
+        confirmText='Delete'
+        destructive
+        onConfirm={async () => {
+          if (!deleting) return
+          try {
+            await recordsApi.removeHealthIssue(deleting.id)
+            alerts.success(`${deleting.name} deleted`)
+            await refresh()
+          } catch (error) {
+            alerts.error(toApiError(error).message)
+          }
+          setDeleting(null)
+        }}
+      />
+      {values.length > 0 && (
+        <ul className='grid gap-2'>
+          {values.map((issue) => {
+            const editing = editingId === issue.health_issue_id
+            return (
+              <li key={issue.health_issue_id} className='grid gap-2 rounded-lg border p-2.5'>
+                <div className='flex flex-wrap items-center gap-2'>
+                  <Badge tone='info'>{issue.name}</Badge>
+                  {!editing && issue.description && (
+                    <span className='truncate text-sm text-muted-foreground'>{issue.description}</span>
+                  )}
+                  <span className='ml-auto flex gap-1'>
+                    <Button
+                      type='button'
+                      size='icon-sm'
+                      variant='outline'
+                      aria-label={`Edit ${issue.name}`}
+                      title='Edit'
+                      className='size-8 border border-[#EDF0EE] bg-white text-[#3C4440] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                      onClick={() => setEditingId(editing ? null : issue.health_issue_id)}
+                    >
+                      <EditIcon className='size-4 stroke-[1.75]' />
+                    </Button>
+                    <Button
+                      type='button'
+                      size='icon-sm'
+                      variant='outline'
+                      aria-label={`Delete ${issue.name}`}
+                      title='Delete'
+                      className='size-8 border border-[#FDA29B] text-[#D92D20] bg-white hover:bg-rose-50 dark:border-rose-900 dark:bg-card dark:text-rose-400 dark:hover:bg-rose-950/50'
+                      onClick={() => {
+                        onChange(values.filter((value) => value.health_issue_id !== issue.health_issue_id))
+                        if (editing) setEditingId(null)
+                      }}
+                    >
+                      <TrashIcon className='size-4 stroke-[1.75]' />
+                    </Button>
+                  </span>
+                </div>
+                {editing && (
+                  <Input
+                    autoFocus
+                    className='h-8'
+                    placeholder='Description (optional)'
+                    value={issue.description ?? ''}
+                    onChange={(event) =>
+                      onChange(
+                        values.map((value) =>
+                          value.health_issue_id === issue.health_issue_id
+                            ? { ...value, description: event.target.value || null }
+                            : value
+                        )
+                      )
+                    }
+                  />
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function RenameHealthIssueModal({
+  issue,
+  onClose,
+  onSaved,
+}: {
+  issue: { id: number; name: string; description: string | null }
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const [name, setName] = useState(issue.name)
+  const [description, setDescription] = useState(issue.description ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  return (
+    <AppModal
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={`Edit ${issue.name}`}
+      description='Changes apply everywhere this health issue is used.'
+      formId='rename-health-issue-form'
+      submitText='Save'
+      loading={saving}
+    >
+      <form
+        id='rename-health-issue-form'
+        noValidate
+        className='grid gap-4'
+        onSubmit={async (event) => {
+          event.preventDefault()
+          if (name.trim().length < 2) {
+            setError('Enter a name, at least 2 letters')
+            return
+          }
+          setSaving(true)
+          try {
+            await recordsApi.updateHealthIssue(issue.id, name.trim(), description.trim() || null)
+            alerts.success('Health issue updated')
+            onSaved()
+          } catch (caught) {
+            setError(toApiError(caught).message)
+          } finally {
+            setSaving(false)
+          }
+        }}
+      >
+        <FormField id='health-issue-name' label='Name' required error={error ?? undefined}>
           <Input
-            id='health-notes'
-            value={draft.notes}
-            onChange={(event) => set('notes', event.target.value)}
+            id='health-issue-name'
+            autoFocus
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </FormField>
+        <FormField id='health-issue-description' label='Description' hint='Optional'>
+          <Input
+            id='health-issue-description'
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
           />
         </FormField>
       </form>

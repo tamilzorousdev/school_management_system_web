@@ -26,31 +26,41 @@ import {
 
 const CATEGORIES: Record<
   BehaviourCategory,
-  { label: string; tone: BadgeTone; icon: ComponentType<{ className?: string }>; ring: string }
+  {
+    label: string
+    tone: BadgeTone
+    icon: ComponentType<{ className?: string }>
+    ring: string
+    placeholder: string
+  }
 > = {
   appreciation: {
     label: 'Appreciation',
     tone: 'success',
     icon: Award,
     ring: 'bg-success/10 text-success',
+    placeholder: 'Helped a classmate with maths',
   },
   concern: {
     label: 'Concern',
     tone: 'warning',
     icon: MessageSquareWarning,
     ring: 'bg-warning/10 text-warning',
+    placeholder: 'Struggling to focus in class',
   },
   incident: {
     label: 'Incident',
     tone: 'danger',
     icon: AlertTriangleIcon,
     ring: 'bg-destructive/10 text-destructive',
+    placeholder: 'Pushed another student during recess',
   },
   disciplinary: {
     label: 'Disciplinary',
     tone: 'danger',
     icon: Gavel,
     ring: 'bg-destructive/10 text-destructive',
+    placeholder: 'Used abusive language with a teacher',
   },
 }
 
@@ -266,7 +276,7 @@ function NoteModal({
             id='note-title'
             autoFocus
             maxLength={120}
-            placeholder='Helped a classmate with maths'
+            placeholder={CATEGORIES[draft.category].placeholder}
             value={draft.title}
             onChange={(event) => {
               setDraft({ ...draft, title: event.target.value })

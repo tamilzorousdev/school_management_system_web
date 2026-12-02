@@ -8,7 +8,7 @@ import type {
   VenueType,
 } from './records-api'
 
-export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
+const CATEGORY_KNOWN_LABELS: Record<string, string> = {
   academic: 'Academic',
   sports: 'Sports',
   arts: 'Arts',
@@ -18,7 +18,9 @@ export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   other: 'Other',
 }
 
-export const LEVEL_LABELS: Record<AchievementLevel, string> = {
+export const categoryLabel = (value: AchievementCategory) => CATEGORY_KNOWN_LABELS[value] ?? value
+
+const LEVEL_KNOWN_LABELS: Record<string, string> = {
   class: 'Class',
   school: 'School',
   zone: 'Zone',
@@ -28,7 +30,7 @@ export const LEVEL_LABELS: Record<AchievementLevel, string> = {
   international: 'International',
 }
 
-export const LEVEL_TONE: Record<AchievementLevel, BadgeTone> = {
+const LEVEL_KNOWN_TONE: Record<string, BadgeTone> = {
   class: 'neutral',
   school: 'neutral',
   zone: 'info',
@@ -38,26 +40,34 @@ export const LEVEL_TONE: Record<AchievementLevel, BadgeTone> = {
   international: 'success',
 }
 
-export const RESULT_LABELS: Record<AchievementResult, string> = {
+export const levelLabel = (value: AchievementLevel) => LEVEL_KNOWN_LABELS[value] ?? value
+export const levelTone = (value: AchievementLevel): BadgeTone => LEVEL_KNOWN_TONE[value] ?? 'neutral'
+
+const RESULT_KNOWN_LABELS: Record<string, string> = {
   winner: 'Winner',
   runner_up: 'Runner-up',
   third_place: 'Third place',
   participated: 'Took part, no win',
 }
 
-export const RESULT_TONE: Record<AchievementResult, BadgeTone> = {
+const RESULT_KNOWN_TONE: Record<string, BadgeTone> = {
   winner: 'success',
   runner_up: 'info',
   third_place: 'warning',
   participated: 'neutral',
 }
 
-export const SCOPE_LABELS: Record<EventScope, string> = {
+export const resultLabel = (value: AchievementResult) => RESULT_KNOWN_LABELS[value] ?? value
+export const resultTone = (value: AchievementResult): BadgeTone => RESULT_KNOWN_TONE[value] ?? 'neutral'
+
+const SCOPE_KNOWN_LABELS: Record<string, string> = {
   sports_day: 'Sports day',
   in_school: 'In school',
   inter_school: 'Inter-school',
   out_of_school: 'Outside school',
 }
+
+export const scopeLabel = (value: EventScope) => SCOPE_KNOWN_LABELS[value] ?? value
 
 export const VENUE_LABELS: Record<VenueType, string> = {
   indoor: 'Indoor',

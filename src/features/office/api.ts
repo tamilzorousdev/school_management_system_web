@@ -235,8 +235,7 @@ export interface StudentCounts {
 }
 
 export interface HealthBrief {
-  allergies: string | null
-  conditions: string | null
+  health_issues: string[]
   medications: string | null
   last_checkup_on: string | null
 }
