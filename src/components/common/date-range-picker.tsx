@@ -26,6 +26,7 @@ export interface DateRangePickerProps {
   className?: string
   align?: 'start' | 'center' | 'end'
   clearable?: boolean
+  size?: 'default' | 'sm'
   min?: string // 'YYYY-MM-DD'
   max?: string // 'YYYY-MM-DD'
 }
@@ -201,6 +202,7 @@ export function DateRangePicker({
   className,
   align = 'start',
   clearable = true,
+  size = 'default',
   min,
   max,
 }: DateRangePickerProps) {
@@ -541,16 +543,17 @@ export function DateRangePicker({
           disabled={disabled}
           data-slot="date-range-picker"
           className={cn(
-            'group relative flex h-9 w-full min-w-[220px] items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none sm:w-auto',
-            'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
+            'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left shadow-xs transition-colors outline-none select-none sm:w-auto sm:min-w-[220px] dark:border-border dark:bg-card',
+            'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20 dark:hover:bg-accent/40',
+            size === 'sm' ? 'h-8 text-[13px]' : 'h-9 text-sm',
             disabled && 'cursor-not-allowed opacity-50',
             className
           )}
         >
           <div className="flex items-center gap-2 truncate overflow-hidden">
-            <CalendarIcon className="size-4 shrink-0 text-[#127D48]" />
+            <CalendarIcon className={cn('shrink-0 text-[#127D48]', size === 'sm' ? 'size-3.5' : 'size-4')} />
             {displayLabel ? (
-              <span className="font-medium text-[#0F1A15]">{displayLabel}</span>
+              <span className="font-medium text-[#0F1A15] dark:text-foreground">{displayLabel}</span>
             ) : (
               <span className="text-slate-400">{placeholder}</span>
             )}

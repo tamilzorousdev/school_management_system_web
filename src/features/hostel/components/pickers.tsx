@@ -87,7 +87,8 @@ export function HostelSelect({
   invalid,
   className,
   placeholder,
-}: Omit<PickerProps, 'label' | 'initial'> & { label?: string }) {
+  size,
+}: Omit<PickerProps, 'label' | 'initial'> & { label?: string; size?: 'default' | 'sm' }) {
   const hostels = useHostels()
   const options = (hostels.data ?? []).map((hostel) => ({
     value: String(hostel.id),
@@ -105,6 +106,7 @@ export function HostelSelect({
       emptyText={hostels.isPending ? 'Loading…' : 'No hostels yet'}
       invalid={invalid}
       highlightSelected={Boolean(allLabel)}
+      size={size}
       className={cn(!allLabel && fieldClass, className)}
       onChange={(next) => onChange(next)}
     />

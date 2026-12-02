@@ -672,6 +672,31 @@ export const NAV_GROUPS: NavGroup[] = [
         shortcut: 'nav.hostelSafety',
         permission: 'hostel.view',
       },
+      {
+        to: '/hostel/reports',
+        label: 'Hostel reports',
+        description:
+          'Occupancy, attendance, leave, fees, discipline, complaints, mess and health reports',
+        icon: BarChart3,
+        shortcut: 'nav.hostelReports',
+        permission: 'hostel.reports',
+      },
+      {
+        to: '/hostel/setup',
+        label: 'Hostel setup',
+        description: 'Hostels, blocks, floors, room types, timings and optional modules',
+        icon: Settings2,
+        shortcut: 'nav.hostelSetup',
+        permission: 'hostel.view',
+      },
+      {
+        to: '/hostel/audit',
+        label: 'Hostel audit log',
+        description: 'Who admitted, moved, billed or checked out whom',
+        icon: ScrollText,
+        shortcut: 'nav.hostelAudit',
+        permission: 'hostel.view',
+      },
     ],
   },
   {

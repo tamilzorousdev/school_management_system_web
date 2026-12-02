@@ -4,11 +4,10 @@ import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
 import { useAttendanceReport, type AttendanceResident, type ReportParams } from '../api-reports'
 import { ROLL_SLOT } from '../labels'
-import { percent, shortDate } from './report-helpers'
+import { percent } from './report-helpers'
 import {
   BarList,
   CardFacts,
-  ColumnChart,
   ReportFrame,
   ResidentCell,
   Section,
@@ -77,24 +76,6 @@ export function AttendanceReportView({ params }: { params: ReportParams }) {
                 tone='neutral'
               />
             </StatGrid>
-
-            <Section
-              title='Present % by day'
-              description='Days with at least one roll call; hover a bar for the numbers'
-            >
-              <ColumnChart
-                label='Present percent by day'
-                tone='success'
-                max={100}
-                empty='No roll call in this period.'
-                points={data.days.map((day) => ({
-                  key: day.date,
-                  label: shortDate(day.date),
-                  value: day.present_percent ?? 0,
-                  display: `${percent(day.present_percent)} · ${day.absent} absent · ${day.roll_calls} roll calls`,
-                }))}
-              />
-            </Section>
 
             <div className='grid gap-6 lg:grid-cols-2'>
               <Section title='By slot' description='Present % per roll call slot'>

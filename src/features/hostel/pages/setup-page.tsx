@@ -5,7 +5,6 @@ import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { can, useMe } from '@/features/auth/api'
-import { HostelTabs } from '../components/hostel-tabs'
 import { SetupHostels } from '../components/setup-hostels'
 import { SetupRoomTypes } from '../components/setup-room-types'
 import { SetupSettings } from '../components/setup-settings'
@@ -41,7 +40,6 @@ export function HostelSetupPage() {
         title='Hostel setup'
         description='Hostels, blocks and floors, room types, daily timings and the optional modules.'
       />
-      <HostelTabs active='/hostel/setup' />
 
       <PageTabs<SetupTab>
         label='Setup sections'

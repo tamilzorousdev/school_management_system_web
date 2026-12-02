@@ -41,7 +41,7 @@ export const REPORT_META: Record<
   },
   attendance: {
     label: 'Roll call',
-    description: 'Present %, slots, daily trend and absentees',
+    description: 'Present %, slots and absentees',
     icon: ListIcon,
   },
   leaves: {

@@ -18,7 +18,7 @@ import { nowTime, todayIso } from '../components/leave-helpers'
 import { MessFeedbackView } from '../components/mess-feedback'
 import { mealAt, MEAL_OPTIONS } from '../components/mess-helpers'
 import { MessMenuEditor, MessOverrides } from '../components/mess-menu'
-import { MessDayMenu, MessHeadcountCard } from '../components/mess-today'
+import { MessAttendanceView, MessDayMenu, MessHeadcountCard } from '../components/mess-today'
 import { HostelSelect } from '../components/pickers'
 import type { MessSearch } from '../search-life'
 
@@ -80,6 +80,9 @@ function MessBody() {
   const queryClient = useQueryClient()
   const me = useMe().data
   const canEdit = can(me, 'hostel.mess')
+  const isAdmin = Boolean(
+    me?.roles.some((r) => r.code === 'ADMIN' || r.code === 'SUPER_ADMIN' || r.code === 'PRINCIPAL')
+  )
   const hostels = useHostels()
   const tab: Tab = search.tab
   const today = todayIso()
@@ -158,10 +161,29 @@ function MessBody() {
             />
           </Card>
           {hostelId ? (
-            <div className='grid items-start gap-4 lg:grid-cols-2'>
-              <MessHeadcountCard hostelId={hostelId} date={date} meal={meal} />
-              <MessDayMenu hostelId={hostelId} date={date} meal={meal} />
-            </div>
+            isAdmin ? (
+              <div className='grid items-start gap-4 lg:grid-cols-2'>
+                <MessHeadcountCard hostelId={hostelId} date={date} meal={meal} />
+                <MessDayMenu hostelId={hostelId} date={date} meal={meal} />
+              </div>
+            ) : (
+              <div className='grid items-start gap-4 lg:grid-cols-3'>
+                <div className='grid gap-4'>
+                  <MessHeadcountCard hostelId={hostelId} date={date} meal={meal} />
+                  <MessDayMenu hostelId={hostelId} date={date} meal={meal} />
+                </div>
+                <div className='lg:col-span-2'>
+                  <MessAttendanceView
+                    key={`${hostelId}-${date}-${meal}`}
+                    hostelId={hostelId}
+                    date={date}
+                    meal={meal}
+                    today={today}
+                    canMark={canEdit}
+                  />
+                </div>
+              </div>
+            )
           ) : (
             <Skeleton className='h-64' />
           )}

@@ -1,4 +1,5 @@
-import { BedSingle, Hospital, NotebookPen, Pill } from 'lucide-react'
+import { BedSingle, Pill } from 'lucide-react'
+import { EditIcon, MedicalPlusIcon } from '@/components/common/icon'
 import { StatCard } from '@/components/common/display'
 import { useHealthReport, type ReportParams } from '../api-reports'
 import { HEALTH_KIND } from './health-helpers'
@@ -16,13 +17,13 @@ export function HealthReportView({ params }: { params: ReportParams }) {
               label='Health logs'
               value={data.total_logs}
               hint='Illness, injury, check-ups and rest'
-              icon={NotebookPen}
+              icon={EditIcon}
             />
             <StatCard
               label='Hospital visits'
               value={data.hospital_visits}
               hint='Taken to a hospital or clinic'
-              icon={Hospital}
+              icon={MedicalPlusIcon}
               tone={data.hospital_visits > 0 ? 'warning' : 'neutral'}
             />
             <StatCard

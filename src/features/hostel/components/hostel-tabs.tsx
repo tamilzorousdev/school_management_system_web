@@ -1,13 +1,11 @@
 import { type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import { BedDouble, DoorClosed, Gavel, ScrollText, Siren } from 'lucide-react'
+import { BedDouble, DoorClosed, Gavel, Siren } from 'lucide-react'
 import {
-  ChartBarIcon,
   ListIcon,
   LogOutIcon,
   OpenDoorPanelIcon,
   RupeeCircleIcon,
-  SettingsSlidersIcon,
   UsersIcon,
   WrenchToolsIcon,
 } from '@/components/common/icon'
@@ -24,10 +22,7 @@ export type HostelPath =
   | '/hostel/fees'
   | '/hostel/discipline'
   | '/hostel/complaints'
-  | '/hostel/setup'
-  | '/hostel/audit'
   | '/hostel/safety'
-  | '/hostel/reports'
 
 const LINKS: {
   to: HostelPath
@@ -46,15 +41,6 @@ const LINKS: {
   { to: '/hostel/discipline', label: 'Discipline', icon: Gavel, search: { page: 1 } },
   { to: '/hostel/complaints', label: 'Complaints', icon: WrenchToolsIcon, search: { page: 1 } },
   { to: '/hostel/safety', label: 'Safety', icon: Siren, search: { page: 1 } },
-  {
-    to: '/hostel/reports',
-    label: 'Reports',
-    icon: ChartBarIcon,
-    search: {},
-    permission: 'hostel.reports',
-  },
-  { to: '/hostel/setup', label: 'Setup', icon: SettingsSlidersIcon, search: {} },
-  { to: '/hostel/audit', label: 'Audit log', icon: ScrollText, search: { page: 1 } },
 ]
 
 export function HostelTabs({ active }: { active: HostelPath }) {
