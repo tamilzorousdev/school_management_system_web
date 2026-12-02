@@ -9,7 +9,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { alerts } from '@/lib/alerts'
 import { hostelApi, useHostelMutation, type AdmissionDetail, type AdmissionInput } from '../api'
 import { DIET, labelOptions } from '../labels'
-import { HostelSelect, StudentPicker, VacantBedSelect } from './pickers'
+import { HostelSelect, HostelStudentPicker, VacantBedSelect } from './pickers'
 import {
   applyApiError,
   nullIfEmpty,
@@ -164,7 +164,7 @@ function AdmitForm({
             control={control}
             name='student_id'
             render={({ field }) => (
-              <StudentPicker
+              <HostelStudentPicker
                 id='admit-student'
                 label='Student'
                 value={field.value || undefined}

@@ -83,7 +83,7 @@ function InspectionBody({ inspection }: { inspection: InspectionDetail }) {
             value: inspection.cleanliness ? `${inspection.cleanliness} of 5` : 'Not rated',
           },
           { label: 'Room', value: placeLine([inspection.room_no, inspection.block_name]) },
-          ...(inspection.notes ? [{ label: 'Notes', value: inspection.notes }] : []),
+          ...(inspection.notes ? [{ label: 'Remarks', value: inspection.notes }] : []),
         ]}
       />
 

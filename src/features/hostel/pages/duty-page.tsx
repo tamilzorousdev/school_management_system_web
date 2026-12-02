@@ -2,7 +2,7 @@ import { type ComponentType } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { MoonStar, Repeat2, Sun } from 'lucide-react'
-import { CalendarIcon, ChartBarIcon, ClockIcon } from '@/components/common/icon'
+import { CalendarIcon, ClockIcon } from '@/components/common/icon'
 import { EmptyState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
@@ -11,7 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { can, useMe } from '@/features/auth/api'
 import { useHostelModules, useHostels } from '../api'
 import { dutyKeys } from '../api-duty'
-import { DutyReportTab } from '../components/duty-report'
 import { DutyRosterTab } from '../components/duty-roster'
 import { DutyRoundsTab } from '../components/duty-rounds'
 import { DutyShiftsTab } from '../components/duty-shifts'
@@ -31,7 +30,6 @@ const TABS: { value: Tab; label: string; icon: ComponentType<{ className?: strin
   { value: 'shifts', label: 'Shifts', icon: ClockIcon },
   { value: 'swaps', label: 'Swaps', icon: Repeat2 },
   { value: 'rounds', label: 'Night rounds', icon: MoonStar },
-  { value: 'report', label: 'Report', icon: ChartBarIcon },
 ]
 
 export function DutyPage() {
@@ -115,15 +113,6 @@ export function DutyPage() {
           hostelId={search.hostel_id}
           date={search.date}
           onDateChange={(date) => setSearch({ date })}
-        />
-      )
-    if (search.tab === 'report')
-      return (
-        <DutyReportTab
-          hostelId={search.hostel_id}
-          from={search.from}
-          to={search.to}
-          onRangeChange={(range) => setSearch(range)}
         />
       )
     return <DutyTodayTab hostelId={search.hostel_id} canManage={canManage} />

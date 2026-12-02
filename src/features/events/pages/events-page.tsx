@@ -26,7 +26,13 @@ import { today } from '@/features/attendance/labels'
 import { can, useMe } from '@/features/auth/api'
 import { useClasses, useHolidays } from '@/features/setup/api'
 import { datesBetween, dayTitle, monthRange } from '@/lib/calendar'
-import { useEventInsights, useEvents, type EventStatus, type SchoolEvent } from '../api'
+import {
+  useEventInsights,
+  useEvents,
+  type EventStatus,
+  type RsvpCounts,
+  type SchoolEvent,
+} from '../api'
 import { EventFormModal } from '../components/event-form-modal'
 import { EventSheet } from '../components/event-sheet'
 import { EVENT_STATUS, eventTime } from '../labels'
@@ -216,7 +222,7 @@ export function EventsPage() {
       key: 'replies',
       header: 'REPLIES',
       hideBelow: 'lg',
-      cell: (row) => (row.rsvp_required ? <ReplyBar event={row} /> : <NoReply />),
+      cell: (row) => (row.rsvp_required ? <Replies event={row} /> : <NoReply />),
     },
     {
       key: 'status',
@@ -423,7 +429,7 @@ export function EventsPage() {
                 <span className='text-[12px] leading-[16px] break-words text-slate-500 dark:text-slate-400'>
                   {[row.venue, row.audience_label].filter(Boolean).join(' · ')}
                 </span>
-                {row.rsvp_required && <ReplyBar event={row} />}
+                {row.rsvp_required && <Replies event={row} />}
               </div>
             )}
             pagination={{
@@ -461,15 +467,30 @@ function NoReply() {
   return <span className='text-sm text-muted-foreground'>No reply asked</span>
 }
 
-function ReplyBar({ event }: { event: SchoolEvent }) {
-  const { invited, attending, maybe, not_attending, no_response } = event.counts
+function Replies({ event }: { event: SchoolEvent }) {
+  if (!event.staff_counts) return <ReplyBar counts={event.counts} />
+  return (
+    <span className='grid gap-2'>
+      <ReplyBar counts={event.counts} label='Parents' />
+      <ReplyBar counts={event.staff_counts} label='Staff' />
+    </span>
+  )
+}
+
+function ReplyBar({ counts, label }: { counts: RsvpCounts; label?: string }) {
+  const { invited, attending, maybe, not_attending, no_response } = counts
   const width = (value: number) => `${invited ? (value / invited) * 100 : 0}%`
   return (
     <span className='grid min-w-40 gap-1'>
+      {label && (
+        <span className='text-[11px] font-bold tracking-wider text-muted-foreground uppercase'>
+          {label}
+        </span>
+      )}
       <span
         className='flex h-2 overflow-hidden rounded-full bg-muted'
         role='img'
-        aria-label={`${attending} attending, ${maybe} maybe, ${not_attending} not attending, ${no_response} no reply`}
+        aria-label={`${label ? `${label}: ` : ''}${attending} attending, ${maybe} maybe, ${not_attending} not attending, ${no_response} no reply`}
       >
         <span className='bg-success' style={{ width: width(attending) }} />
         <span className='bg-warning' style={{ width: width(maybe) }} />

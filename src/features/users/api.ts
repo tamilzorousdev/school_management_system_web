@@ -55,6 +55,7 @@ export interface UserListParams {
   status?: UserStatus
   never_signed_in?: boolean
   language?: Language
+  gender?: 'male' | 'female'
   sort?: string
   order?: 'asc' | 'desc'
 }

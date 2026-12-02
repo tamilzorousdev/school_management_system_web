@@ -311,11 +311,6 @@ function StatusCell({ entry, pending }: { entry: RollEntry; pending?: RollStatus
       ) : (
         <Badge tone='neutral'>Not marked</Badge>
       )}
-      {!entry.status && entry.suggested_status && (
-        <span className='text-xs text-muted-foreground'>
-          Out on a pass: {ROLL_STATUS[entry.suggested_status].label.toLowerCase()}
-        </span>
-      )}
       {pending && pending !== entry.status && <Badge tone='warning'>Not saved</Badge>}
     </div>
   )
@@ -418,10 +413,7 @@ function FinishModal({
             screen.
           </p>
         </div>
-        <InfoNote>
-          Students out on an approved pass stay marked as on leave or outing, whatever you pick.
-          {value === 'absent' && ' Parents of students marked absent get an alert.'}
-        </InfoNote>
+        {value === 'absent' && <InfoNote>Parents of students marked absent get an alert.</InfoNote>}
         {unsaved > 0 && (
           <InfoNote tone='warning'>
             Your {unsaved} unsaved {unsaved === 1 ? 'mark is' : 'marks are'} saved first.

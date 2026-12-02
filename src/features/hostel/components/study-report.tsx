@@ -30,8 +30,8 @@ export function StudyReportTab({
     page: search.page,
     limit: LIMIT,
     search: search.search,
-    sort: search.sort,
-    order: search.order,
+    sort: search.sort ?? 'class',
+    order: search.order ?? 'asc',
     hostel_id: search.hostel_id,
     from: start,
     to: end,
@@ -44,6 +44,17 @@ export function StudyReportTab({
       header: 'STUDENT',
       sortKey: 'name',
       cell: (row) => <StudentLink row={row} />,
+    },
+    {
+      key: 'class',
+      header: 'CLASS',
+      sortKey: 'class',
+      hideBelow: 'lg',
+      cell: (row) => (
+        <span className='text-sm'>
+          {[row.student.class_name, row.student.section_name].filter(Boolean).join(' ') || '—'}
+        </span>
+      ),
     },
     {
       key: 'hostel',
@@ -117,7 +128,7 @@ export function StudyReportTab({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Search name or admission number'
           label='Search residents'
-                  compact
+          compact
           showShortcut={false}
         />
         <DatePicker
@@ -146,7 +157,7 @@ export function StudyReportTab({
         loading={report.isFetching}
         error={report.isError ? report.error.message : null}
         onRetry={() => report.refetch()}
-        sort={{ sort: search.sort ?? 'name', order: search.order ?? 'desc' }}
+        sort={{ sort: search.sort ?? 'class', order: search.order ?? 'asc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
           icon: filtered ? CircleOff : ChartBarIcon,

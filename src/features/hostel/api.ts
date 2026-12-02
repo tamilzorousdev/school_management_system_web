@@ -1169,6 +1169,7 @@ export const hostelApi = {
     api.post<AdmissionDetail>(`${BASE}/admissions/${id}/vacate`, input),
   startCheckout: (id: number, input: CheckoutStartInput) =>
     api.post<Checkout>(`${BASE}/admissions/${id}/checkout`, input),
+  searchStudents: (search?: string) => api.get<StudentPick[]>(`${BASE}/students`, { search }),
   studentHostel: (studentId: number) => api.get<StudentHostel>(`${BASE}/students/${studentId}`),
   checkouts: (params: CheckoutListParams) =>
     api.get<Paginated<Checkout>>(`${BASE}/checkouts`, { ...params }),

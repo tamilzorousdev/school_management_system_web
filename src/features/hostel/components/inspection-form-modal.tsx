@@ -431,7 +431,12 @@ function InspectionForm({
         </ul>
       </div>
 
-      <FormField id='inspection-notes' label='Notes' error={errors.notes?.message} hint='Optional'>
+      <FormField
+        id='inspection-notes'
+        label='Remarks'
+        error={errors.notes?.message}
+        hint='Optional'
+      >
         <Textarea
           id='inspection-notes'
           rows={2}

@@ -43,3 +43,9 @@ export const floorLevelLabel = (level: number) =>
 
 export const bedsLine = (occupied: number, total: number) =>
   `${occupied}/${total} bed${total === 1 ? '' : 's'} in use`
+
+export function wardenGenderFor(hostelGender?: string): 'male' | 'female' | undefined {
+  if (hostelGender === 'boys') return 'male'
+  if (hostelGender === 'girls') return 'female'
+  return undefined
+}

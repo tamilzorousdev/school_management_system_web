@@ -59,6 +59,7 @@ export const ASSET_EVENT_KINDS = [
   'condition_changed',
   'audited',
   'marked_lost',
+  'reported_lost',
   'found',
   'disposal_requested',
   'disposed',
@@ -286,6 +287,8 @@ export interface CurrentAllocation {
   expected_return_on: string | null
   acknowledged_at: string | null
   overdue: boolean
+  lost_reported_at: string | null
+  lost_report_note: string | null
 }
 
 export interface Asset {
@@ -335,6 +338,7 @@ export interface AssetParams extends ListParams {
   vendor_id?: number
   warranty?: WarrantyState
   funding_source?: FundingSource
+  reported_lost?: boolean
 }
 
 export interface AssetInsights {
@@ -349,6 +353,7 @@ export interface AssetInsights {
   warranty_expiring: number
   overdue_returns: number
   unacknowledged: number
+  reported_lost: number
 }
 
 export interface AssetInput {
@@ -439,6 +444,8 @@ export interface Allocation {
   allocated_by: string | null
   returned_by: string | null
   remarks: string | null
+  lost_reported_at: string | null
+  lost_report_note: string | null
 }
 
 export interface AllocationParams extends ListParams {
@@ -1097,6 +1104,7 @@ export const inventoryApi = {
   assetHistory: (id: number) => api.get<AssetEvent[]>(`${B}/assets/${id}/history`),
   markLost: (id: number, note: string) => api.post<Asset>(`${B}/assets/${id}/lost`, { note }),
   markFound: (id: number) => api.post<Asset>(`${B}/assets/${id}/found`),
+  clearLostReport: (id: number) => api.post<Asset>(`${B}/assets/${id}/lost-report/clear`),
 
   allocate: (input: AllocateInput) => api.post<Allocation[]>(`${B}/allocations`, input),
   returnAssets: (input: ReturnInput) => api.post<Allocation[]>(`${B}/allocations/return`, input),

@@ -7,6 +7,7 @@ export interface ComboboxOption {
   value: string
   label: string
   hint?: string
+  disabled?: boolean
 }
 
 interface ComboboxProps {
@@ -80,6 +81,7 @@ export function Combobox({
   }
 
   const choose = (option: ComboboxOption) => {
+    if (option.disabled) return
     onChange(option.value || undefined)
     changeOpen(false)
   }
@@ -115,11 +117,12 @@ export function Combobox({
           aria-controls={listId}
           aria-invalid={invalid || undefined}
           className={cn(
-            'flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-slate-900 shadow-xs transition-[color,box-shadow,border-color] outline-none sm:w-48 dark:bg-card dark:border-border dark:text-foreground',
+            'flex w-full min-w-0 items-center justify-between gap-2 rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-slate-900 shadow-xs transition-[color,box-shadow,border-color] outline-none sm:w-48 dark:border-border dark:bg-card dark:text-foreground',
             size === 'sm' ? 'h-8 text-[13px]' : 'h-9 text-sm',
             'focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20',
             open && 'border-[#127D48] ring-2 ring-[#127D48]/20 dark:border-[#127D48]',
-            invalid && 'border-[#D92D20] focus-visible:border-[#D92D20] focus-visible:ring-[#D92D20]/20',
+            invalid &&
+              'border-[#D92D20] focus-visible:border-[#D92D20] focus-visible:ring-[#D92D20]/20',
             highlightSelected && selected && 'border-primary/50 text-primary',
             className
           )}
@@ -183,13 +186,15 @@ export function Combobox({
                   data-index={index}
                   role='option'
                   aria-selected={isSelected}
+                  aria-disabled={option.disabled || undefined}
                   onMouseMove={() => setActive(index)}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => choose(option)}
                   className={cn(
                     'flex h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm select-none',
                     index === active && 'bg-muted',
-                    isSelected && 'font-semibold'
+                    isSelected && 'font-semibold',
+                    option.disabled && 'cursor-not-allowed opacity-50'
                   )}
                 >
                   <Check

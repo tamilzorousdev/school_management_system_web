@@ -17,6 +17,7 @@ interface DecisionModalProps {
   submitText?: string
   noteLabel?: string
   placeholder?: string
+  initialNote?: string
   loading?: boolean
   onSubmit: (note: string | null) => Promise<void>
 }
@@ -30,6 +31,7 @@ export function DecisionModal({
   submitText,
   noteLabel,
   placeholder,
+  initialNote,
   loading,
   onSubmit,
 }: DecisionModalProps) {
@@ -51,6 +53,7 @@ export function DecisionModal({
           required={mode !== 'approve'}
           label={noteLabel ?? (mode === 'approve' ? 'Note (optional)' : 'Reason')}
           placeholder={placeholder}
+          initialNote={initialNote}
           onSubmit={onSubmit}
         />
       )}
@@ -62,14 +65,16 @@ function DecisionForm({
   required,
   label,
   placeholder,
+  initialNote,
   onSubmit,
 }: {
   required: boolean
   label: string
   placeholder?: string
+  initialNote?: string
   onSubmit: (note: string | null) => Promise<void>
 }) {
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(initialNote ?? '')
   const [error, setError] = useState<string | null>(null)
 
   const submit = async (event: FormEvent) => {

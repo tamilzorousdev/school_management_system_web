@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Layers } from 'lucide-react'
-import { BuildingIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
+import {
+  BuildingIcon,
+  EditIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@/components/common/icon'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
@@ -42,6 +48,7 @@ import {
   CODE_PATTERN,
   floorLevelLabel,
   intInRange,
+  wardenGenderFor,
 } from './setup-helpers'
 
 const BLOCK_FORM_ID = 'hostel-block-form'
@@ -344,6 +351,10 @@ function BlockFormModal({
   block: Block | null
   onOpenChange: (open: boolean) => void
 }) {
+  const hostels = useHostels()
+  const hostelGender = hostels.data?.find(
+    (item) => item.id === (block?.hostel_id ?? hostelId)
+  )?.gender
   const save = useHostelMutation((input: BlockInput) =>
     block ? hostelApi.updateBlock(block.id, input) : hostelApi.createBlock(input)
   )
@@ -361,6 +372,7 @@ function BlockFormModal({
         <BlockForm
           key={block?.id ?? 'new'}
           block={block}
+          gender={wardenGenderFor(hostelGender)}
           onSubmit={async (values) => {
             const hostel = block?.hostel_id ?? hostelId
             if (!hostel) return
@@ -376,9 +388,11 @@ function BlockFormModal({
 
 function BlockForm({
   block,
+  gender,
   onSubmit,
 }: {
   block: Block | null
+  gender?: 'male' | 'female'
   onSubmit: (input: Omit<BlockInput, 'hostel_id'>) => Promise<void>
 }) {
   const {
@@ -408,6 +422,7 @@ function BlockForm({
     } catch (error) {
       applyApiError(error, setError, ['name', 'code', 'sort_order', 'incharge_user_id'], {
         HOSTEL_BLOCK_CODE_TAKEN: 'code',
+        HOSTEL_WARDEN_GENDER_MISMATCH: 'incharge_user_id',
       })
     }
   })
@@ -450,6 +465,7 @@ function BlockForm({
             render={({ field }) => (
               <WardenPicker
                 id='block-incharge'
+                gender={gender}
                 label='In charge'
                 value={field.value}
                 invalid={Boolean(errors.incharge_user_id)}

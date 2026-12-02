@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { DoorOpen } from 'lucide-react'
-import { AlertCircleIcon, DownloadIcon, PlusIcon } from '@/components/common/icon'
+import { AlertCircleIcon, CheckIcon, DownloadIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { can, useMe } from '@/features/auth/api'
 import { useClasses } from '@/features/setup/api'
 import { DateRangeInputs } from '@/features/maintenance/components/shared'
 import { alerts } from '@/lib/alerts'
@@ -15,6 +17,7 @@ import { useDetail } from '../helpers'
 import {
   CHECK_METHOD_OPTIONS,
   EMERGENCY_OPTIONS,
+  OVERDUE_OPTIONS,
   PASS_SOURCE,
   PASS_SOURCE_OPTIONS,
   PASS_STATUS_OPTIONS,
@@ -22,6 +25,7 @@ import {
 import type { GateSearch, GateTabProps } from '../search'
 import { GateDetail } from './gate-detail'
 import { PassFormModal } from './pass-form-modal'
+import { ReturnPassDialog } from './return-pass-dialog'
 import { PassBadges, PassStatusBadge, PersonCell, StudentCell } from './shared'
 
 const LIMIT = 20
@@ -40,6 +44,8 @@ export function PassesTab({
   const detail = useDetail()
   const classes = useClasses()
   const [downloading, setDownloading] = useState(false)
+  const [returning, setReturning] = useState<GatePass | null>(null)
+  const canOperate = can(useMe().data, 'gate.operate')
   const sort = SORTS.find((item) => item === search.sort)
   const filters: Omit<PassListParams, 'page' | 'limit'> = {
     search: search.search,
@@ -51,6 +57,7 @@ export function PassesTab({
     source: search.source,
     method: search.method,
     emergency: search.emergency,
+    overdue: search.overdue,
     class_id: search.class_id,
     section_id: search.section_id,
   }
@@ -148,6 +155,31 @@ export function PassesTab({
           <span className='text-slate-400'>—</span>
         ),
     },
+    {
+      key: 'returned_at',
+      header: 'RETURNED',
+      hideBelow: 'lg',
+      cell: (pass) => <ReturnedCell pass={pass} />,
+    },
+    {
+      key: 'actions',
+      header: '',
+      align: 'right',
+      cell: (pass) =>
+        canOperate && pass.status === 'released' ? (
+          <Button
+            variant='outline'
+            size='sm'
+            onClick={(event) => {
+              event.stopPropagation()
+              setReturning(pass)
+            }}
+          >
+            <CheckIcon />
+            Mark returned
+          </Button>
+        ) : null,
+    },
   ]
 
   const filtered = Boolean(
@@ -158,6 +190,7 @@ export function PassesTab({
     search.source ||
     search.method ||
     search.emergency !== undefined ||
+    search.overdue !== undefined ||
     search.class_id ||
     search.section_id
   )
@@ -185,6 +218,14 @@ export function PassesTab({
             value={search.status}
             options={PASS_STATUS_OPTIONS}
             onChange={(value) => setSearch({ status: value as GateSearch['status'] })}
+          />
+          <FilterSelect
+            id='pass-overdue-filter'
+            label='Filter by overdue'
+            allLabel='Overdue or not'
+            value={search.overdue ? 'true' : undefined}
+            options={OVERDUE_OPTIONS}
+            onChange={(value) => setSearch({ overdue: value ? true : undefined })}
           />
           <FilterSelect
             id='pass-emergency-filter'
@@ -273,6 +314,21 @@ export function PassesTab({
                 {formatDate(pass.pass_date)} · {pass.from_time} – {pass.until_time}
               </span>
               <PassBadges pass={pass} />
+              {(pass.returned_at || pass.is_overdue) && <ReturnedCell pass={pass} />}
+              {canOperate && pass.status === 'released' && (
+                <Button
+                  variant='outline'
+                  size='sm'
+                  className='justify-self-start'
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setReturning(pass)
+                  }}
+                >
+                  <CheckIcon />
+                  Mark returned
+                </Button>
+              )}
             </div>
           )}
           pagination={{
@@ -289,6 +345,7 @@ export function PassesTab({
         onOpenChange={onAddingChange}
         onCreated={(pass) => detail.show({ kind: 'pass', id: pass.id })}
       />
+      <ReturnPassDialog pass={returning} onOpenChange={(open) => !open && setReturning(null)} />
       <GateDetail
         target={detail.target}
         open={detail.open}
@@ -298,4 +355,32 @@ export function PassesTab({
       />
     </>
   )
+}
+
+function ReturnedCell({ pass }: { pass: GatePass }) {
+  if (pass.returned_at)
+    return (
+      <div className='grid'>
+        <span className='tabular text-[13px] leading-[18px] text-slate-800 dark:text-slate-200'>
+          {formatDateTime(pass.returned_at)}
+        </span>
+        {pass.returned_by && (
+          <span className='text-[11.5px] leading-[16px] text-slate-400 dark:text-slate-500'>
+            {pass.returned_by.name}
+          </span>
+        )}
+      </div>
+    )
+  if (pass.is_overdue)
+    return (
+      <span className='grid justify-items-start gap-0.5'>
+        <Badge tone='danger'>Overdue</Badge>
+        {pass.expected_return_at && (
+          <span className='tabular text-[11.5px] text-muted-foreground'>
+            Due {formatDateTime(pass.expected_return_at)}
+          </span>
+        )}
+      </span>
+    )
+  return <span className='text-slate-400'>—</span>
 }

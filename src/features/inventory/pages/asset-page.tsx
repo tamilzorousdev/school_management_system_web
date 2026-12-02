@@ -1,6 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, ArrowRightLeft, HandHelping, History, ImageOff, SearchCheck, SearchX, ShieldOff, Undo2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  HandHelping,
+  History,
+  ImageOff,
+  PackageSearch,
+  SearchCheck,
+  SearchX,
+  ShieldOff,
+  Undo2,
+} from 'lucide-react'
 import { CalendarIcon, ChevronDownIcon, DocumentTextIcon, EditIcon, InfoCircleIcon, PlusIcon, PrinterIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, EmptyState, ErrorState } from '@/components/common/display'
@@ -73,6 +84,7 @@ type Dialog =
   | 'ticket'
   | 'lost'
   | 'found'
+  | 'not_lost'
   | 'dispose'
   | 'delete'
   | 'schedule'
@@ -163,6 +175,7 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const markLost = useInventoryMutation((note: string) => inventoryApi.markLost(asset.id, note))
   const markFound = useInventoryMutation(() => inventoryApi.markFound(asset.id))
+  const clearLostReport = useInventoryMutation(() => inventoryApi.clearLostReport(asset.id))
   const remove = useInventoryMutation(() => inventoryApi.removeAsset(asset.id))
   const picked: PickedAsset = {
     id: asset.id,
@@ -175,6 +188,7 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
   const printLabel = () =>
     openInventoryFile(inventoryFiles.labels, inventoryFiles.labelsParams({ asset_ids: [asset.id] }))
 
+  const report = asset.current_allocation?.lost_reported_at ? asset.current_allocation : null
   const primary =
     asset.status === 'in_store'
       ? { label: 'Allocate', icon: HandHelping, dialog: 'allocate' as const }
@@ -217,7 +231,19 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
             <PrinterIcon />
             Label
           </Button>
-          {access.manage && primary && (
+          {access.manage && report && (
+            <>
+              <Button variant='destructive' onClick={() => setDialog('lost')}>
+                <ShieldOff />
+                Mark lost
+              </Button>
+              <Button variant='outline' onClick={() => setDialog('not_lost')}>
+                <SearchCheck />
+                Not lost
+              </Button>
+            </>
+          )}
+          {access.manage && primary && !report && (
             <Button onClick={() => setDialog(primary.dialog)}>
               <primary.icon />
               {primary.label}
@@ -273,6 +299,19 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
         </div>
       </div>
 
+      {report && (
+        <div className='flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/5 px-3 py-2.5 text-sm'>
+          <PackageSearch className='mt-0.5 size-4 shrink-0 text-warning' />
+          <p className='min-w-0'>
+            <span className='font-semibold text-warning'>
+              Reported lost by {assigneeText(report.assignee)} on{' '}
+              {formatDateTime(report.lost_reported_at)}
+            </span>
+            {report.lost_report_note ? `: ${report.lost_report_note}` : ''}
+          </p>
+        </div>
+      )}
+
       {asset.current_allocation && (
         <div className='flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-4 text-sm'>
           <Fact
@@ -311,6 +350,7 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
         description='Any active allocation is closed. You can mark it found later.'
         noteLabel='What happened'
         placeholder='Missing after the annual day'
+        initialNote={report?.lost_report_note ?? undefined}
         submitText='Mark lost'
         loading={markLost.isPending}
         onSubmit={async (note) => {
@@ -330,6 +370,23 @@ function AssetHeader({ asset, access }: { asset: Asset; access: InventoryAccess 
           try {
             await markFound.mutateAsync(undefined)
             alerts.success(`${asset.asset_tag} is back in store`)
+          } catch (error) {
+            reportError(error)
+          }
+          setDialog(null)
+        }}
+      />
+      <ConfirmDialog
+        open={dialog === 'not_lost'}
+        onOpenChange={close}
+        title={`${asset.asset_tag} is not lost?`}
+        description='The lost report is cleared and the asset stays with the staff member.'
+        confirmText='Not lost'
+        loading={clearLostReport.isPending}
+        onConfirm={async () => {
+          try {
+            await clearLostReport.mutateAsync(undefined)
+            alerts.success(`Lost report for ${asset.asset_tag} cleared`)
           } catch (error) {
             reportError(error)
           }
