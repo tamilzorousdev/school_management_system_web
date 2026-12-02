@@ -1,4 +1,5 @@
-import { BellRing, CalendarCheck, Clock, IndianRupee } from 'lucide-react'
+import { BellRing, CalendarCheck, Clock } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { Button } from '@/components/ui/button'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -40,12 +41,12 @@ export function AoStats({ card }: { card: AoCard }) {
           tone={card.pending.overdue > 0 ? 'danger' : undefined}
         />
         <Stat
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           label='Collected today · month'
           value={`${rupees(card.fees_collected_today)} · ${rupees(card.fees_collected_month)}`}
         />
         <Stat
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           label='Fee due in wings'
           value={rupees(card.fee_due)}
           tone={card.fee_due > 0 ? 'warning' : undefined}

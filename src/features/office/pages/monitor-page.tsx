@@ -6,12 +6,12 @@ import {
   CalendarCheck,
   Clock,
   Eye,
-  IndianRupee,
   MessageSquareWarning,
   ShieldAlert,
   Wallet,
   UsersRound,
 } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -115,7 +115,7 @@ export function OfficeMonitorPage() {
       key: 'fees_today',
       label: 'Fees today',
       value: rupees(summary?.fees_today),
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'success',
     },
     {

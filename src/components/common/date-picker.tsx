@@ -27,6 +27,7 @@ export interface DatePickerProps {
   align?: 'start' | 'center' | 'end'
   size?: 'default' | 'sm'
   clearable?: boolean
+  allowInput?: boolean
 }
 
 const MONTH_NAMES = [
@@ -84,12 +85,68 @@ function formatDisplay(iso?: string | null): string {
   return `${String(p.day).padStart(2, '0')} ${MONTH_SHORT[p.month]} ${p.year}`
 }
 
+function formatDmy(iso?: string | null): string {
+  const p = parseDate(iso)
+  if (!p) return ''
+  return `${String(p.day).padStart(2, '0')}-${String(p.month + 1).padStart(2, '0')}-${p.year}`
+}
+
+function formatTypingDmy(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 8)
+  if (digits.length <= 2) return digits
+  if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`
+  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
+}
+
+function parseDmyToIso(text: string, min?: string, max?: string): string | null {
+  const match = text.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/)
+  if (!match) return null
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const year = Number(match[3])
+  if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null
+  const check = new Date(Date.UTC(year, month - 1, day))
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null
+  }
+  const iso = toIso(year, month - 1, day)
+  if (min && iso < min) return null
+  if (max && iso > max) return null
+  return iso
+}
+
 function getDaysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
 }
 
 function getFirstDayOfWeek(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 1)).getUTCDay()
+}
+
+function getTodayIst(): { year: number; month: number; day: number; iso: string } {
+  const now = new Date()
+  try {
+    const iso = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now)
+    const parsed = parseDate(iso)
+    if (parsed) return { ...parsed, iso }
+  } catch {
+    // Fallback to local clock if Intl timeZone is unavailable
+  }
+  return {
+    year: now.getFullYear(),
+    month: now.getMonth(),
+    day: now.getDate(),
+    iso: toIso(now.getFullYear(), now.getMonth(), now.getDate()),
+  }
 }
 
 export function DatePicker({
@@ -100,7 +157,7 @@ export function DatePicker({
   onChange,
   min,
   max,
-  placeholder = 'Select date',
+  placeholder = 'dd-mm-yyyy',
   disabled = false,
   className,
   invalid = false,
@@ -108,22 +165,16 @@ export function DatePicker({
   align = 'start',
   size = 'default',
   clearable = true,
+  allowInput = true,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
 
   // Controlled or uncontrolled value
   const selectedIso = value !== undefined ? value || '' : defaultValue || ''
   const selectedParsed = React.useMemo(() => parseDate(selectedIso), [selectedIso])
+  const [editingText, setEditingText] = React.useState<string | null>(null)
 
-  const today = React.useMemo(() => {
-    const d = new Date()
-    return {
-      year: d.getFullYear(),
-      month: d.getMonth(),
-      day: d.getDate(),
-      iso: toIso(d.getFullYear(), d.getMonth(), d.getDate()),
-    }
-  }, [])
+  const today = getTodayIst()
 
   // Explicit user navigation state (when browsing away from selected date)
   const [navYear, setNavYear] = React.useState<number | null>(null)
@@ -168,6 +219,7 @@ export function DatePicker({
   }
 
   const [pendingIso, setPendingIso] = React.useState<string>(selectedIso)
+  const displayText = editingText ?? formatDmy(open && pendingIso ? pendingIso : selectedIso)
 
   // Reset to days view whenever popover opens or closes
   const handleOpenChange = (newOpen: boolean) => {
@@ -208,11 +260,13 @@ export function DatePicker({
 
   const handleSelectDay = (year: number, month: number, day: number) => {
     const iso = toIso(year, month, day)
+    setEditingText(null)
     setPendingIso(iso)
   }
 
   const handleDoubleClickDay = (year: number, month: number, day: number) => {
     const iso = toIso(year, month, day)
+    setEditingText(null)
     setPendingIso(iso)
     triggerChange(iso)
     setOpen(false)
@@ -234,6 +288,7 @@ export function DatePicker({
 
   const handleToday = () => {
     if (isDateDisabled(today.year, today.month, today.day)) return
+    setEditingText(null)
     setPendingIso(today.iso)
     setNavYear(today.year)
     setNavMonth(today.month)
@@ -316,62 +371,145 @@ export function DatePicker({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger asChild>
-        <button
-          type='button'
-          id={id}
-          name={name}
-          disabled={disabled}
+      {allowInput ? (
+        <div
           data-slot='date-picker'
           className={cn(
-            'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none',
-            'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
+            'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none',
+            'hover:border-slate-300 focus-within:border-[#127D48] focus-within:ring-[3px] focus-within:ring-[#127D48]/20',
             disabled && 'cursor-not-allowed opacity-50',
             invalid &&
-              'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+              'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
             size === 'sm' ? 'h-8 text-xs' : 'h-9',
             className
           )}
-          aria-required={required}
-          aria-invalid={invalid}
         >
-          <div className='flex items-center gap-2 truncate overflow-hidden'>
-            <CalendarIcon
-              className={cn(
-                'shrink-0 text-[#159053] transition-colors',
-                size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
-              )}
+          <div className='flex w-full min-w-0 items-center gap-2'>
+            <PopoverTrigger asChild>
+              <button
+                type='button'
+                disabled={disabled}
+                aria-label='Open calendar'
+                className='shrink-0 rounded-sm text-[#159053] outline-none transition-colors hover:text-[#0E6339] disabled:cursor-not-allowed'
+              >
+                <CalendarIcon
+                  className={cn(
+                    'shrink-0 text-[#159053] transition-colors',
+                    size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
+                  )}
+                />
+              </button>
+            </PopoverTrigger>
+            <input
+              id={id}
+              name={name}
+              type='text'
+              inputMode='numeric'
+              value={displayText}
+              placeholder={placeholder}
+              disabled={disabled}
+              required={required}
+              aria-invalid={invalid}
+              maxLength={10}
+              onChange={(e) => {
+                const formatted = formatTypingDmy(e.target.value)
+                if (!formatted) {
+                  setEditingText(null)
+                  setPendingIso('')
+                  triggerChange('')
+                  return
+                }
+                const iso = parseDmyToIso(formatted, min, max)
+                if (iso) {
+                  setEditingText(null)
+                  setPendingIso(iso)
+                  triggerChange(iso)
+                } else {
+                  setEditingText(formatted)
+                }
+              }}
+              onBlur={() => {
+                if (editingText !== null && !editingText.trim() && selectedIso) {
+                  triggerChange('')
+                }
+                setEditingText(null)
+              }}
+              className='w-full min-w-0 bg-transparent font-medium text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:cursor-not-allowed dark:text-slate-100'
             />
-            {selectedIso ? (
-              <span className='font-medium text-slate-800 dark:text-slate-100'>
-                {formatDisplay(selectedIso)}
-              </span>
-            ) : (
-              <span className='text-slate-400'>{placeholder}</span>
-            )}
           </div>
 
-          <div className='ml-1.5 flex shrink-0 items-center gap-1'>
-            {clearable && selectedIso && !disabled && (
-              <span
-                role='button'
-                tabIndex={0}
-                aria-label='Clear date'
-                onClick={handleClear}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    handleClear()
-                  }
-                }}
-                className='rounded-sm p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
-              >
-                <X className='h-3.5 w-3.5' />
-              </span>
+          {clearable && (selectedIso || displayText) && !disabled && (
+            <button
+              type='button'
+              aria-label='Clear date'
+              onClick={(e) => {
+                setEditingText(null)
+                handleClear(e)
+              }}
+              className='ml-1.5 shrink-0 rounded-sm p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+            >
+              <X className='h-3.5 w-3.5' />
+            </button>
+          )}
+        </div>
+      ) : (
+        <PopoverTrigger asChild>
+          <button
+            type='button'
+            id={id}
+            name={name}
+            disabled={disabled}
+            data-slot='date-picker'
+            className={cn(
+              'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none',
+              'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
+              disabled && 'cursor-not-allowed opacity-50',
+              invalid &&
+                'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+              size === 'sm' ? 'h-8 text-xs' : 'h-9',
+              className
             )}
-          </div>
-        </button>
-      </PopoverTrigger>
+            aria-required={required}
+            aria-invalid={invalid}
+          >
+            <div className='flex items-center gap-2 truncate overflow-hidden'>
+              <CalendarIcon
+                className={cn(
+                  'shrink-0 text-[#159053] transition-colors',
+                  size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
+                )}
+              />
+              {selectedIso ? (
+                <span className='font-medium text-slate-800 dark:text-slate-100'>
+                  {formatDisplay(selectedIso)}
+                </span>
+              ) : (
+                <span className='text-slate-400'>{placeholder}</span>
+              )}
+            </div>
+
+            <div className='ml-1.5 flex shrink-0 items-center gap-1'>
+              {clearable && selectedIso && !disabled && (
+                <span
+                  role='button'
+                  tabIndex={0}
+                  aria-label='Clear date'
+                  onClick={handleClear}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleClear()
+                    }
+                  }}
+                  className='rounded-sm p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                >
+                  <X className='h-3.5 w-3.5' />
+                </span>
+              )}
+            </div>
+          </button>
+        </PopoverTrigger>
+      )}
 
       <PopoverContent
         align={align}
@@ -614,8 +752,9 @@ export function DatePicker({
             </button>
             <button
               type='button'
+              disabled={!pendingIso}
               onClick={handleApply}
-              className='rounded-md bg-[#127D48] px-3.5 py-1 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0E6339]'
+              className='rounded-md bg-[#127D48] px-3.5 py-1 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0E6339] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#127D48]'
             >
               Apply
             </button>
@@ -683,15 +822,7 @@ export function DateTimePicker({
   clearable = true,
 }: DateTimePickerProps) {
   const [open, setOpen] = React.useState(false)
-  const today = React.useMemo(() => {
-    const now = new Date()
-    return {
-      year: now.getFullYear(),
-      month: now.getMonth(),
-      day: now.getDate(),
-      iso: toIso(now.getFullYear(), now.getMonth(), now.getDate()),
-    }
-  }, [])
+  const today = getTodayIst()
 
   const parsed = React.useMemo(() => parseDateTime(value), [value])
   const [viewYear, setViewYear] = React.useState(() => parseDate(value)?.year ?? today.year)

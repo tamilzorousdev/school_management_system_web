@@ -2,12 +2,12 @@ import {
   CalendarCheck,
   DoorOpen,
   GraduationCap,
-  IndianRupee,
   Layers,
   Trophy,
   UserRound,
   UsersRound,
 } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { Badge } from '@/components/ui/badge'
 import type { AttendanceToday, ClassCard, SectionCard, WingCard } from '../api'
 import { BOARD_LABEL, attendanceLine, attendanceTone, className, percent, rupees } from '../labels'
@@ -67,7 +67,7 @@ export function WingCardView({ wing, onOpen }: { wing: WingCard; onOpen: () => v
         />
         <AttendanceStat attendance={wing.attendance} />
         <Stat
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           label='Fee due'
           value={rupees(wing.fee_due)}
           tone={wing.fee_due > 0 ? 'warning' : undefined}
@@ -105,7 +105,7 @@ export function ClassCardView({ item, onOpen }: { item: ClassCard; onOpen: () =>
         />
         <AttendanceStat attendance={item.attendance} />
         <Stat
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           label='Fee due'
           value={rupees(item.fee_due)}
           tone={item.fee_due > 0 ? 'warning' : undefined}
@@ -145,7 +145,7 @@ export function SectionCardView({ item, onOpen }: { item: SectionCard; onOpen: (
         />
         <AttendanceStat attendance={item.attendance} />
         <Stat
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           label='Fee defaulters'
           value={`${item.fee_defaulters} · ${rupees(item.fee_due)}`}
           tone={item.fee_defaulters > 0 ? 'warning' : undefined}
