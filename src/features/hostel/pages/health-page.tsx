@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { BedSingle, CircleOff, Pill, Stethoscope } from 'lucide-react'
-import { HeartPulseIcon, LogOutIcon, PlusIcon } from '@/components/common/icon'
+import { BedSingle, CircleOff, Pill } from 'lucide-react'
+import { HeartPulseIcon, LogOutIcon, MedicalPlusIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -259,7 +259,7 @@ function HealthBody() {
           navigate({ search: { tab: next, page: 1, hostel_id: search.hostel_id } })
         }
         tabs={[
-          { value: 'logs', label: 'Health log', icon: Stethoscope },
+          { value: 'logs', label: 'Health log', icon: MedicalPlusIcon },
           {
             value: 'sick_bay',
             label: 'Sick bay',

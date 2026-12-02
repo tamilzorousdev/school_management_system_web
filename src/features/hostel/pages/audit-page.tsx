@@ -11,7 +11,6 @@ import { can, useMe } from '@/features/auth/api'
 import { formatDateTime } from '@/lib/format'
 import { useHostelAudit, type AuditEntry } from '../api'
 import { AUDIT_ENTITIES, auditTitle, changeLines } from '../components/audit-format'
-import { HostelTabs } from '../components/hostel-tabs'
 import { labelOptions } from '../labels'
 import type { HostelAuditSearch } from '../search'
 
@@ -132,7 +131,6 @@ export function HostelAuditPage() {
         title='Hostel audit log'
         description='Who changed what in the hostel: admissions, transfers, leave, visitors, checkouts, discipline, maintenance and fees.'
       />
-      <HostelTabs active='/hostel/audit' />
 
       <Card className='overflow-hidden'>
         <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>

@@ -1,4 +1,4 @@
-import { CalendarX, Utensils, UtensilsCrossed } from 'lucide-react'
+import { CalendarIcon, Utensils, UtensilsCrossed } from 'lucide-react'
 import { MessageIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { StatCard } from '@/components/common/display'
@@ -70,7 +70,7 @@ export function MessReportView({ params }: { params: ReportParams }) {
               label='Skip requests'
               value={data.meal_skips}
               hint='Overlapping the period, cancelled left out'
-              icon={CalendarX}
+              icon={CalendarIcon}
               tone='neutral'
             />
           </StatGrid>

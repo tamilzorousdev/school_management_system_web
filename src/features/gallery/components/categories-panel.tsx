@@ -93,8 +93,14 @@ export function CategoriesPanel({ canConfigure }: { canConfigure: boolean }) {
             <Button
               variant='ghost'
               size='icon-sm'
+              disabled={category.album_count > 0}
+              title={
+                category.album_count > 0
+                  ? `${category.album_count} ${category.album_count === 1 ? 'album uses' : 'albums use'} this category — edit to hide it instead`
+                  : `Delete ${category.name}`
+              }
               aria-label={`Delete ${category.name}`}
-              className='text-destructive hover:bg-destructive/10'
+              className='text-destructive hover:bg-destructive/10 disabled:pointer-events-auto disabled:cursor-not-allowed'
               onClick={(event) => {
                 event.stopPropagation()
                 setDeleting(category)

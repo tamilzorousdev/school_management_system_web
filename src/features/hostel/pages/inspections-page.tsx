@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { CircleOff, ClipboardList, Gavel, Layers, Sofa } from 'lucide-react'
+import { CircleOff, Gavel, Layers, Sofa } from 'lucide-react'
 import { CalendarIcon, ClipboardEditIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -169,7 +169,7 @@ export function InspectionsPage() {
         value={tab}
         onChange={switchTab}
         tabs={[
-          { value: 'inspections', label: 'Inspections', icon: ClipboardList },
+          { value: 'inspections', label: 'Inspections', icon: ClipboardEditIcon },
           { value: 'due', label: 'Due', icon: CalendarIcon },
           { value: 'assets', label: 'Furniture & fittings', icon: Sofa },
         ]}

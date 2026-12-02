@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Armchair, LayoutGrid, Wand2 } from 'lucide-react'
+import { ArrowLeft, Armchair, Wand2 } from 'lucide-react'
+import { DashboardGridIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -107,7 +108,7 @@ export function StudySeatMap({
           </InfoNote>
         )}
         {seats.length === 0 ? (
-          <EmptyState icon={LayoutGrid} title='No seats' description='Raise the hall capacity.' />
+          <EmptyState icon={DashboardGridIcon} title='No seats' description='Raise the hall capacity.' />
         ) : (
           <ul className='grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8'>
             {seats.map((seat) => (

@@ -5,6 +5,7 @@ import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/use-debounce'
+import { cn } from '@/lib/utils'
 import { Combobox } from './combobox'
 
 interface SearchBoxProps {
@@ -130,13 +131,15 @@ export function ListToolbar({
   children,
   summary,
   onClear,
+  className,
 }: {
   children: ReactNode
   summary?: ReactNode
   onClear?: () => void
+  className?: string
 }) {
   return (
-    <div className='flex flex-wrap items-center gap-2 border-b px-4 py-3'>
+    <div className={cn('flex flex-wrap items-center gap-2 border-b px-4 py-3', className)}>
       {children}
       {onClear && (
         <Button variant='ghost' size='sm' onClick={onClear}>

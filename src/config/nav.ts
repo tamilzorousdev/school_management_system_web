@@ -675,7 +675,6 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/hostel/reports',
-        under: '/hostel',
         label: 'Hostel reports',
         description:
           'Occupancy, attendance, leave, fees, discipline, complaints, mess and health reports',
@@ -685,7 +684,6 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/hostel/setup',
-        under: '/hostel',
         label: 'Hostel setup',
         description: 'Hostels, blocks, floors, room types, timings and optional modules',
         icon: Settings2,
@@ -694,7 +692,6 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/hostel/audit',
-        under: '/hostel',
         label: 'Hostel audit log',
         description: 'Who admitted, moved, billed or checked out whom',
         icon: ScrollText,

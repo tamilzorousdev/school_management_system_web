@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CircleOff } from 'lucide-react'
 import { MessageIcon, StarIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { ListToolbar } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -107,33 +107,18 @@ export function MessFeedbackView({
   return (
     <div className='grid gap-4'>
       <Card className='flex flex-row flex-wrap items-end gap-3 px-4 py-3'>
-        <div className='grid gap-1'>
-          <label htmlFor='feedback-from' className='text-xs font-semibold'>
-            From
-          </label>
-          <DatePicker
-            id='feedback-from'
-            value={from}
-            max={to}
-            clearable={false}
-            className='w-full sm:w-44'
-            onChange={(value: string) => value && reset(() => setFrom(value))}
-          />
-        </div>
-        <div className='grid gap-1'>
-          <label htmlFor='feedback-to' className='text-xs font-semibold'>
-            To
-          </label>
-          <DatePicker
-            id='feedback-to'
-            value={to}
-            min={from}
-            max={today}
-            clearable={false}
-            className='w-full sm:w-44'
-            onChange={(value: string) => value && reset(() => setTo(value))}
-          />
-        </div>
+        <DateRangePicker
+          id='feedback-date-range'
+          value={{ from, to }}
+          max={today}
+          clearable={false}
+          onChange={({ from: nextFrom, to: nextTo }) =>
+            reset(() => {
+              if (nextFrom) setFrom(nextFrom)
+              if (nextTo) setTo(nextTo)
+            })
+          }
+        />
         <div className='ml-auto grid gap-0.5 text-right'>
           <span className='text-xs text-muted-foreground'>Overall</span>
           <span className='tabular text-2xl font-extrabold'>

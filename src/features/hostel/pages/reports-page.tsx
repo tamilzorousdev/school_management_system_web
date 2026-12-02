@@ -7,7 +7,6 @@ import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
 import { ListToolbar } from '@/components/common/list-toolbar'
 import { Page, PageHeader } from '@/components/common/page'
-import { PageTabs } from '@/components/common/page-tabs'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,7 +19,6 @@ import { cn } from '@/lib/utils'
 import { useHostelModules, type EnabledModules } from '../api'
 import { reportExportPath, reportKeys, type ReportParams } from '../api-reports'
 import { ModuleOffState } from '../components/hostel-life-tabs'
-import { HostelTabs } from '../components/hostel-tabs'
 import { HostelSelect } from '../components/pickers'
 import { AttendanceReportView } from '../components/report-attendance'
 import { ComplaintsReportView } from '../components/report-complaints'
@@ -111,12 +109,6 @@ export function HostelReportsPage() {
       : 'Snapshot of right now · dates do not apply'
     : `${days} ${days === 1 ? 'day' : 'days'}`
 
-  const tabs = HOSTEL_REPORTS.map((value) => ({
-    value,
-    label: REPORT_META[value].label,
-    icon: REPORT_META[value].icon,
-  }))
-
   return (
     <Page>
       <PageHeader
@@ -132,13 +124,43 @@ export function HostelReportsPage() {
           ) : undefined
         }
       />
-      <HostelTabs active='/hostel/reports' />
+
+      <nav aria-label='Reports' className='rounded-xl border bg-muted/40 p-1'>
+        <ul className='flex flex-wrap items-center gap-1'>
+          {HOSTEL_REPORTS.map((value) => {
+            const item = REPORT_META[value]
+            const active = value === report
+            const off = isOff(value, enabled)
+            return (
+              <li key={value}>
+                <button
+                  type='button'
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setSearch({ report: value })}
+                  className={cn(
+                    'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                    active
+                      ? 'bg-background text-primary shadow-xs ring-1 ring-border/60'
+                      : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'
+                  )}
+                >
+                  <item.icon className='size-3.5 shrink-0' />
+                  <span>{item.label}</span>
+                  {off && (
+                    <span className='rounded bg-muted px-1 py-0.5 text-[10px] font-medium text-muted-foreground'>
+                      Off
+                    </span>
+                  )}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
 
       <Card className='overflow-hidden'>
-        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
-          <h2 className='font-bold'>Hostel reports</h2>
-        </div>
         <ListToolbar
+          className='border-b-0 px-3.5 py-2.5'
           summary={summary}
           onClear={
             filtered ? () => void navigate({ search: { report }, replace: true }) : undefined
@@ -147,17 +169,20 @@ export function HostelReportsPage() {
           <HostelSelect
             id='reports-hostel'
             allLabel='All hostels'
+            size='sm'
+            className='border-[#DFE4E1] dark:border-border'
             value={search.hostel_id ? String(search.hostel_id) : undefined}
             onChange={(value) => setSearch({ hostel_id: value ? Number(value) : undefined })}
           />
           <DateRangePicker
             id='reports-date-range'
+            size='sm'
             value={{ from, to }}
             placeholder='Date range'
-            align='end'
+            align='start'
             disabled={snapshot}
             clearable={Boolean(search.from || search.to)}
-            className='w-full sm:w-auto'
+            className='w-full border-[#DFE4E1] sm:w-auto dark:border-border'
             onChange={(range) =>
               setSearch({ from: range.from || undefined, to: range.to || undefined })
             }
@@ -168,72 +193,27 @@ export function HostelReportsPage() {
         </ListToolbar>
       </Card>
 
-      <div className='grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]'>
-        <div className='min-w-0 lg:hidden'>
-          <PageTabs
-            label='Reports'
-            tabs={tabs}
-            value={report}
-            onChange={(value) => setSearch({ report: value })}
-          />
-        </div>
-
-        <nav aria-label='Reports' className='hidden lg:block'>
-          <ul className='sticky top-20 grid gap-1'>
-            {HOSTEL_REPORTS.map((value) => {
-              const item = REPORT_META[value]
-              const active = value === report
-              return (
-                <li key={value}>
-                  <button
-                    type='button'
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => setSearch({ report: value })}
-                    className={cn(
-                      'flex w-full items-start gap-3 rounded-lg px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
-                      active ? 'bg-primary/10' : 'hover:bg-muted'
-                    )}
-                  >
-                    <item.icon
-                      className={cn(
-                        'mt-0.5 size-4 shrink-0',
-                        active ? 'text-primary' : 'text-muted-foreground'
-                      )}
-                    />
-                    <span className='grid min-w-0 flex-1 gap-0.5'>
-                      <span className='flex items-center gap-2 text-sm font-semibold'>
-                        {item.label}
-                        {isOff(value, enabled) && <Badge>Off</Badge>}
-                      </span>
-                      <span className='text-xs text-muted-foreground'>{item.description}</span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </nav>
-
-        <section className='grid min-w-0 content-start gap-6'>
+      <section className='grid min-w-0 content-start gap-5'>
+        <div className='flex items-center gap-2.5'>
+          <span className='flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary'>
+            <meta.icon className='size-5' />
+          </span>
           <div className='grid gap-0.5'>
-            <h2 className='flex items-center gap-2 text-lg font-bold'>
-              <meta.icon className='size-5 text-primary' />
-              {meta.label}
-            </h2>
+            <h2 className='text-lg font-bold leading-tight'>{meta.label}</h2>
             <p className='text-sm text-muted-foreground'>{meta.description}</p>
           </div>
-          {meta.module && isOff(report, enabled) ? (
-            <ModuleOffState module={meta.module} />
-          ) : (
-            <ReportView
-              report={report}
-              rangeParams={rangeParams}
-              snapshotParams={snapshotParams}
-              onOpen={(value) => setSearch({ report: value })}
-            />
-          )}
-        </section>
-      </div>
+        </div>
+        {meta.module && isOff(report, enabled) ? (
+          <ModuleOffState module={meta.module} />
+        ) : (
+          <ReportView
+            report={report}
+            rangeParams={rangeParams}
+            snapshotParams={snapshotParams}
+            onOpen={(value) => setSearch({ report: value })}
+          />
+        )}
+      </section>
     </Page>
   )
 }

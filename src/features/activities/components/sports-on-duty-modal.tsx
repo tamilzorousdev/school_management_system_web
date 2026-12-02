@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Check, Users } from 'lucide-react'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { FormField } from '@/components/common/form-field'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { Button } from '@/components/ui/button'
@@ -158,24 +159,25 @@ export function SportsOnDutyModal({ onClose }: { onClose: () => void }) {
           </FormField>
         </div>
 
-        <div className='grid gap-4 sm:grid-cols-2'>
-          <FormField id='od-from' label='From date' required error={errors.from_date}>
-            <Input
-              id='od-from'
-              type='date'
-              value={draft.from_date}
-              onChange={(e) => set('from_date', e.target.value)}
-            />
-          </FormField>
-          <FormField id='od-to' label='To date' required error={errors.to_date}>
-            <Input
-              id='od-to'
-              type='date'
-              value={draft.to_date}
-              onChange={(e) => set('to_date', e.target.value)}
-            />
-          </FormField>
-        </div>
+        <FormField
+          id='od-date-range'
+          label='Date range'
+          required
+          error={errors.from_date ?? errors.to_date}
+        >
+          <DateRangePicker
+            id='od-date-range'
+            value={{
+              from: draft.from_date || undefined,
+              to: draft.to_date || undefined,
+            }}
+            onChange={({ from, to }) => {
+              set('from_date', from ?? '')
+              set('to_date', to ?? from ?? '')
+            }}
+            className='w-full'
+          />
+        </FormField>
 
         <div className='grid gap-4 sm:grid-cols-2'>
           <FormField id='od-session' label='Session' hint='Full day or half day'>

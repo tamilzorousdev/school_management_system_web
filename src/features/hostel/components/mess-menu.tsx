@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { CalendarHeart, RotateCcw } from 'lucide-react'
-import { PlusIcon, SaveIcon, TrashIcon } from '@/components/common/icon'
+import { CalendarHeart } from 'lucide-react'
+import { PlusIcon, RefreshIcon, SaveIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ErrorState } from '@/components/common/display'
@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useHostelMutation } from '../api'
 import {
   careApi,
@@ -78,6 +79,7 @@ function MenuGrid({
 }) {
   const scoped = Boolean(hostelId)
   const own = scoped ? 'hostel_week' : 'school_week'
+  const [selectedDay, setSelectedDay] = useState<number>(WEEK_ORDER[0])
   const [initial, setInitial] = useState(() => draftFrom(week, own))
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -88,6 +90,21 @@ function MenuGrid({
       draft[key].items !== initial[key]?.items ||
       draft[key].non_veg_items !== initial[key]?.non_veg_items
   )
+
+  const dayDirty = (day: number) =>
+    MEALS.some((meal) => {
+      const key = cellKey(day, meal)
+      return (
+        draft[key]?.items !== initial[key]?.items ||
+        draft[key]?.non_veg_items !== initial[key]?.non_veg_items
+      )
+    })
+
+  const dayHasItems = (day: number) =>
+    MEALS.some((meal) => {
+      const key = cellKey(day, meal)
+      return Boolean(draft[key]?.items.trim())
+    })
 
   const update = (key: string, patch: Partial<Cell>) => {
     setDraft((prev) => ({ ...prev, [key]: { ...prev[key], ...patch } }))
@@ -109,6 +126,10 @@ function MenuGrid({
     )
     if (Object.values(found).some(Boolean)) {
       setErrors(found)
+      const firstErrorDay = WEEK_ORDER.find((day) =>
+        MEALS.some((meal) => Boolean(found[cellKey(day, meal)]))
+      )
+      if (firstErrorDay !== undefined) setSelectedDay(firstErrorDay)
       return
     }
     try {
@@ -137,56 +158,97 @@ function MenuGrid({
           : 'The school menu, used by every hostel that has no menu of its own. Saving replaces the whole week.'}
       </InfoNote>
 
-      {WEEK_ORDER.map((day) => (
-        <Card key={day} className='gap-3 p-4'>
-          <h3 className='text-sm font-bold'>{DAY_NAMES[day]}</h3>
-          <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
-            {MEALS.map((meal) => {
-              const key = cellKey(day, meal)
-              const cell = draft[key] ?? { items: '', non_veg_items: '' }
-              const fallback = inherited(day, meal)
-              const school = scoped && fallback?.source === 'school_week' ? fallback : null
-              const error = errors[key]
-              return (
-                <div key={meal} className='grid content-start gap-1.5'>
-                  <label htmlFor={`menu-${key}`} className='text-xs font-semibold'>
-                    {MEAL[meal]}
-                  </label>
-                  <Textarea
-                    id={`menu-${key}`}
-                    rows={2}
-                    maxLength={500}
-                    disabled={!canEdit}
-                    value={cell.items}
-                    aria-invalid={Boolean(error)}
-                    placeholder={school?.items ?? 'Items, e.g. Idli, sambar, chutney'}
-                    onChange={(event) => update(key, { items: event.target.value })}
-                  />
-                  <Input
-                    id={`menu-${key}-nonveg`}
-                    aria-label={`${DAY_NAMES[day]} ${MEAL[meal]} non-veg items`}
-                    maxLength={300}
-                    disabled={!canEdit}
-                    value={cell.non_veg_items}
-                    placeholder={school?.non_veg_items ?? 'Non-veg items (optional)'}
-                    onChange={(event) => update(key, { non_veg_items: event.target.value })}
-                  />
-                  {error ? (
-                    <p role='alert' className='text-xs font-medium text-destructive'>
-                      {error}
-                    </p>
-                  ) : (
-                    school &&
-                    !cell.items.trim() && (
-                      <p className='text-xs text-muted-foreground'>Uses the school menu</p>
-                    )
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </Card>
-      ))}
+      <div className='rounded-xl border bg-muted/40 p-1'>
+        <div className='grid grid-cols-4 gap-1 sm:grid-cols-7'>
+          {WEEK_ORDER.map((day) => {
+            const active = day === selectedDay
+            const hasChanges = dayDirty(day)
+            const hasItems = dayHasItems(day)
+            const hasErr = MEALS.some((meal) => Boolean(errors[cellKey(day, meal)]))
+            return (
+              <button
+                key={day}
+                type='button'
+                aria-pressed={active}
+                onClick={() => setSelectedDay(day)}
+                className={cn(
+                  'inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                  active
+                    ? 'bg-background text-primary shadow-xs ring-1 ring-border/60'
+                    : 'text-muted-foreground hover:bg-background/60 hover:text-foreground'
+                )}
+              >
+                <span className='truncate'>{DAY_NAMES[day]}</span>
+                {hasErr ? (
+                  <span className='size-1.5 shrink-0 rounded-full bg-destructive' />
+                ) : hasChanges ? (
+                  <span className='size-1.5 shrink-0 rounded-full bg-warning' />
+                ) : hasItems ? (
+                  <span className='size-1.5 shrink-0 rounded-full bg-primary/60' />
+                ) : null}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className='grid gap-4 sm:grid-cols-2'>
+        {MEALS.map((meal) => {
+          const key = cellKey(selectedDay, meal)
+          const cell = draft[key] ?? { items: '', non_veg_items: '' }
+          const fallback = inherited(selectedDay, meal)
+          const school = scoped && fallback?.source === 'school_week' ? fallback : null
+          const error = errors[key]
+          return (
+            <Card key={meal} className='gap-3 p-4'>
+              <div className='flex items-center justify-between gap-2'>
+                <label htmlFor={`menu-${key}`} className='text-sm font-bold'>
+                  {MEAL[meal]}
+                </label>
+                {school && !cell.items.trim() ? (
+                  <Badge tone='neutral'>Uses school menu</Badge>
+                ) : cell.items.trim() ? (
+                  <Badge tone='success'>Configured</Badge>
+                ) : (
+                  <Badge tone='neutral'>Empty</Badge>
+                )}
+              </div>
+              <Textarea
+                id={`menu-${key}`}
+                rows={3}
+                maxLength={500}
+                disabled={!canEdit}
+                value={cell.items}
+                aria-invalid={Boolean(error)}
+                placeholder={school?.items ?? 'Items, e.g. Idli, sambar, chutney'}
+                onChange={(event) => update(key, { items: event.target.value })}
+              />
+              <div className='grid gap-1'>
+                <label
+                  htmlFor={`menu-${key}-nonveg`}
+                  className='text-[11px] font-medium text-muted-foreground'
+                >
+                  Non-veg items (optional)
+                </label>
+                <Input
+                  id={`menu-${key}-nonveg`}
+                  aria-label={`${DAY_NAMES[selectedDay]} ${MEAL[meal]} non-veg items`}
+                  maxLength={300}
+                  disabled={!canEdit}
+                  value={cell.non_veg_items}
+                  placeholder={school?.non_veg_items ?? 'e.g. Boiled egg, fish fry'}
+                  onChange={(event) => update(key, { non_veg_items: event.target.value })}
+                />
+              </div>
+              {error && (
+                <p role='alert' className='text-xs font-medium text-destructive'>
+                  {error}
+                </p>
+              )}
+            </Card>
+          )
+        })}
+      </div>
 
       {canEdit && (
         <div className='sticky bottom-4 z-10'>
@@ -204,7 +266,7 @@ function MenuGrid({
                   setErrors({})
                 }}
               >
-                <RotateCcw />
+                <RefreshIcon />
                 Undo changes
               </Button>
               <Button
@@ -275,6 +337,7 @@ export function MessOverrides({ hostelId, canEdit }: { hostelId?: number; canEdi
           <Button
             variant='ghost'
             size='icon-sm'
+            className='text-destructive hover:bg-destructive/10'
             aria-label={`Remove the ${MEAL[row.meal]} change on ${formatDate(row.menu_date)}`}
             onClick={() => setRemoving(row)}
           >

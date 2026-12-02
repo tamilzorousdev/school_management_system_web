@@ -85,7 +85,12 @@ export function MessSkipsView({
 
   const cancelButton = (row: MessSkip) =>
     canEdit && cancellable(row) ? (
-      <Button variant='ghost' size='sm' onClick={() => setCancelling(row)}>
+      <Button
+        variant='ghost'
+        size='sm'
+        className='text-destructive hover:bg-destructive/10 hover:text-destructive'
+        onClick={() => setCancelling(row)}
+      >
         <XCircle />
         Cancel
       </Button>
