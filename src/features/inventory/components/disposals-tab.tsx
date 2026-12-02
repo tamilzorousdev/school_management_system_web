@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Check, CircleOff, Plus, Trash2, X } from 'lucide-react'
+import { CircleOff } from 'lucide-react'
+import { CheckIcon, CloseXIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -69,7 +70,7 @@ export function DisposalsTab(props: {
             setDecision({ disposal, mode: 'approve' })
           }}
         >
-          <Check />
+          <CheckIcon />
           Approve
         </Button>
         <Button
@@ -81,7 +82,7 @@ export function DisposalsTab(props: {
             setDecision({ disposal, mode: 'reject' })
           }}
         >
-          <X />
+          <CloseXIcon />
           Reject
         </Button>
       </div>
@@ -96,7 +97,7 @@ export function DisposalsTab(props: {
   const columns: Column<Disposal>[] = [
     {
       key: 'number',
-      header: 'Disposal',
+      header: 'DISPOSAL',
       cell: (disposal) => (
         <span className='grid'>
           <span className='font-mono text-xs font-semibold'>{disposal.disposal_no}</span>
@@ -108,7 +109,7 @@ export function DisposalsTab(props: {
     },
     {
       key: 'asset',
-      header: 'Asset',
+      header: 'ASSET',
       cell: (disposal) => (
         <span className='grid min-w-0'>
           <span className='truncate font-semibold'>{disposal.asset.name}</span>
@@ -120,7 +121,7 @@ export function DisposalsTab(props: {
     },
     {
       key: 'method',
-      header: 'Method',
+      header: 'METHOD',
       cell: (disposal) => (
         <span className='grid min-w-0'>
           <span>{DISPOSAL_METHOD[disposal.method]}</span>
@@ -130,7 +131,7 @@ export function DisposalsTab(props: {
     },
     {
       key: 'value',
-      header: 'Book / realised',
+      header: 'BOOK / REALISED',
       align: 'right',
       hideBelow: 'lg',
       cell: (disposal) => (
@@ -144,14 +145,14 @@ export function DisposalsTab(props: {
     },
     {
       key: 'by',
-      header: 'Requested by',
+      header: 'REQUESTED BY',
       hideBelow: 'xl',
       cell: (disposal) => disposal.requested_by ?? '—',
     },
     { key: 'status', header: 'Status', cell: statusBadge },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: actions,
     },
@@ -164,12 +165,15 @@ export function DisposalsTab(props: {
       {access.manage && (
         <div className='flex justify-end'>
           <Button onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             New disposal
           </Button>
         </div>
       )}
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Disposals</h2>
+        </div>
         <ListToolbar
           summary={disposals.data ? `${disposals.data.total} disposals` : ''}
           onClear={
@@ -183,6 +187,8 @@ export function DisposalsTab(props: {
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Number, tag or reason'
             label='Search disposals'
+                      compact
+            showShortcut={false}
           />
           <FilterSelect
             id='disposals-status'
@@ -216,14 +222,14 @@ export function DisposalsTab(props: {
             })
           }
           empty={{
-            icon: filtered ? CircleOff : Trash2,
+            icon: filtered ? CircleOff : TrashIcon,
             title: filtered ? 'No disposals match' : 'No disposals yet',
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Assets sold, scrapped, donated or written off are recorded here.',
           }}
           card={(disposal) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='grid min-w-0'>
                   <span className='truncate font-semibold'>{disposal.asset.name}</span>

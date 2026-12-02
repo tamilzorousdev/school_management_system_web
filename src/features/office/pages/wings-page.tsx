@@ -312,32 +312,32 @@ function WingActions({
   onDelete: (wing: WingSetup) => void
 }) {
   return (
-    <div className='inline-flex gap-1.5'>
+    <div className='inline-flex gap-1'>
       <Button
         variant='outline'
         size='icon-sm'
         title={`Edit ${wing.name}`}
         aria-label={`Edit ${wing.name}`}
-        className='size-8 border border-[#EDF0EE] bg-white text-[#3C4440] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+        className='size-7 border border-[#EDF0EE] bg-white text-[#3C4440] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
         onClick={(event) => {
           event.stopPropagation()
           onEdit(wing)
         }}
       >
-        <PenLine className='size-4 stroke-[1.75]' />
+        <PenLine className='size-3.5 stroke-[1.75]' />
       </Button>
       <Button
         variant='outline'
         size='icon-sm'
         title={`Remove ${wing.name}`}
         aria-label={`Remove ${wing.name}`}
-        className='size-8 border border-[#FDA29B] text-[#D92D20] bg-white hover:bg-rose-50 dark:border-rose-900 dark:bg-card dark:text-rose-400 dark:hover:bg-rose-950/50'
+        className='size-7 border border-[#FDA29B] text-[#D92D20] bg-white hover:bg-rose-50 dark:border-rose-900 dark:bg-card dark:text-rose-400 dark:hover:bg-rose-950/50'
         onClick={(event) => {
           event.stopPropagation()
           onDelete(wing)
         }}
       >
-        <TrashIcon className='size-4 stroke-[1.75]' />
+        <TrashIcon className='size-3.5 stroke-[1.75]' />
       </Button>
     </div>
   )

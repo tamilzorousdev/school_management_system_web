@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Ban, IndianRupee } from 'lucide-react'
+import { Ban } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -111,7 +112,7 @@ export function MemberCard({
             {summary.fines.map((fine) => (
               <li key={fine.id} className='flex items-center justify-between gap-2 px-3 py-2'>
                 <span className='flex min-w-0 items-center gap-2 text-sm'>
-                  <IndianRupee className='size-3.5 shrink-0 text-muted-foreground' />
+                  <RupeeCircleIcon className='size-3.5 shrink-0 text-muted-foreground' />
                   <span className='truncate'>{fine.reason}</span>
                 </span>
                 <span className='tabular shrink-0 text-sm font-bold text-destructive'>

@@ -12,6 +12,7 @@ import { authApi, can, useMe, type Me } from '@/features/auth/api'
 import { session } from '@/lib/auth/session'
 import { cn } from '@/lib/utils'
 import { SosWatch } from '@/features/alerts/components/sos-watch'
+import { HostelSosWatch } from '@/features/hostel/components/hostel-sos-watch'
 import { useTheme } from '@/providers/theme-context'
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
@@ -181,6 +182,7 @@ export function AppLayout() {
         <SchoolGate me={me.data}>
           <PastYearBanner />
           <SosWatch />
+          <HostelSosWatch />
           <Outlet />
         </SchoolGate>
       </div>

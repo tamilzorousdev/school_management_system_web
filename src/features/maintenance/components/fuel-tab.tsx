@@ -1,24 +1,8 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  CalendarDays,
-  Check,
-  CircleOff,
-  FileText,
-  Fuel,
-  Gauge,
-  HandCoins,
-  History,
-  Hourglass,
-  IndianRupee,
-  MapPinOff,
-  PenLine,
-  Plus,
-  X,
-} from 'lucide-react'
+import { CircleOff, HandCoins, History, Hourglass, MapPinOff } from 'lucide-react'
+import { AlertTriangleIcon, CalendarIcon, CheckIcon, CloseXIcon, DocumentTextIcon, EditIcon, FuelPumpIcon, PlusIcon, RupeeCircleIcon, SpeedometerIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { TrashIcon } from '@/components/common/icon'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -47,7 +31,14 @@ import type { MaintenanceSearch, TabProps } from '../search'
 import { FuelFormModal } from './fuel-form-modal'
 import { HistoryModal } from './history-modal'
 import { isPhone, openStoredFile } from '../helpers'
-import { ActionSheet, BusCell, DateRangeInputs, NoteDialog, type SheetAction } from './shared'
+import {
+  ActionSheet,
+  BusCell,
+  DateRangeInputs,
+  MAINTENANCE_CONTROL_CLASS,
+  NoteDialog,
+  type SheetAction,
+} from './shared'
 
 const LIMIT = 20
 const SORTS = ['filled_on', 'amount', 'litres'] as const
@@ -74,7 +65,7 @@ function FuelFlags({ entry }: { entry: FuelEntry }) {
       )}
       {entry.price_warning && (
         <Badge tone='warning' className='font-medium' title={entry.price_warning}>
-          <AlertTriangle className='size-3' />
+          <AlertTriangleIcon className='size-3' />
           Price
         </Badge>
       )}
@@ -191,7 +182,7 @@ export function FuelTab({
       label: 'Fills this month',
       value: data?.entries_this_month ?? 0,
       hint: `${formatNumber(data?.litres_this_month ?? 0, 1)} litres`,
-      icon: CalendarDays,
+      icon: CalendarIcon,
       tone: 'primary',
     },
     {
@@ -199,7 +190,7 @@ export function FuelTab({
       label: 'Spent this month',
       value: rupees(data?.amount_this_month ?? 0),
       hint: 'Total of fuel bills',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'warning',
     },
     {
@@ -207,7 +198,7 @@ export function FuelTab({
       label: 'Average mileage',
       value: formatNumber(data?.avg_km_per_litre, 1, 'km/l'),
       hint: 'Full fills, last 90 days',
-      icon: Gauge,
+      icon: SpeedometerIcon,
       tone: 'success',
     },
   ]
@@ -219,7 +210,7 @@ export function FuelTab({
           entry.status === 'pending' && {
             key: 'approve',
             label: 'Approve',
-            icon: <Check className='size-4 stroke-[2.25]' />,
+            icon: <CheckIcon className='size-4 stroke-[2.25]' />,
             onClick: () => setReview({ entry, action: 'approve' }),
             className:
               'text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400',
@@ -228,7 +219,7 @@ export function FuelTab({
           entry.status === 'pending' && {
             key: 'reject',
             label: 'Reject',
-            icon: <X className='size-4' />,
+            icon: <CloseXIcon className='size-4' />,
             onClick: () => setReview({ entry, action: 'reject' }),
             className:
               'text-slate-500 hover:bg-destructive/10 hover:text-destructive dark:text-slate-400 dark:hover:bg-destructive/10 dark:hover:text-destructive',
@@ -245,7 +236,7 @@ export function FuelTab({
         entry.bill_file && {
           key: 'bill',
           label: 'Open bill',
-          icon: <FileText className='size-4' />,
+          icon: <DocumentTextIcon className='size-4' />,
           onClick: () => openStoredFile(entry.bill_file),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -261,7 +252,7 @@ export function FuelTab({
         canManage && {
           key: 'edit',
           label: 'Edit',
-          icon: <PenLine className='size-4' />,
+          icon: <EditIcon className='size-4' />,
           onClick: () => openEdit(entry),
           className:
             'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100',
@@ -418,6 +409,8 @@ export function FuelTab({
             allLabel='All statuses'
             value={search.fuel_status}
             options={FUEL_STATUS_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) =>
               setSearch({ fuel_status: value as MaintenanceSearch['fuel_status'] })
             }
@@ -428,6 +421,8 @@ export function FuelTab({
             allLabel='All payments'
             value={search.payment_mode}
             options={PAYMENT_MODE_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) =>
               setSearch({ payment_mode: value as MaintenanceSearch['payment_mode'] })
             }
@@ -438,6 +433,8 @@ export function FuelTab({
             allLabel='Paid back or not'
             value={search.reimbursed === undefined ? undefined : String(search.reimbursed)}
             options={REIMBURSED_OPTIONS}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ reimbursed: value ? value === 'true' : undefined })}
           />
           <FilterSelect
@@ -446,6 +443,8 @@ export function FuelTab({
             allLabel='All buses'
             value={search.vehicle_id ? String(search.vehicle_id) : undefined}
             options={busOptions}
+            size='sm'
+            className={MAINTENANCE_CONTROL_CLASS}
             onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
           />
           <DateRangeInputs from={search.from} to={search.to} onChange={setSearch} />
@@ -461,14 +460,14 @@ export function FuelTab({
           sort={{ sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => setSearch(next as Partial<MaintenanceSearch>)}
           empty={{
-            icon: filtered ? CircleOff : Fuel,
+            icon: filtered ? CircleOff : FuelPumpIcon,
             title: filtered ? 'No fuel entries match these filters' : 'No fuel entries yet',
             description: filtered
               ? 'Try another bus, status or dates, or clear the filters.'
               : 'Log each fill from the fuel bill, or let drivers add them from the app for you to check.',
             action: !filtered && canManage && (
               <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <Plus className='size-3.5' />
+                <PlusIcon className='size-3.5' />
                 Add fuel entry
               </Button>
             ),

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ClipboardCheck, Plus, SearchX } from 'lucide-react'
+import { SearchX } from 'lucide-react'
+import { ClipboardEditIcon, PlusIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -56,7 +57,7 @@ function AuditList({ onChange, access }: TabProps) {
   const columns: Column<Audit>[] = [
     {
       key: 'name',
-      header: 'Audit',
+      header: 'AUDIT',
       cell: (audit) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{audit.name}</span>
@@ -66,19 +67,19 @@ function AuditList({ onChange, access }: TabProps) {
     },
     {
       key: 'kind',
-      header: 'Kind',
+      header: 'KIND',
       cell: (audit) => (
         <Badge tone='info'>{audit.kind === 'asset' ? 'Asset verification' : 'Stock count'}</Badge>
       ),
     },
     {
       key: 'progress',
-      header: 'Progress',
+      header: 'PROGRESS',
       cell: (audit) => <span className='tabular'>{progress(audit)}</span>,
     },
     {
       key: 'issues',
-      header: 'Issues',
+      header: 'ISSUES',
       hideBelow: 'lg',
       cell: (audit) =>
         audit.kind === 'asset'
@@ -87,7 +88,7 @@ function AuditList({ onChange, access }: TabProps) {
     },
     {
       key: 'started',
-      header: 'Started',
+      header: 'STARTED',
       hideBelow: 'xl',
       cell: (audit) => (
         <span className='text-muted-foreground'>
@@ -98,7 +99,7 @@ function AuditList({ onChange, access }: TabProps) {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (audit) => (
         <Badge tone={audit.status === 'open' ? 'warning' : 'neutral'} dot>
           {audit.status === 'open' ? 'Open' : 'Closed'}
@@ -116,7 +117,7 @@ function AuditList({ onChange, access }: TabProps) {
         </p>
         {access.audit && (
           <Button onClick={() => setStarting(true)}>
-            <Plus />
+            <PlusIcon />
             Start audit
           </Button>
         )}
@@ -130,18 +131,18 @@ function AuditList({ onChange, access }: TabProps) {
         onRetry={() => audits.refetch()}
         onRowClick={open}
         empty={{
-          icon: ClipboardCheck,
+          icon: ClipboardEditIcon,
           title: 'No audits yet',
           description: 'Start a half-yearly asset verification or a stock count.',
           action: access.audit && (
             <Button onClick={() => setStarting(true)}>
-              <Plus />
+              <PlusIcon />
               Start audit
             </Button>
           ),
         }}
         card={(audit) => (
-          <div className='grid gap-1.5'>
+          <div className='table-typography grid gap-1.5'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{audit.name}</span>

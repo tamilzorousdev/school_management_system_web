@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  ArrowDownToLine,
-  ArrowUpFromLine,
-  CircleOff,
-  ClipboardList,
-  IndianRupee,
-  Package,
-  PackageX,
-  Plus,
-  ReceiptText,
-  SlidersHorizontal,
-  TriangleAlert,
-} from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, CircleOff, ClipboardList, Package, PackageX } from 'lucide-react'
+import { AlertTriangleIcon, PlusIcon, ReceiptIcon, RupeeCircleIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -21,7 +10,7 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { formatDate } from '@/lib/format'
 import {
   MOVEMENT_KINDS,
@@ -106,7 +95,7 @@ export function StockTab({ search, onChange, access }: TabProps) {
       label: 'Stock value',
       value: wholeMoney(data?.stock_value ?? 0),
       hint: `${wholeMoney(data?.issued_this_month ?? 0)} issued this month`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'success',
     },
     {
@@ -114,7 +103,7 @@ export function StockTab({ search, onChange, access }: TabProps) {
       label: 'Low stock',
       value: data?.low_stock ?? 0,
       hint: `${data?.out_of_stock ?? 0} out of stock`,
-      icon: data?.out_of_stock ? PackageX : TriangleAlert,
+      icon: data?.out_of_stock ? PackageX : AlertTriangleIcon,
       tone: data?.low_stock ? 'danger' : 'success',
       active: view === 'items' && search.low === true,
       onClick: () => (search.low ? showItems({}) : showItems({ low: true })),
@@ -148,11 +137,11 @@ export function StockTab({ search, onChange, access }: TabProps) {
         {access.stock && (
           <div className='flex flex-wrap gap-2'>
             <Button size='sm' variant='outline' onClick={() => setModal('item')}>
-              <Plus />
+              <PlusIcon />
               Add item
             </Button>
             <Button size='sm' variant='outline' onClick={() => setModal('adjust')}>
-              <SlidersHorizontal />
+              <SettingsSlidersIcon />
               Adjust
             </Button>
             <Button size='sm' variant='outline' onClick={() => setModal('issue')}>
@@ -248,7 +237,7 @@ function ItemsView({
   const columns: Column<StockItem>[] = [
     {
       key: 'name',
-      header: 'Item',
+      header: 'ITEM',
       sortKey: 'name',
       cell: (item) => (
         <span className='grid min-w-0'>
@@ -264,20 +253,20 @@ function ItemsView({
     { key: 'quantity', header: 'In stock', sortKey: 'quantity', cell: quantity },
     {
       key: 'reorder',
-      header: 'Reorder at',
+      header: 'REORDER AT',
       hideBelow: 'xl',
       cell: (item) => <span className='tabular'>{qty(item.reorder_level, item.unit)}</span>,
     },
     {
       key: 'rate',
-      header: 'Avg. rate',
+      header: 'AVG. RATE',
       align: 'right',
       hideBelow: 'lg',
       cell: (item) => <span className='tabular'>{money(item.average_rate)}</span>,
     },
     {
       key: 'value',
-      header: 'Value',
+      header: 'VALUE',
       sortKey: 'value',
       align: 'right',
       cell: (item) => <span className='tabular font-semibold'>{money(item.value)}</span>,
@@ -286,6 +275,9 @@ function ItemsView({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Stock items</h2>
+      </div>
       <ListToolbar
         summary={items.data ? `${items.data.total} items` : ''}
         onClear={
@@ -306,6 +298,8 @@ function ItemsView({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Item name or code'
           label='Search stock items'
+                  compact
+          showShortcut={false}
         />
         <CategoryPicker
           id='stock-category-filter'
@@ -362,13 +356,13 @@ function ItemsView({
             : 'Add the consumables you keep in the stores, then receive stock against them.',
           action: !filtered && access.stock && (
             <Button onClick={onAdd}>
-              <Plus />
+              <PlusIcon />
               Add item
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1.5'>
+          <div className='table-typography grid gap-1.5'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{item.name}</span>
@@ -407,30 +401,14 @@ function DateRange({
   onChange: (patch: { from?: string; to?: string }) => void
 }) {
   return (
-    <>
-      <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-        <span className='w-10 shrink-0 sm:w-auto'>From</span>
-        <Input
-          type='date'
-          aria-label='From date'
-          value={from ?? ''}
-          max={to}
-          className='h-9 sm:w-40'
-          onChange={(event) => onChange({ from: event.target.value || undefined })}
-        />
-      </label>
-      <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-        <span className='w-10 shrink-0 sm:w-auto'>To</span>
-        <Input
-          type='date'
-          aria-label='To date'
-          value={to ?? ''}
-          min={from}
-          className='h-9 sm:w-40'
-          onChange={(event) => onChange({ to: event.target.value || undefined })}
-        />
-      </label>
-    </>
+    <DateRangePicker
+      value={{ from, to }}
+      placeholder='Date range'
+      className='w-full sm:w-auto'
+      onChange={(range) =>
+        onChange({ from: range.from || undefined, to: range.to || undefined })
+      }
+    />
   )
 }
 
@@ -467,13 +445,13 @@ function ReceiptsView({
   const columns: Column<Receipt>[] = [
     {
       key: 'received_on',
-      header: 'Received',
+      header: 'RECEIVED',
       sortKey: 'received_on',
       cell: (receipt) => <span className='tabular'>{formatDate(receipt.received_on)}</span>,
     },
     {
       key: 'receipt',
-      header: 'Receipt',
+      header: 'RECEIPT',
       sortKey: 'receipt_no',
       cell: (receipt) => (
         <span className='truncate font-mono text-xs font-bold'>{receipt.receipt_no}</span>
@@ -482,7 +460,7 @@ function ReceiptsView({
     { key: 'store', header: 'Store', cell: (receipt) => receipt.store.name },
     {
       key: 'vendor',
-      header: 'Vendor',
+      header: 'VENDOR',
       sortKey: 'vendor',
       hideBelow: 'lg',
       cell: (receipt) => (
@@ -498,13 +476,13 @@ function ReceiptsView({
     },
     {
       key: 'lines',
-      header: 'Items',
+      header: 'ITEMS',
       hideBelow: 'xl',
       cell: (receipt) => <span className='tabular'>{receipt.lines.length}</span>,
     },
     {
       key: 'total',
-      header: 'Total',
+      header: 'TOTAL',
       sortKey: 'total',
       align: 'right',
       cell: (receipt) => <span className='tabular font-bold'>{money(receipt.total)}</span>,
@@ -513,6 +491,9 @@ function ReceiptsView({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Stock items</h2>
+      </div>
       <ListToolbar
         summary={receipts.data ? `${receipts.data.total} receipts` : ''}
         onClear={
@@ -533,6 +514,8 @@ function ReceiptsView({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Receipt, invoice or vendor'
           label='Search receipts'
+                  compact
+          showShortcut={false}
         />
         <StorePicker
           id='receipt-store-filter'
@@ -561,7 +544,7 @@ function ReceiptsView({
         sort={{ sort: sort ?? 'received_on', order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
-          icon: filtered ? CircleOff : ReceiptText,
+          icon: filtered ? CircleOff : ReceiptIcon,
           title: filtered ? 'No receipts match' : 'No goods received yet',
           description: filtered
             ? 'Try another search or date range.'
@@ -574,7 +557,7 @@ function ReceiptsView({
           ),
         }}
         card={(receipt) => (
-          <div className='flex items-start justify-between gap-2'>
+          <div className='table-typography flex items-start justify-between gap-2'>
             <span className='grid min-w-0'>
               <span className='truncate font-mono text-xs font-bold'>{receipt.receipt_no}</span>
               <span className='truncate text-xs text-muted-foreground'>
@@ -642,6 +625,9 @@ function LedgerView({
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Stock items</h2>
+      </div>
       <ListToolbar
         summary={movements.data ? `${movements.data.total} entries` : ''}
         onClear={
@@ -664,6 +650,8 @@ function LedgerView({
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Item, reference or note'
           label='Search ledger'
+                  compact
+          showShortcut={false}
         />
         <StockItemPicker
           id='ledger-item-filter'
@@ -766,7 +754,7 @@ export function MovementsTable({
   const columns: Column<Movement>[] = [
     {
       key: 'moved_on',
-      header: 'Date',
+      header: 'DATE',
       sortKey: 'moved_on',
       cell: (movement) => <span className='tabular'>{formatDate(movement.moved_on)}</span>,
     },
@@ -774,7 +762,7 @@ export function MovementsTable({
       ? [
           {
             key: 'item',
-            header: 'Item',
+            header: 'ITEM',
             cell: (movement: Movement) => (
               <span className='truncate font-semibold'>{movement.item.name}</span>
             ),
@@ -783,7 +771,7 @@ export function MovementsTable({
       : []),
     {
       key: 'kind',
-      header: 'Entry',
+      header: 'ENTRY',
       cell: (movement) => (
         <span className='grid justify-items-start gap-0.5'>
           <Badge tone={MOVEMENT_KIND[movement.kind].tone}>
@@ -800,7 +788,7 @@ export function MovementsTable({
     { key: 'store', header: 'Store', hideBelow: 'lg', cell: (movement) => movement.store.name },
     {
       key: 'to',
-      header: 'For',
+      header: 'FOR',
       hideBelow: 'xl',
       cell: (movement) => (
         <span className='grid min-w-0 text-sm'>
@@ -814,7 +802,7 @@ export function MovementsTable({
     { key: 'quantity', header: 'Change', align: 'right', cell: change },
     {
       key: 'balance',
-      header: 'Balance',
+      header: 'BALANCE',
       align: 'right',
       cell: (movement) => (
         <span className='tabular'>{qty(movement.balance_after, movement.unit)}</span>
@@ -822,14 +810,14 @@ export function MovementsTable({
     },
     {
       key: 'value',
-      header: 'Value',
+      header: 'VALUE',
       align: 'right',
       hideBelow: 'lg',
       cell: (movement) => <span className='tabular'>{money(movement.value)}</span>,
     },
     {
       key: 'created_at',
-      header: 'By',
+      header: 'BY',
       sortKey: 'created_at',
       hideBelow: 'xl',
       cell: (movement) => (
@@ -849,14 +837,14 @@ export function MovementsTable({
       sort={sort}
       onSortChange={onSortChange}
       empty={{
-        icon: filtered ? CircleOff : ReceiptText,
+        icon: filtered ? CircleOff : ReceiptIcon,
         title: filtered ? 'No entries match' : 'No stock movements yet',
         description: filtered
           ? 'Try another item, store or date range.'
           : 'Receipts, issues, returns and adjustments are recorded here.',
       }}
       card={(movement) => (
-        <div className='grid gap-1'>
+        <div className='table-typography grid gap-1'>
           <div className='flex items-start justify-between gap-2'>
             <span className='grid min-w-0'>
               <span className='truncate font-semibold'>

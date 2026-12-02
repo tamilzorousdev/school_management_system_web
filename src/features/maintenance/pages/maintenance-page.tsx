@@ -1,17 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import {
-  BarChart3,
-  CalendarClock,
-  ClipboardCheck,
-  Fuel,
-  LayoutDashboard,
-  NotebookText,
-  Plus,
-  Receipt,
-  Settings,
-  Wrench,
-} from 'lucide-react'
+import { NotebookText } from 'lucide-react'
+import { CalendarIcon, ChartBarIcon, ClipboardEditIcon, DashboardGridIcon, FuelPumpIcon, PlusIcon, ReceiptIcon, SettingsSlidersIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { PageTabs } from '@/components/common/page-tabs'
 import { Page, PageHeader } from '@/components/common/page'
 import { Button } from '@/components/ui/button'
@@ -33,47 +23,47 @@ const TABS: Record<
   MaintenanceTab,
   {
     label: string
-    icon: typeof Wrench
+    icon: React.ComponentType<{ className?: string }>
     description: string
     add?: { label: string; tab: MaintenanceTab }
   }
 > = {
   overview: {
     label: 'Overview',
-    icon: LayoutDashboard,
+    icon: DashboardGridIcon,
     description:
       'Spend this month, services and documents falling due, and anything waiting for you.',
     add: { label: 'Add fuel entry', tab: 'fuel' },
   },
   schedules: {
     label: 'Schedules',
-    icon: CalendarClock,
+    icon: CalendarIcon,
     description: 'Service rules for each bus, every so many km or months, most urgent first.',
     add: { label: 'Add rule', tab: 'schedules' },
   },
   tickets: {
     label: 'Service history',
-    icon: Wrench,
+    icon: WrenchToolsIcon,
     description:
       'Planned services and repairs, from engine fault codes, driver reports, failed checks or added by hand.',
     add: { label: 'Add ticket', tab: 'tickets' },
   },
   fuel: {
     label: 'Fuel log',
-    icon: Fuel,
+    icon: FuelPumpIcon,
     description:
       'Every fill with mileage between full tanks. Fills added by drivers wait here for your check.',
     add: { label: 'Add fuel entry', tab: 'fuel' },
   },
   expenses: {
     label: 'Expenses',
-    icon: Receipt,
+    icon: ReceiptIcon,
     description: 'Tyres, insurance and permit renewals, fines, tolls and other bus costs.',
     add: { label: 'Add expense', tab: 'expenses' },
   },
   checks: {
     label: 'Pre-trip checks',
-    icon: ClipboardCheck,
+    icon: ClipboardEditIcon,
     description: 'The 10-point check drivers tick before the first trip of the day.',
   },
   'bus-log': {
@@ -83,12 +73,12 @@ const TABS: Record<
   },
   reports: {
     label: 'Reports',
-    icon: BarChart3,
+    icon: ChartBarIcon,
     description: 'Cost per bus, mileage, spend, idle fuel and pay-backs, with Excel downloads.',
   },
   settings: {
     label: 'Settings',
-    icon: Settings,
+    icon: SettingsSlidersIcon,
     description: 'Alert thresholds, the pre-trip rule, month lock, and saved garages and stations.',
     add: { label: 'Add garage or station', tab: 'settings' },
   },
@@ -150,7 +140,7 @@ export function MaintenancePage() {
         actions={
           add && (
             <Button variant='primary' onClick={startAdding}>
-              <Plus className='size-4' />
+              <PlusIcon className='size-4' />
               {add.label}
             </Button>
           )

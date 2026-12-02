@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { BookDown, IndianRupee, TriangleAlert, X } from 'lucide-react'
+import { BookDown } from 'lucide-react'
+import { AlertTriangleIcon, CloseXIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -111,7 +112,7 @@ export function ReturnPanel() {
         />
         {scanError && (
           <p className='flex items-center gap-2 text-sm font-medium text-destructive'>
-            <TriangleAlert className='size-4' />
+            <AlertTriangleIcon className='size-4' />
             {scanError}
           </p>
         )}
@@ -140,7 +141,7 @@ export function ReturnPanel() {
                         }
                         className='lg:hidden'
                       >
-                        <X />
+                        <CloseXIcon />
                       </Button>
                     </div>
                     <MemberLine member={loan.member} size='sm' />
@@ -190,7 +191,7 @@ export function ReturnPanel() {
                       }
                       className='hidden lg:inline-flex'
                     >
-                      <X />
+                      <CloseXIcon />
                     </Button>
                   </div>
                 </li>
@@ -249,7 +250,7 @@ export function ReturnPanel() {
                     className='flex flex-wrap items-center justify-between gap-2 px-3 py-2'
                   >
                     <span className='flex min-w-0 items-center gap-2 text-sm'>
-                      <IndianRupee className='size-3.5 text-muted-foreground' />
+                      <RupeeCircleIcon className='size-3.5 text-muted-foreground' />
                       <span className='truncate'>
                         {member}: {fine.reason}
                       </span>

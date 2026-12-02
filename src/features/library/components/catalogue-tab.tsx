@@ -1,18 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  BookCopy,
-  BookOpen,
-  BookPlus,
-  CircleOff,
-  CopyPlus,
-  FileSpreadsheet,
-  Pencil,
-  Sparkles,
-  Tags,
-  TriangleAlert,
-  Trash2,
-} from 'lucide-react'
+import { BookCopy, BookPlus, CircleOff, CopyPlus, Sparkles, Tags } from 'lucide-react'
+import { AlertTriangleIcon, DocumentTextIcon, EditIcon, OpenBookIcon, TrashOutlineIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -78,7 +67,7 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
       label: 'Titles',
       value: data?.titles ?? 0,
       hint: `${data?.copies ?? 0} copies · ${data?.added_this_month ?? 0} added this month`,
-      icon: BookOpen,
+      icon: OpenBookIcon,
       tone: 'primary',
       active: !availability && search.is_active === undefined,
       onClick: () => onChange({ availability: undefined, is_active: undefined }),
@@ -99,7 +88,7 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
       label: 'Overdue copies',
       value: data?.overdue ?? 0,
       hint: 'Click for titles with no copy free',
-      icon: TriangleAlert,
+      icon: AlertTriangleIcon,
       tone: data?.overdue ? 'warning' : 'neutral',
       active: availability === 'none_available',
       onClick: () =>
@@ -275,7 +264,7 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
                 Categories
               </Button>
               <Button variant='outline' size='sm' onClick={() => setImporting(true)}>
-                <FileSpreadsheet />
+                <DocumentTextIcon />
                 Import
               </Button>
               <Button size='sm' onClick={() => setScanning(true)}>
@@ -302,7 +291,7 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
           sort={{ sort: search.sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => onChange(next)}
           empty={{
-            icon: filtered ? CircleOff : BookOpen,
+            icon: filtered ? CircleOff : OpenBookIcon,
             title: filtered ? 'No books match these filters' : 'No books yet',
             description: filtered
               ? 'Try another title or barcode, or clear the filters.'
@@ -423,7 +412,7 @@ function RowActions({
           onEdit({ book, prefill: null })
         }}
       >
-        <Pencil className='size-4' />
+        <EditIcon className='size-4' />
       </Button>
       <Button
         variant='ghost'
@@ -436,7 +425,7 @@ function RowActions({
           onDelete(book)
         }}
       >
-        <Trash2 className='size-4' />
+        <TrashOutlineIcon className='size-4' />
       </Button>
     </div>
   )

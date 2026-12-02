@@ -27,7 +27,13 @@ import {
   PAYMENT_MODE_OPTIONS,
 } from '../labels'
 import { applyFieldErrors } from '../helpers'
-import { FileField, FormAlert, MAINTENANCE_INPUT_CLASS, type AttachedFile } from './shared'
+import {
+  FileField,
+  FormAlert,
+  MAINTENANCE_CONTROL_CLASS,
+  MAINTENANCE_INPUT_CLASS,
+  type AttachedFile,
+} from './shared'
 
 const FORM_ID = 'expense-form'
 
@@ -197,6 +203,7 @@ function ExpenseForm({
               <Input
                 id='expense-bus'
                 value={`${expense.vehicle.registration_no} · ${expense.vehicle.name}`}
+                className={MAINTENANCE_INPUT_CLASS}
                 disabled
                 readOnly
               />
@@ -210,7 +217,8 @@ function ExpenseForm({
                 searchPlaceholder='Search buses'
                 emptyText='No buses yet'
                 highlightSelected={false}
-                className='sm:w-full'
+                size='sm'
+                className={MAINTENANCE_INPUT_CLASS}
                 invalid={Boolean(errors.vehicle_id)}
                 onChange={(value) => field.onChange(value ?? '')}
               />
@@ -225,6 +233,7 @@ function ExpenseForm({
           render={({ field }) => (
             <DatePicker
               id='expense-date'
+              size='sm'
               max={today()}
               className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.spent_on)}
@@ -248,6 +257,7 @@ function ExpenseForm({
               placeholder='Choose what it was for'
               searchPlaceholder='Search categories'
               highlightSelected={false}
+              size='sm'
               className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.category)}
               onChange={(value) => field.onChange(value ?? '')}
@@ -283,7 +293,9 @@ function ExpenseForm({
             render={({ field }) => (
               <DatePicker
                 id='expense-renewed'
+                size='sm'
                 min={today()}
+                className={MAINTENANCE_CONTROL_CLASS}
                 invalid={Boolean(errors.renewed_until)}
                 value={field.value}
                 onChange={(value: string) => field.onChange(value)}
@@ -312,7 +324,8 @@ function ExpenseForm({
               searchPlaceholder='Search vendors'
               emptyText='No saved vendors yet'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               onChange={(value) => field.onChange(value ?? '')}
             />
           )}
@@ -343,7 +356,8 @@ function ExpenseForm({
               placeholder='Choose how it was paid'
               searchPlaceholder='Search payment modes'
               highlightSelected={false}
-              className='sm:w-full'
+              size='sm'
+              className={MAINTENANCE_INPUT_CLASS}
               invalid={Boolean(errors.payment_mode)}
               onChange={(value) => field.onChange(value ?? '')}
             />
@@ -387,6 +401,7 @@ function ExpenseForm({
             id='expense-reason'
             maxLength={300}
             placeholder='Bill amount corrected'
+            className={MAINTENANCE_CONTROL_CLASS}
             aria-invalid={Boolean(errors.reason) || undefined}
             {...register('reason')}
           />

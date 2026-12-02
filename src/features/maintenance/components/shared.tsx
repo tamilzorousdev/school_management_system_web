@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { FileText, Upload, X } from 'lucide-react'
-import { DatePicker } from '@/components/common/date-picker'
+import { CloseXIcon, DocumentTextIcon, UploadIcon } from '@/components/common/icon'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { FormField } from '@/components/common/form-field'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,8 +26,11 @@ export interface AttachedFile {
   name: string
 }
 
+export const MAINTENANCE_CONTROL_CLASS =
+  'h-8 gap-2 rounded-md border-[#DFE4E1] bg-white px-3 text-[13px] dark:border-border dark:bg-card'
+
 export const MAINTENANCE_INPUT_CLASS =
-  'h-8 w-full sm:max-w-[320px] rounded-md border-[#DFE4E1] bg-white px-3 text-[13px] dark:border-border dark:bg-card'
+  `${MAINTENANCE_CONTROL_CLASS} w-full sm:w-full sm:max-w-[320px]`
 
 export function BusCell({ vehicle }: { vehicle: VehicleRef }) {
   return (
@@ -111,7 +114,7 @@ export function FileField({
     >
       {file ? (
         <div className='flex h-9 min-w-0 items-center gap-2 rounded-md border bg-muted/40 px-3 text-sm'>
-          <FileText className='size-4 shrink-0 text-muted-foreground' />
+          <DocumentTextIcon className='size-4 shrink-0 text-muted-foreground' />
           <button
             type='button'
             onClick={() => openStoredFile(file)}
@@ -125,13 +128,13 @@ export function FileField({
             aria-label={`Remove ${label.toLowerCase()}`}
             className='grid size-6 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground'
           >
-            <X className='size-3.5' />
+            <CloseXIcon className='size-3.5' />
           </button>
         </div>
       ) : (
         <Button asChild variant='outline' disabled={uploading} className='justify-start'>
           <label htmlFor={id} className='cursor-pointer'>
-            <Upload />
+            <UploadIcon />
             {uploading ? 'Uploading…' : `Upload ${label.toLowerCase()}`}
             <input
               id={id}
@@ -258,24 +261,14 @@ export function DateRangeInputs({
   onChange: (patch: { from?: string; to?: string }) => void
 }) {
   return (
-    <>
-      <DatePicker
-        size='sm'
-        placeholder='From date'
-        value={from ?? ''}
-        max={to}
-        onChange={(value: string) => onChange({ from: value || undefined })}
-        className='w-full sm:w-40'
-      />
-      <DatePicker
-        size='sm'
-        placeholder='To date'
-        value={to ?? ''}
-        min={from}
-        onChange={(value: string) => onChange({ to: value || undefined })}
-        className='w-full sm:w-40'
-      />
-    </>
+    <DateRangePicker
+      value={{ from, to }}
+      placeholder='Date range'
+      className='w-full sm:w-auto'
+      onChange={(range) =>
+        onChange({ from: range.from || undefined, to: range.to || undefined })
+      }
+    />
   )
 }
 

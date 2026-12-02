@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
+import { Pencil, Tags } from 'lucide-react'
+import { PlusIcon, TrashOutlineIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { EmptyState } from '@/components/common/display'
@@ -94,7 +95,7 @@ export function CategoriesModal({
               className='justify-self-start'
               onClick={() => setEditing('new')}
             >
-              <Plus />
+              <PlusIcon />
               Add category
             </Button>
           )}
@@ -162,7 +163,7 @@ export function CategoriesModal({
                           title={category.book_count > 0 ? 'Move its books first' : undefined}
                           onClick={() => setDeleting(category.id)}
                         >
-                          <Trash2 />
+                          <TrashOutlineIcon />
                         </Button>
                       </div>
                     ))}

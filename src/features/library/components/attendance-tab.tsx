@@ -1,14 +1,6 @@
 import { useState } from 'react'
-import {
-  CalendarCheck,
-  CircleOff,
-  Clock3,
-  DoorOpen,
-  LogIn,
-  LogOut,
-  TriangleAlert,
-  UsersRound,
-} from 'lucide-react'
+import { CalendarCheck, CircleOff, LogIn, LogOut } from 'lucide-react'
+import { AlertTriangleIcon, ClockIcon, OpenDoorPanelIcon, UsersIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { Combobox } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -64,7 +56,7 @@ export function AttendanceTab({ search, onChange }: LibraryTabProps) {
         data?.busiest_hour !== null && data?.busiest_hour !== undefined
           ? `Busiest at ${String(data.busiest_hour).padStart(2, '0')}:00`
           : undefined,
-      icon: DoorOpen,
+      icon: OpenDoorPanelIcon,
       tone: 'success',
     },
     {
@@ -72,7 +64,7 @@ export function AttendanceTab({ search, onChange }: LibraryTabProps) {
       label: 'Visitors',
       value: data?.visitors_today ?? 0,
       hint: `${data?.students_today ?? 0} students · ${data?.staff_today ?? 0} staff`,
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: 'primary',
     },
     {
@@ -82,7 +74,7 @@ export function AttendanceTab({ search, onChange }: LibraryTabProps) {
         data?.average_minutes === null || data?.average_minutes === undefined
           ? '—'
           : `${data.average_minutes} min`,
-      icon: Clock3,
+      icon: ClockIcon,
       tone: 'info',
     },
     {
@@ -200,7 +192,7 @@ function ScanDesk() {
       />
       {error && (
         <p className='flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive'>
-          <TriangleAlert className='size-4 shrink-0' />
+          <AlertTriangleIcon className='size-4 shrink-0' />
           {error}
         </p>
       )}
@@ -465,7 +457,7 @@ function Register({
         sort={{ sort: search.sort, order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange(next)}
         empty={{
-          icon: filtered ? CircleOff : DoorOpen,
+          icon: filtered ? CircleOff : OpenDoorPanelIcon,
           title: filtered ? 'No entries match these filters' : 'No visits on this day',
         }}
         card={(visit) => (

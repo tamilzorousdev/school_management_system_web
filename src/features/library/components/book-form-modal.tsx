@@ -1,7 +1,8 @@
 import { useState, type ComponentProps } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Printer } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import { PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -173,7 +174,7 @@ export function BookFormModal({
             </Button>
             {created.copies.total > 0 && (
               <Button onClick={() => openLabels({ book_id: created.id })}>
-                <Printer />
+                <PrinterIcon />
                 Print labels
               </Button>
             )}

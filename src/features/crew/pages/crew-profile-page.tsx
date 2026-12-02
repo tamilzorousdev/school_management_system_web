@@ -283,7 +283,7 @@ function ProfileHeader({
   const action = nextStatus ? STATUS_ACTIONS[nextStatus] : null
 
   return (
-    <Card className='gap-5 p-5 border border-[#EDF0EE] dark:border-slate-800 shadow-xs'>
+    <Card className='gap-5 border border-[#EDF0EE] p-5 shadow-xs dark:border-slate-800'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
         <div className='flex items-center gap-4'>
           <div className='relative shrink-0'>
@@ -325,17 +325,17 @@ function ProfileHeader({
               <h1 className='text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100'>
                 {member.name}
               </h1>
-              <Badge tone={duty.tone} dot className='font-medium text-xs'>
+              <Badge tone={duty.tone} dot className='text-xs font-medium'>
                 {duty.label}
               </Badge>
               {member.status !== 'active' && (
-                <Badge tone={STAFF_STATUS[member.status].tone} className='font-medium text-xs'>
+                <Badge tone={STAFF_STATUS[member.status].tone} className='text-xs font-medium'>
                   {STAFF_STATUS[member.status].label}
                 </Badge>
               )}
             </div>
             <div className='flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400'>
-              <Badge tone={ROLE_BADGE[member.role].tone} className='font-medium text-xs'>
+              <Badge tone={ROLE_BADGE[member.role].tone} className='text-xs font-medium'>
                 {ROLE_BADGE[member.role].label}
               </Badge>
               <span className='font-medium text-slate-700 dark:text-slate-300'>
@@ -366,7 +366,7 @@ function ProfileHeader({
               <Button
                 variant='secondary'
                 size='md'
-                className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                 onClick={onAllow}
               >
                 <AlertTriangle className='size-4 stroke-[1.75]' />
@@ -377,7 +377,7 @@ function ProfileHeader({
               <Button
                 variant='secondary'
                 size='md'
-                className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                 onClick={onRemind}
               >
                 <Bell className='size-4 stroke-[1.75]' />
@@ -387,7 +387,7 @@ function ProfileHeader({
             <Button
               variant='secondary'
               size='md'
-              className='w-[85px] border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+              className='w-[85px] border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
               onClick={onEdit}
             >
               <PenLine className='size-4 stroke-[1.75] text-[#3C4440] dark:text-slate-300' />
@@ -398,7 +398,7 @@ function ProfileHeader({
                 <Button
                   variant='secondary'
                   size='md'
-                  className='border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+                  className='border-[#C6CEC9] bg-white font-medium text-[#171B19] hover:bg-[#F9FAFB]'
                 >
                   More
                   <ChevronDown className='size-4 stroke-[1.75]' />

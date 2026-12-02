@@ -8,18 +8,13 @@ import {
   FileDown,
   FileUp,
   HandHelping,
-  IndianRupee,
-  MoreHorizontal,
   PackageCheck,
   PackageSearch,
-  Plus,
-  Printer,
   ShieldAlert,
   TimerOff,
   Undo2,
-  Wrench,
-  X,
 } from 'lucide-react'
+import { CloseXIcon, MoreHorizontalIcon, PlusIcon, PrinterIcon, RupeeCircleIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -194,14 +189,14 @@ export function AssetsTab(props: {
       label: 'All assets',
       value: data?.total ?? 0,
       hint: `${wholeMoney(data?.total_cost)} cost · ${wholeMoney(data?.book_value)} now`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'primary',
       active: !status && !search.warranty && !search.reported_lost,
       onClick: () => onChange({ status: undefined, warranty: undefined, reported_lost: undefined }),
     },
     statusCard('in_store', 'In store', data?.in_store ?? 0, PackageCheck, 'info'),
     statusCard('allocated', 'Allocated', data?.allocated ?? 0, HandHelping, 'success'),
-    statusCard('in_maintenance', 'Under maintenance', data?.in_maintenance ?? 0, Wrench, 'warning'),
+    statusCard('in_maintenance', 'Under maintenance', data?.in_maintenance ?? 0, WrenchToolsIcon, 'warning'),
     {
       key: 'warranty',
       label: 'Warranty ending soon',
@@ -263,7 +258,7 @@ export function AssetsTab(props: {
           aria-label={`Actions for ${asset.asset_tag}`}
           onClick={(event) => event.stopPropagation()}
         >
-          <MoreHorizontal />
+          <MoreHorizontalIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent onClick={(event) => event.stopPropagation()}>
@@ -302,7 +297,7 @@ export function AssetsTab(props: {
               <DropdownMenuItem
                 onSelect={() => setDialog({ kind: 'ticket', asset: picked(asset) })}
               >
-                <Wrench />
+                <WrenchToolsIcon />
                 Open repair ticket
               </DropdownMenuItem>
             )}
@@ -316,7 +311,7 @@ export function AssetsTab(props: {
             )
           }
         >
-          <Printer />
+          <PrinterIcon />
           Print label
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -347,7 +342,7 @@ export function AssetsTab(props: {
     },
     {
       key: 'asset',
-      header: 'Asset',
+      header: 'ASSET',
       sortKey: 'name',
       cell: (asset) => (
         <span className='grid min-w-0'>
@@ -361,13 +356,13 @@ export function AssetsTab(props: {
     },
     {
       key: 'category',
-      header: 'Category',
+      header: 'CATEGORY',
       hideBelow: 'lg',
       cell: (asset) => asset.category.name,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       cell: (asset) => (
         <span className='flex flex-wrap gap-1'>
           <AssetStatusBadge status={asset.status} />
@@ -379,7 +374,7 @@ export function AssetsTab(props: {
     },
     {
       key: 'where',
-      header: 'With / where',
+      header: 'WITH / WHERE',
       cell: (asset) => (
         <span className='grid min-w-0'>
           <span className='truncate'>{whereText(asset)}</span>
@@ -391,13 +386,13 @@ export function AssetsTab(props: {
     },
     {
       key: 'condition',
-      header: 'Condition',
+      header: 'CONDITION',
       hideBelow: 'xl',
       cell: (asset) => <ConditionBadge condition={asset.condition} />,
     },
     {
       key: 'warranty',
-      header: 'Warranty',
+      header: 'WARRANTY',
       hideBelow: 'xl',
       cell: (asset) => (
         <Badge tone={WARRANTY_STATE[asset.warranty_state].tone}>
@@ -407,7 +402,7 @@ export function AssetsTab(props: {
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: 'COST',
       sortKey: 'cost',
       align: 'right',
       hideBelow: 'lg',
@@ -422,7 +417,7 @@ export function AssetsTab(props: {
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-12',
       cell: rowMenu,
@@ -478,7 +473,7 @@ export function AssetsTab(props: {
           variant='outline'
           onClick={() => setDialog({ kind: 'labels', ids: chosen.map((asset) => asset.id) })}
         >
-          <Printer />
+          <PrinterIcon />
           Print labels
         </Button>
         {access.manage && (
@@ -488,7 +483,7 @@ export function AssetsTab(props: {
               Import
             </Button>
             <Button onClick={() => setDialog({ kind: 'register' })}>
-              <Plus />
+              <PlusIcon />
               Register asset
             </Button>
           </>
@@ -498,6 +493,9 @@ export function AssetsTab(props: {
       <InsightCards items={cards} loading={insights.isPending} />
 
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Assets</h2>
+        </div>
         <ListToolbar
           summary={assets.data ? `${assets.data.total} assets` : ''}
           onClear={filtered ? clear : undefined}
@@ -507,6 +505,8 @@ export function AssetsTab(props: {
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Tag, name, serial, make or model'
             label='Search assets'
+                      compact
+            showShortcut={false}
           />
           <FilterSelect
             id='assets-status'
@@ -584,7 +584,7 @@ export function AssetsTab(props: {
           <div className='flex flex-wrap items-center gap-2 border-b bg-primary/5 px-4 py-2'>
             <span className='text-sm font-semibold'>{chosen.length} selected</span>
             <Button variant='ghost' size='sm' onClick={() => setSelected(new Map())}>
-              <X />
+              <CloseXIcon />
               Clear
             </Button>
             <div className='flex flex-wrap gap-2 sm:ml-auto'>
@@ -622,7 +622,7 @@ export function AssetsTab(props: {
                   )
                 }
               >
-                <Printer />
+                <PrinterIcon />
                 Labels
               </Button>
             </div>
@@ -647,13 +647,13 @@ export function AssetsTab(props: {
               : 'Register assets one by one or import the existing register from Excel.',
             action: !filtered && access.manage && (
               <Button onClick={() => setDialog({ kind: 'register' })}>
-                <Plus />
+                <PlusIcon />
                 Register asset
               </Button>
             ),
           }}
           card={(asset) => (
-            <div className='flex items-start gap-3'>
+            <div className='table-typography flex items-start gap-3'>
               <span className='pt-0.5'>
                 <SelectBox
                   label={`Select ${asset.asset_tag}`}

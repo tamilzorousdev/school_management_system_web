@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  CalendarX2,
-  CircleOff,
-  GraduationCap,
-  IndianRupee,
-  UserPlus,
-  UsersRound,
-} from 'lucide-react'
+import { CalendarX2, CircleOff, GraduationCap, UserPlus } from 'lucide-react'
+import { RupeeCircleIcon, UsersIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -62,7 +56,7 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
       label: 'Members',
       value: data?.members ?? 0,
       hint: `${data?.students_not_enrolled ?? 0} students not enrolled yet`,
-      icon: UsersRound,
+      icon: UsersIcon,
       tone: 'primary',
       active: !memberType && !status && !search.has_overdue && !search.has_fines,
       onClick: () => only({}, true),
@@ -92,7 +86,7 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
       label: 'With unpaid fines',
       value: data?.with_fines ?? 0,
       hint: 'Collect at the desk',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: data?.with_fines ? 'danger' : 'success',
       active: search.has_fines === true,
       onClick: () => only({ has_fines: true }, search.has_fines === true),
@@ -227,7 +221,7 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
           {canManage && (
             <div className='flex flex-wrap gap-2 sm:ml-auto'>
               <Button variant='outline' size='sm' onClick={() => setBulk(true)}>
-                <UsersRound />
+                <UsersIcon />
                 Enrol many
               </Button>
               <Button size='sm' onClick={() => setEnrolling(true)}>
@@ -254,14 +248,14 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
           sort={{ sort: search.sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => onChange(next)}
           empty={{
-            icon: filtered ? CircleOff : UsersRound,
+            icon: filtered ? CircleOff : UsersIcon,
             title: filtered ? 'No members match these filters' : 'No members yet',
             description: filtered
               ? 'Try another name or number, or clear the filters.'
               : 'Enrol a whole section at once, or scan a student at the desk to enrol them.',
             action: !filtered && canManage && (
               <Button onClick={() => setBulk(true)}>
-                <UsersRound />
+                <UsersIcon />
                 Enrol many
               </Button>
             ),

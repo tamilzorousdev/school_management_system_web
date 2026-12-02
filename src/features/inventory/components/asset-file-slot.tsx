@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { FileText, ImageIcon, Paperclip, X } from 'lucide-react'
+import { CloseXIcon, DocumentTextIcon, ImageIcon, PaperclipIcon } from '@/components/common/icon'
 import { Button } from '@/components/ui/button'
 import { toApiError } from '@/lib/api/errors'
 import { filesApi } from '@/lib/files'
@@ -30,7 +30,7 @@ export function FileSlot({
   const input = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const Icon = kind === 'image' ? ImageIcon : FileText
+  const Icon = kind === 'image' ? ImageIcon : DocumentTextIcon
 
   const upload = async (file?: File) => {
     if (!file) return
@@ -73,7 +73,7 @@ export function FileSlot({
             aria-label='Remove file'
             onClick={() => onChange(null)}
           >
-            <X />
+            <CloseXIcon />
           </Button>
         ) : (
           <Button
@@ -82,7 +82,7 @@ export function FileSlot({
             loading={uploading}
             onClick={() => input.current?.click()}
           >
-            <Paperclip />
+            <PaperclipIcon />
             Attach
           </Button>
         )}

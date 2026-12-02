@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowRightLeft, Check, CircleOff, Plus, X } from 'lucide-react'
+import { ArrowRightLeft, CircleOff } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, CloseXIcon, PlusIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, ErrorState } from '@/components/common/display'
@@ -75,7 +76,7 @@ export function TransfersTab(props: {
                 setDecision({ transfer, mode: 'approve' })
               }}
             >
-              <Check />
+              <CheckIcon />
               Approve
             </Button>
             <Button
@@ -87,7 +88,7 @@ export function TransfersTab(props: {
                 setDecision({ transfer, mode: 'reject' })
               }}
             >
-              <X />
+              <CloseXIcon />
               Reject
             </Button>
           </>
@@ -116,7 +117,7 @@ export function TransfersTab(props: {
   const columns: Column<Transfer>[] = [
     {
       key: 'number',
-      header: 'Transfer',
+      header: 'TRANSFER',
       cell: (transfer) => (
         <span className='grid'>
           <span className='font-mono text-xs font-semibold'>{transfer.transfer_no}</span>
@@ -128,7 +129,7 @@ export function TransfersTab(props: {
     },
     {
       key: 'assets',
-      header: 'Assets',
+      header: 'ASSETS',
       cell: (transfer) => (
         <span className='grid min-w-0'>
           <span className='truncate font-semibold'>
@@ -144,7 +145,7 @@ export function TransfersTab(props: {
     },
     {
       key: 'to',
-      header: 'To',
+      header: 'TO',
       cell: (transfer) => (
         <span className='grid min-w-0'>
           <span className='truncate'>{assigneeText(transfer.to)}</span>
@@ -154,14 +155,14 @@ export function TransfersTab(props: {
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: 'REASON',
       hideBelow: 'xl',
       cell: (transfer) => <span className='line-clamp-2'>{transfer.reason}</span>,
     },
     { key: 'status', header: 'Status', cell: statusBadge },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       cell: actions,
     },
@@ -174,12 +175,15 @@ export function TransfersTab(props: {
       {access.manage && (
         <div className='flex justify-end'>
           <Button onClick={() => setCreating(true)}>
-            <Plus />
+            <PlusIcon />
             New transfer
           </Button>
         </div>
       )}
       <Card className='overflow-hidden'>
+        <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+          <h2 className='font-bold'>Transfers</h2>
+        </div>
         <ListToolbar
           summary={transfers.data ? `${transfers.data.total} transfers` : ''}
           onClear={filtered ? () => onChange({ search: undefined, status: undefined }) : undefined}
@@ -189,6 +193,8 @@ export function TransfersTab(props: {
             onChange={(value) => onChange({ search: value || undefined })}
             placeholder='Transfer number, reason or tag'
             label='Search transfers'
+                      compact
+            showShortcut={false}
           />
           <FilterSelect
             id='transfers-status'
@@ -215,13 +221,13 @@ export function TransfersTab(props: {
               : 'Move assets between staff, departments and rooms with a reason on record.',
             action: !filtered && access.manage && (
               <Button onClick={() => setCreating(true)}>
-                <Plus />
+                <PlusIcon />
                 New transfer
               </Button>
             ),
           }}
           card={(transfer) => (
-            <div className='grid gap-1.5'>
+            <div className='table-typography grid gap-1.5'>
               <div className='flex items-start justify-between gap-2'>
                 <span className='font-mono text-xs font-semibold'>{transfer.transfer_no}</span>
                 {statusBadge(transfer)}
@@ -372,7 +378,7 @@ function TransferDetail({
                       </span>
                       <span className='flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground'>
                         <span className='truncate'>{item.from ?? 'In store'}</span>
-                        <ArrowRight className='size-3 shrink-0' />
+                        <ArrowRightIcon className='size-3 shrink-0' />
                         <span className='truncate text-foreground'>{data.to.name}</span>
                       </span>
                     </li>

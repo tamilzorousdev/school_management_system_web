@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, Download, Printer } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import { DownloadIcon, PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -208,7 +209,7 @@ function ReceiptStep({ payment, onClose }: { payment: FinePayment; onClose: () =
             onClick={() => openFineReceipt(payment.id)}
             className='h-9 w-[112px] px-4 gap-2 font-medium'
           >
-            <Printer className='size-4' />
+            <PrinterIcon className='size-4' />
             Print
           </Button>
           <Button
@@ -221,7 +222,7 @@ function ReceiptStep({ payment, onClose }: { payment: FinePayment; onClose: () =
             }}
             className='h-9 w-[134px] px-4 gap-2 font-medium border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] dark:bg-card dark:text-foreground dark:border-border'
           >
-            <Download className='size-4' />
+            <DownloadIcon className='size-4' />
             Download PDF
           </Button>
           <Button variant='secondary' onClick={onClose}>Done</Button>

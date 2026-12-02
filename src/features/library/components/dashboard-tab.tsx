@@ -1,15 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  BookCopy,
-  BookOpen,
-  CalendarClock,
-  DoorOpen,
-  History,
-  IndianRupee,
-  PhoneCall,
-  TriangleAlert,
-} from 'lucide-react'
+import { BookCopy, History } from 'lucide-react'
+import { AlertTriangleIcon, CalendarIcon, OpenBookIcon, OpenDoorPanelIcon, PhoneCallIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Badge } from '@/components/ui/badge'
@@ -48,7 +40,7 @@ export function DashboardTab({ onGo }: { onGo: LibraryTabProps['onGo'] }) {
       label: 'Books out',
       value: data?.loans.on_loan ?? 0,
       hint: `${data?.loans.overdue ?? 0} overdue · ${data?.loans.due_today ?? 0} due today`,
-      icon: BookOpen,
+      icon: OpenBookIcon,
       tone: data?.loans.overdue ? 'warning' : 'info',
       onClick: () => onGo('loans', data?.loans.overdue ? { state: 'overdue' } : {}),
     },
@@ -57,7 +49,7 @@ export function DashboardTab({ onGo }: { onGo: LibraryTabProps['onGo'] }) {
       label: 'Fines outstanding',
       value: wholeRupees(data?.fines.outstanding ?? 0),
       hint: `${wholeRupees(data?.fines.collected_today ?? 0)} collected today`,
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: data?.fines.outstanding ? 'danger' : 'success',
       onClick: () => onGo('fines', { outstanding: true }),
     },
@@ -66,7 +58,7 @@ export function DashboardTab({ onGo }: { onGo: LibraryTabProps['onGo'] }) {
       label: 'Visitors today',
       value: data?.visits.visitors_today ?? 0,
       hint: `${data?.visits.inside_now ?? 0} inside now`,
-      icon: DoorOpen,
+      icon: OpenDoorPanelIcon,
       tone: 'success',
       onClick: () => onGo('attendance'),
     },
@@ -79,7 +71,7 @@ export function DashboardTab({ onGo }: { onGo: LibraryTabProps['onGo'] }) {
       <div className='grid gap-4 lg:grid-cols-2'>
         <LoanList
           title='Due today'
-          icon={CalendarClock}
+          icon={CalendarIcon}
           loans={data?.due_today}
           loading={dashboard.isPending}
           empty='Nothing is due back today.'
@@ -87,7 +79,7 @@ export function DashboardTab({ onGo }: { onGo: LibraryTabProps['onGo'] }) {
         />
         <LoanList
           title='Follow-ups needed'
-          icon={PhoneCall}
+          icon={PhoneCallIcon}
           loans={data?.follow_ups}
           loading={dashboard.isPending}
           empty='No overdue books waiting for a call.'
@@ -171,7 +163,7 @@ function LoanList({
   showTime,
 }: {
   title: string
-  icon: typeof BookOpen
+  icon: ComponentType<{ className?: string }>
   loans?: Loan[]
   loading: boolean
   empty: string
@@ -270,7 +262,7 @@ function QuickLookup() {
   if (error) {
     result = (
       <p className='flex items-center gap-2 text-sm font-medium text-destructive'>
-        <TriangleAlert className='size-4' />
+        <AlertTriangleIcon className='size-4' />
         {error}
       </p>
     )

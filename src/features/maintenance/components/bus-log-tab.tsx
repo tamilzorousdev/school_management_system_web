@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Bus, CircleOff, Download, NotebookText, Settings2 } from 'lucide-react'
+import { CircleOff, NotebookText } from 'lucide-react'
+import { BusFrontIcon, DownloadIcon, SettingsSlidersIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -39,7 +40,12 @@ import {
 import type { MaintenanceSearch, TabProps } from '../search'
 import { DueBadge, DueLeft } from './schedules-tab'
 import { applyFieldErrors } from '../helpers'
-import { DateRangeInputs, FormAlert, MAINTENANCE_INPUT_CLASS } from './shared'
+import {
+  DateRangeInputs,
+  FormAlert,
+  MAINTENANCE_CONTROL_CLASS,
+  MAINTENANCE_INPUT_CLASS,
+} from './shared'
 
 const LIMIT = 20
 
@@ -106,7 +112,7 @@ function SummaryHeader({
         </div>
         {canManage && (
           <Button variant='outline' size='sm' onClick={onEditPlan}>
-            <Settings2 className='size-3.5' />
+            <SettingsSlidersIcon className='size-3.5' />
             Edit tank and budget
           </Button>
         )}
@@ -286,7 +292,8 @@ export function BusLogTab({
           placeholder='Choose a bus'
           searchPlaceholder='Search buses'
           emptyText='No buses yet'
-          className='w-full sm:w-80'
+          size='sm'
+          className={`${MAINTENANCE_CONTROL_CLASS} w-full sm:w-80`}
           onChange={(value) => setSearch({ vehicle_id: value ? Number(value) : undefined })}
         />
         <span className='text-sm text-muted-foreground'>
@@ -295,7 +302,7 @@ export function BusLogTab({
       </Card>
       {!vehicleId ? (
         <Card>
-          <EmptyState icon={Bus} title='No buses yet' description='Add buses in Vehicle Master.' />
+          <EmptyState icon={BusFrontIcon} title='No buses yet' description='Add buses in Vehicle Master.' />
         </Card>
       ) : summary.isPending ? (
         <Skeleton className='h-40' />
@@ -328,11 +335,13 @@ export function BusLogTab({
               allLabel='All types'
               value={search.log_type}
               options={LOG_TYPE_OPTIONS}
+              size='sm'
+              className={MAINTENANCE_CONTROL_CLASS}
               onChange={(value) => setSearch({ log_type: value as MaintenanceSearch['log_type'] })}
             />
             <DateRangeInputs from={search.from} to={search.to} onChange={setSearch} />
             <Button variant='outline' size='sm' onClick={download} loading={downloading}>
-              <Download className='size-3.5' />
+              <DownloadIcon className='size-3.5' />
               Excel
             </Button>
           </ListToolbar>

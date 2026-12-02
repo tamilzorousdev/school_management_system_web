@@ -1,19 +1,7 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  Building2,
-  CircleOff,
-  FolderTree,
-  MapPin,
-  Package,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Trash2,
-  Truck,
-  UsersRound,
-  Warehouse,
-} from 'lucide-react'
+import { CircleOff, FolderTree, Package, Truck, Warehouse } from 'lucide-react'
+import { BuildingIcon, EditIcon, MapPinLocationIcon, PlusIcon, RefreshIcon, TrashIcon, UsersIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState } from '@/components/common/display'
@@ -65,10 +53,10 @@ import {
 
 type MasterView = (typeof MASTER_VIEWS)[number]
 
-const VIEW_TABS: { value: MasterView; label: string; icon: typeof MapPin }[] = [
+const VIEW_TABS: { value: MasterView; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { value: 'categories', label: 'Categories', icon: FolderTree },
-  { value: 'locations', label: 'Locations', icon: MapPin },
-  { value: 'departments', label: 'Departments', icon: UsersRound },
+  { value: 'locations', label: 'Locations', icon: MapPinLocationIcon },
+  { value: 'departments', label: 'Departments', icon: UsersIcon },
   { value: 'vendors', label: 'Vendors', icon: Truck },
   { value: 'stores', label: 'Stores', icon: Warehouse },
 ]
@@ -120,7 +108,7 @@ function RowActions({
           onEdit()
         }}
       >
-        <Pencil />
+        <EditIcon />
       </Button>
       {onDelete && (
         <Button
@@ -133,7 +121,7 @@ function RowActions({
             onDelete()
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       )}
     </div>
@@ -198,7 +186,7 @@ function CategoriesView({ search, onChange, access }: TabProps) {
   const columns: Column<Category>[] = [
     {
       key: 'name',
-      header: 'Category',
+      header: 'CATEGORY',
       cell: (item) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{item.name}</span>
@@ -210,19 +198,19 @@ function CategoriesView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'code',
-      header: 'Code',
+      header: 'CODE',
       cell: (item) => <span className='font-mono text-xs'>{item.code}</span>,
     },
     {
       key: 'kind',
-      header: 'Kind',
+      header: 'KIND',
       cell: (item) => (
         <Badge tone={item.kind === 'asset' ? 'info' : 'neutral'}>{CATEGORY_KIND[item.kind]}</Badge>
       ),
     },
     {
       key: 'depreciation',
-      header: 'Depreciation',
+      header: 'DEPRECIATION',
       hideBelow: 'lg',
       cell: (item) =>
         item.kind === 'stock'
@@ -235,7 +223,7 @@ function CategoriesView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'interval',
-      header: 'Maintenance',
+      header: 'MAINTENANCE',
       hideBelow: 'xl',
       cell: (item) =>
         item.maintenance_interval_days ? `Every ${item.maintenance_interval_days} days` : '—',
@@ -243,7 +231,7 @@ function CategoriesView({ search, onChange, access }: TabProps) {
     { key: 'items', header: 'Items', align: 'right', cell: (item) => qty(item.item_count) },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-24',
       cell: (item) =>
@@ -259,6 +247,9 @@ function CategoriesView({ search, onChange, access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Masters</h2>
+      </div>
       <ListToolbar
         summary={`${rows.length} ${rows.length === 1 ? 'category' : 'categories'}`}
         onClear={kind ? () => onChange({ kind: undefined }) : undefined}
@@ -273,7 +264,7 @@ function CategoriesView({ search, onChange, access }: TabProps) {
         />
         {access.manage && (
           <Button className='sm:ml-auto' onClick={() => openForm(null)}>
-            <Plus />
+            <PlusIcon />
             Add category
           </Button>
         )}
@@ -293,13 +284,13 @@ function CategoriesView({ search, onChange, access }: TabProps) {
             'Add asset categories like Laptops or Furniture, and stock categories like Stationery.',
           action: access.manage && (
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add category
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1'>
+          <div className='table-typography grid gap-1'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{item.name}</span>
@@ -367,7 +358,7 @@ function LocationsView({ search, onChange, access }: TabProps) {
   const columns: Column<Location>[] = [
     {
       key: 'name',
-      header: 'Location',
+      header: 'LOCATION',
       sortKey: 'name',
       cell: (item) => (
         <span className='grid min-w-0'>
@@ -381,13 +372,13 @@ function LocationsView({ search, onChange, access }: TabProps) {
     },
     {
       key: 'code',
-      header: 'Code',
+      header: 'CODE',
       sortKey: 'code',
       cell: (item) => <span className='font-mono text-xs'>{item.code}</span>,
     },
     {
       key: 'building',
-      header: 'Building',
+      header: 'BUILDING',
       sortKey: 'building',
       hideBelow: 'lg',
       cell: (item) =>
@@ -398,7 +389,7 @@ function LocationsView({ search, onChange, access }: TabProps) {
     { key: 'assets', header: 'Assets', align: 'right', cell: (item) => qty(item.asset_count) },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-24',
       cell: (item) =>
@@ -414,6 +405,9 @@ function LocationsView({ search, onChange, access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Masters</h2>
+      </div>
       <ListToolbar
         summary={locations.data ? `${locations.data.total} locations` : ''}
         onClear={
@@ -427,6 +421,8 @@ function LocationsView({ search, onChange, access }: TabProps) {
           onChange={(value) => onChange({ search: value || undefined })}
           placeholder='Name, code or building'
           label='Search locations'
+                  compact
+          showShortcut={false}
         />
         <FilterSelect
           id='location-kind-filter'
@@ -452,11 +448,11 @@ function LocationsView({ search, onChange, access }: TabProps) {
         {access.manage && (
           <div className='flex flex-wrap gap-2 sm:ml-auto'>
             <Button variant='outline' loading={sync.isPending} onClick={() => void syncRooms()}>
-              <RefreshCw />
+              <RefreshIcon />
               Add rooms from timetable
             </Button>
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add location
             </Button>
           </div>
@@ -473,20 +469,20 @@ function LocationsView({ search, onChange, access }: TabProps) {
         sort={{ sort: search.sort, order: search.order ?? 'desc' }}
         onSortChange={(next) => onChange({ sort: next.sort, order: next.order })}
         empty={{
-          icon: filtered ? CircleOff : MapPin,
+          icon: filtered ? CircleOff : MapPinLocationIcon,
           title: filtered ? 'No locations match' : 'No locations yet',
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add rooms, labs and offices, or bring in the rooms used in the timetable.',
           action: !filtered && access.manage && (
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add location
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1'>
+          <div className='table-typography grid gap-1'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{item.name}</span>
@@ -549,7 +545,7 @@ function DepartmentsView({ access }: TabProps) {
   const columns: Column<Department>[] = [
     {
       key: 'name',
-      header: 'Department',
+      header: 'DEPARTMENT',
       cell: (item) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{item.name}</span>
@@ -559,12 +555,12 @@ function DepartmentsView({ access }: TabProps) {
     },
     {
       key: 'head',
-      header: 'Head',
+      header: 'HEAD',
       cell: (item) => item.head?.name ?? <span className='text-muted-foreground'>Not set</span>,
     },
     {
       key: 'staff',
-      header: 'Staff',
+      header: 'STAFF',
       align: 'right',
       hideBelow: 'lg',
       cell: (item) => qty(item.staff_count),
@@ -572,13 +568,13 @@ function DepartmentsView({ access }: TabProps) {
     { key: 'assets', header: 'Assets', align: 'right', cell: (item) => qty(item.asset_count) },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       hideBelow: 'lg',
       cell: (item) => <ActiveBadge active={item.is_active} />,
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-24',
       cell: (item) =>
@@ -594,6 +590,9 @@ function DepartmentsView({ access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Masters</h2>
+      </div>
       <ListToolbar summary={`${rows.length} departments`}>
         <p className='text-xs text-muted-foreground'>Open a department to see its assets.</p>
         {access.manage && (
@@ -603,11 +602,11 @@ function DepartmentsView({ access }: TabProps) {
               loading={sync.isPending}
               onClick={() => void syncDepartments()}
             >
-              <RefreshCw />
+              <RefreshIcon />
               Add departments from staff
             </Button>
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add department
             </Button>
           </div>
@@ -622,7 +621,7 @@ function DepartmentsView({ access }: TabProps) {
         onRetry={() => departments.refetch()}
         onRowClick={setViewing}
         empty={{
-          icon: UsersRound,
+          icon: UsersIcon,
           title: 'No departments yet',
           description: 'Add them here, or create one for every department name on staff profiles.',
           action: access.manage && (
@@ -631,13 +630,13 @@ function DepartmentsView({ access }: TabProps) {
               loading={sync.isPending}
               onClick={() => void syncDepartments()}
             >
-              <RefreshCw />
+              <RefreshIcon />
               Add departments from staff
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1'>
+          <div className='table-typography grid gap-1'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{item.name}</span>
@@ -765,7 +764,7 @@ function VendorsView({ access }: TabProps) {
   const columns: Column<Vendor>[] = [
     {
       key: 'name',
-      header: 'Vendor',
+      header: 'VENDOR',
       cell: (item) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{item.name}</span>
@@ -775,7 +774,7 @@ function VendorsView({ access }: TabProps) {
     },
     {
       key: 'contact',
-      header: 'Contact',
+      header: 'CONTACT',
       cell: (item) => (
         <span className='grid min-w-0'>
           <span className='truncate'>{item.contact_person ?? '—'}</span>
@@ -793,14 +792,14 @@ function VendorsView({ access }: TabProps) {
     },
     {
       key: 'assets',
-      header: 'Assets',
+      header: 'ASSETS',
       align: 'right',
       hideBelow: 'lg',
       cell: (item) => qty(item.asset_count),
     },
     {
       key: 'receipts',
-      header: 'Receipts',
+      header: 'RECEIPTS',
       align: 'right',
       hideBelow: 'lg',
       cell: (item) => qty(item.receipt_count),
@@ -808,7 +807,7 @@ function VendorsView({ access }: TabProps) {
     { key: 'status', header: 'Status', cell: (item) => <ActiveBadge active={item.is_active} /> },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-14',
       cell: (item) =>
@@ -824,10 +823,13 @@ function VendorsView({ access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Masters</h2>
+      </div>
       <ListToolbar summary={`${rows.length} vendors`}>
         {access.manage && (
           <Button className='sm:ml-auto' onClick={() => openForm(null)}>
-            <Plus />
+            <PlusIcon />
             Add vendor
           </Button>
         )}
@@ -846,13 +848,13 @@ function VendorsView({ access }: TabProps) {
           description: 'Add the shops and suppliers you buy from or who do repairs and AMC.',
           action: access.manage && (
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add vendor
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1'>
+          <div className='table-typography grid gap-1'>
             <div className='flex items-start justify-between gap-2'>
               <span className='truncate font-bold'>{item.name}</span>
               <ActiveBadge active={item.is_active} />
@@ -884,7 +886,7 @@ function StoresView({ access }: TabProps) {
   const columns: Column<Store>[] = [
     {
       key: 'name',
-      header: 'Store',
+      header: 'STORE',
       cell: (item) => (
         <span className='grid min-w-0'>
           <span className='truncate font-bold'>{item.name}</span>
@@ -894,7 +896,7 @@ function StoresView({ access }: TabProps) {
     },
     {
       key: 'location',
-      header: 'Location',
+      header: 'LOCATION',
       hideBelow: 'lg',
       cell: (item) => item.location?.name ?? '—',
     },
@@ -902,19 +904,19 @@ function StoresView({ access }: TabProps) {
     { key: 'items', header: 'Items', align: 'right', cell: (item) => qty(item.item_count) },
     {
       key: 'value',
-      header: 'Stock value',
+      header: 'STOCK VALUE',
       align: 'right',
       cell: (item) => money(item.stock_value),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'STATUS',
       hideBelow: 'lg',
       cell: (item) => <ActiveBadge active={item.is_active} />,
     },
     {
       key: 'actions',
-      header: <span className='sr-only'>Actions</span>,
+      header: 'ACTION',
       align: 'right',
       className: 'w-14',
       cell: (item) =>
@@ -930,10 +932,13 @@ function StoresView({ access }: TabProps) {
 
   return (
     <Card className='overflow-hidden'>
+      <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
+        <h2 className='font-bold'>Masters</h2>
+      </div>
       <ListToolbar summary={`${rows.length} stores`}>
         {access.manage && (
           <Button className='sm:ml-auto' onClick={() => openForm(null)}>
-            <Plus />
+            <PlusIcon />
             Add store
           </Button>
         )}
@@ -947,18 +952,18 @@ function StoresView({ access }: TabProps) {
         onRetry={() => stores.refetch()}
         onRowClick={access.manage ? (item) => openForm(item) : undefined}
         empty={{
-          icon: Building2,
+          icon: BuildingIcon,
           title: 'No stores yet',
           description: 'Add at least one store to receive stock and keep assets not given out.',
           action: access.manage && (
             <Button onClick={() => openForm(null)}>
-              <Plus />
+              <PlusIcon />
               Add store
             </Button>
           ),
         }}
         card={(item) => (
-          <div className='grid gap-1'>
+          <div className='table-typography grid gap-1'>
             <div className='flex items-start justify-between gap-2'>
               <span className='grid min-w-0'>
                 <span className='truncate font-bold'>{item.name}</span>

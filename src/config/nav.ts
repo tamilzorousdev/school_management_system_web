@@ -58,6 +58,13 @@ import {
   Sparkles,
   Trash2,
   Boxes,
+  ChefHat,
+  ReceiptText,
+  CreditCard,
+  MessageSquareWarning,
+  ShoppingBasket,
+  Soup,
+  Users,
   Megaphone,
   MessagesSquare,
   Scale,
@@ -121,6 +128,17 @@ export type NavPath =
   | '/fleet/history'
   | '/fleet/maintenance'
   | '/inventory'
+  | '/canteen'
+  | '/canteen/orders'
+  | '/canteen/menu'
+  | '/canteen/diners'
+  | '/canteen/wallet'
+  | '/canteen/kitchen'
+  | '/canteen/stock'
+  | '/canteen/staff'
+  | '/canteen/feedback'
+  | '/canteen/reports'
+  | '/canteen/setup'
   | '/hostel'
   | '/hostel/residents'
   | '/hostel/rooms'
@@ -789,6 +807,110 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: ShieldAlert,
         shortcut: 'nav.incidents',
         permission: 'fleet.view',
+      },
+    ],
+  },
+  {
+    label: 'Canteen',
+    items: [
+      {
+        to: '/canteen',
+        label: 'Canteen dashboard',
+        sidebarLabel: 'Canteen',
+        description: 'Orders, revenue, tokens, wallets, stock, waste and complaints at a glance',
+        icon: Soup,
+        shortcut: 'nav.canteen',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/orders',
+        under: '/canteen',
+        label: 'Canteen orders',
+        description: 'Take orders, issue tokens, bill and refund',
+        icon: ReceiptText,
+        shortcut: 'nav.canteenOrders',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/menu',
+        under: '/canteen',
+        label: 'Menu & daily menu',
+        description: 'Categories, food items, meals and combos, and the daily menu',
+        icon: UtensilsCrossed,
+        shortcut: 'nav.canteenMenu',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/diners',
+        under: '/canteen',
+        label: 'Meal cards',
+        description: 'Students and staff who eat at the canteen, and their meal cards',
+        icon: CreditCard,
+        shortcut: 'nav.canteenDiners',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/wallet',
+        under: '/canteen',
+        label: 'Canteen wallets',
+        description: 'Advance payments, top-ups, refunds and low balances',
+        icon: Wallet,
+        shortcut: 'nav.canteenWallet',
+        permission: 'canteen.wallet',
+      },
+      {
+        to: '/canteen/kitchen',
+        under: '/canteen',
+        label: 'Kitchen & tables',
+        description: 'Preparation queue, batches, tables and seating',
+        icon: ChefHat,
+        shortcut: 'nav.canteenKitchen',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/stock',
+        under: '/canteen',
+        label: 'Canteen stock',
+        description: 'Ingredients, suppliers, purchase orders and food waste',
+        icon: ShoppingBasket,
+        shortcut: 'nav.canteenStock',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/staff',
+        under: '/canteen',
+        label: 'Canteen staff',
+        description: 'Canteen staff and their daily attendance',
+        icon: Users,
+        shortcut: 'nav.canteenStaff',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/feedback',
+        under: '/canteen',
+        label: 'Canteen feedback',
+        description: 'Feedback and complaints with resolution',
+        icon: MessageSquareWarning,
+        shortcut: 'nav.canteenFeedback',
+        permission: 'canteen.view',
+      },
+      {
+        to: '/canteen/reports',
+        under: '/canteen',
+        label: 'Canteen reports',
+        description: 'Sales, items, wallet, stock, waste, staff and profit reports',
+        icon: ChartColumnBig,
+        shortcut: 'nav.canteenReports',
+        permission: 'canteen.reports',
+      },
+      {
+        to: '/canteen/setup',
+        under: '/canteen',
+        label: 'Canteen setup',
+        description: 'Opening hours, tax, tokens, wallet rules and counters',
+        icon: Settings2,
+        shortcut: 'nav.canteenSetup',
+        permission: 'canteen.manage',
       },
     ],
   },

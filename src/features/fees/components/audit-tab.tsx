@@ -3,12 +3,12 @@ import { History } from 'lucide-react'
 import { AlertTriangleIcon, CheckCircleIcon } from '@/components/common/icon'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
+import { DateRangePicker } from '@/components/common/date-range-picker'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/format'
 import {
@@ -145,28 +145,10 @@ export function AuditTab({
             options={AUDIT_ACTION_OPTIONS}
             onChange={(value) => onChange({ action: value as FeeAuditAction | undefined })}
           />
-          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-            <span className='w-10 shrink-0 sm:w-auto'>From</span>
-            <Input
-              type='date'
-              aria-label='From date'
-              value={search.from ?? ''}
-              max={search.to}
-              className='h-9 sm:w-40'
-              onChange={(event) => onChange({ from: event.target.value || undefined })}
-            />
-          </label>
-          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
-            <span className='w-10 shrink-0 sm:w-auto'>To</span>
-            <Input
-              type='date'
-              aria-label='To date'
-              value={search.to ?? ''}
-              min={search.from}
-              className='h-9 sm:w-40'
-              onChange={(event) => onChange({ to: event.target.value || undefined })}
-            />
-          </label>
+          <DateRangePicker
+            value={{ from: search.from, to: search.to }}
+            onChange={({ from, to }) => onChange({ from, to })}
+          />
         </ListToolbar>
         <DataTable
           rows={logs.data?.items ?? []}

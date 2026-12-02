@@ -151,6 +151,7 @@ function VendorForm({
                 placeholder='Choose the kind'
                 searchPlaceholder='Search kinds'
                 highlightSelected={false}
+                size='sm'
                 className={MAINTENANCE_INPUT_CLASS}
                 invalid={Boolean(errors.kind)}
                 onChange={(value) => field.onChange(value ?? '')}

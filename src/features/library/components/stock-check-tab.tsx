@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ClipboardCheck, Lock, Plus } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { ClipboardEditIcon, LockIcon, PlusIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -133,7 +134,7 @@ function AuditList({ onOpen }: { onOpen: (id: number) => void }) {
             disabled={hasOpen}
             title={hasOpen ? 'Close the open stock check first' : undefined}
           >
-            <Plus />
+            <PlusIcon />
             Start stock check
           </Button>
         )}
@@ -145,7 +146,7 @@ function AuditList({ onOpen }: { onOpen: (id: number) => void }) {
         loading={audits.isFetching}
         onRowClick={(audit) => onOpen(audit.id)}
         empty={{
-          icon: ClipboardCheck,
+          icon: ClipboardEditIcon,
           title: 'No stock checks yet',
           description: 'Start one for the whole library, a category or a rack.',
         }}
@@ -371,7 +372,7 @@ function AuditView({
         </Button>
         {open && canManage && (
           <Button variant='outline' size='sm' onClick={() => setClosing(true)}>
-            <Lock />
+            <LockIcon />
             Close stock check
           </Button>
         )}
@@ -479,7 +480,7 @@ function AuditView({
           error={items.isError ? items.error.message : null}
           onRetry={() => items.refetch()}
           empty={{
-            icon: ClipboardCheck,
+            icon: ClipboardEditIcon,
             title:
               finding === 'missing'
                 ? 'Nothing missing'
@@ -559,7 +560,7 @@ function CloseAuditModal({ audit, onClose }: { audit: Audit; onClose: () => void
             />
           </div>
         ) : (
-          <EmptyState icon={ClipboardCheck} title='Every expected copy was found' />
+          <EmptyState icon={ClipboardEditIcon} title='Every expected copy was found' />
         )}
       </div>
     </AppModal>
