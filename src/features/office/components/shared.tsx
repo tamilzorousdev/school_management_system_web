@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { ChevronRight, Info, X, type LucideIcon } from 'lucide-react'
+import type { ComponentType, ReactNode } from 'react'
+import { ChevronRight, Info, X } from 'lucide-react'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -66,7 +66,7 @@ export function Stat({
   value,
   tone,
 }: {
-  icon: LucideIcon
+  icon: ComponentType<{ className?: string }>
   label: string
   value: ReactNode
   tone?: 'danger' | 'warning' | 'success'

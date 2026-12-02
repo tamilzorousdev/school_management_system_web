@@ -8,7 +8,6 @@ import {
   FileText,
   HeartPulse,
   ImageIcon,
-  IndianRupee,
   MessageSquareWarning,
   Paperclip,
   Printer,
@@ -16,6 +15,7 @@ import {
   Stethoscope,
   type LucideIcon,
 } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { DetailList, EmptyState, ErrorState } from '@/components/common/display'
 import { FilterSelect } from '@/components/common/list-toolbar'
@@ -320,11 +320,11 @@ export function HealthTab({ data }: { data: Student360 }) {
   )
 }
 
-const TIMELINE_ICON: Partial<Record<TimelineType, LucideIcon>> = {
+const TIMELINE_ICON: Partial<Record<TimelineType, React.ComponentType<{ className?: string }>>> = {
   attendance: CalendarCheck,
   leave: CalendarCheck,
-  fee_invoice: IndianRupee,
-  fee_payment: IndianRupee,
+  fee_invoice: RupeeCircleIcon,
+  fee_payment: RupeeCircleIcon,
   exam: School,
   gate: DoorOpen,
   behaviour: MessageSquareWarning,

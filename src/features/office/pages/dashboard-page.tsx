@@ -11,15 +11,14 @@ import {
   GraduationCap,
   HeartPulse,
   Hourglass,
-  IndianRupee,
   Medal,
   MessageSquareWarning,
   Trophy,
   UserRoundX,
   Users,
   Wallet,
-  type LucideIcon,
 } from 'lucide-react'
+import { RupeeCircleIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -63,9 +62,9 @@ import {
 
 const PENDING_ID = 'office-pending'
 
-const PENDING_ICON: Record<PendingKind, LucideIcon> = {
+const PENDING_ICON: Record<PendingKind, React.ComponentType<{ className?: string }>> = {
   gate_pass: DoorOpen,
-  fee_request: IndianRupee,
+  fee_request: RupeeCircleIcon,
   student_leave: CalendarX2,
   grievance: MessageSquareWarning,
 }
@@ -232,7 +231,7 @@ function TodayStrip({ data }: { data: OfficeDashboard }) {
   return (
     <section aria-label='Today' className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'>
       <Tile
-        icon={IndianRupee}
+        icon={RupeeCircleIcon}
         tone='success'
         label='Collected today'
         value={rupees(fees.collected_today)}
@@ -289,7 +288,7 @@ function Tile({
   hint,
   onClick,
 }: {
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string }>
   tone: Tone
   label: string
   value: string
@@ -642,7 +641,7 @@ function DefaultersCard({ items, count }: { items: Defaulter[]; count: number })
       ) : (
         <EmptyState
           className='py-5'
-          icon={IndianRupee}
+          icon={RupeeCircleIcon}
           title='No fee dues'
           description='Every student is paid up.'
         />

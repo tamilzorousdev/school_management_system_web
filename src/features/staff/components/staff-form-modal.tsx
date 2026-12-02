@@ -3,6 +3,7 @@ import { Camera, Check, Trash } from 'lucide-react'
 import { AppModal } from '@/components/common/app-modal'
 import { Avatar } from '@/components/common/avatar'
 import { Combobox } from '@/components/common/combobox'
+import { DatePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
 import { IdentityFields } from '@/components/common/identity-fields'
 import { Input } from '@/components/ui/input'
@@ -427,14 +428,15 @@ function StaffForm({
             />
           </FormField>
           <FormField id='dob' label='Date of birth' error={errors.dob}>
-            <Input
+            <DatePicker
               id='dob'
-              type='date'
               size='sm'
               max={today}
+              placeholder='dd-mm-yyyy'
+              allowInput
               className={FIELD_CLASS}
               value={draft.dob}
-              onChange={(event) => set('dob', event.target.value)}
+              onChange={(value) => set('dob', value)}
             />
           </FormField>
         </div>
@@ -539,13 +541,14 @@ function StaffForm({
             error={errors.joining_date}
             hint={staff ? undefined : 'Defaults to today'}
           >
-            <Input
+            <DatePicker
               id='joining_date'
-              type='date'
               size='sm'
+              placeholder='dd-mm-yyyy'
+              allowInput
               className={FIELD_CLASS}
               value={draft.joining_date}
-              onChange={(event) => set('joining_date', event.target.value)}
+              onChange={(value) => set('joining_date', value)}
             />
           </FormField>
           <FormField

@@ -37,6 +37,7 @@ export function Input({ className, type = 'text', size = 'default', ...props }: 
         required={props.required}
         invalid={props['aria-invalid'] === true || props['aria-invalid'] === 'true'}
         size={size}
+        allowInput
         className={className}
         onChange={(_val, event) => {
           if (props.onChange && event) {

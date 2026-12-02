@@ -8,6 +8,9 @@ import {
   type QualificationDraft,
 } from '../qualification-draft'
 
+const QUAL_INPUT_CLASS =
+  'h-8 w-full border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+
 export function QualificationsEditor({
   value,
   onChange,
@@ -63,7 +66,7 @@ export function QualificationsEditor({
                   placeholder='M.Sc., B.Ed.'
                   maxLength={60}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className={QUAL_INPUT_CLASS}
                   value={item.degree}
                   onChange={(event) => update(index, 'degree', event.target.value)}
                 />
@@ -78,7 +81,7 @@ export function QualificationsEditor({
                   placeholder='Mathematics'
                   maxLength={80}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className={QUAL_INPUT_CLASS}
                   value={item.specialization}
                   onChange={(event) => update(index, 'specialization', event.target.value)}
                 />
@@ -92,7 +95,7 @@ export function QualificationsEditor({
                   id={id('institution')}
                   maxLength={150}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className={QUAL_INPUT_CLASS}
                   value={item.institution}
                   onChange={(event) => update(index, 'institution', event.target.value)}
                 />
@@ -108,7 +111,7 @@ export function QualificationsEditor({
                   maxLength={4}
                   placeholder='2012'
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono tabular focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className={`${QUAL_INPUT_CLASS} font-mono tabular`}
                   value={item.year_completed}
                   onChange={(event) =>
                     update(index, 'year_completed', event.target.value.replace(/\D/g, ''))
