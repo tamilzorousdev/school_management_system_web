@@ -243,8 +243,8 @@ export function LoginPage() {
           </div>
         </section>
 
-        <section className='flex flex-col items-center justify-center px-1 py-2 sm:px-8 lg:min-h-0 lg:w-[52%] lg:flex-1 lg:overflow-y-auto lg:py-2'>
-          <div className='w-full max-w-[440px] rounded-2xl border bg-card p-6 shadow-[0_20px_40px_-15px_rgba(15,26,21,0.08)] sm:p-9 lg:rounded-3xl lg:p-8 lg:tall:p-9'>
+        <section className='flex flex-col items-center px-1 py-4 sm:px-8 lg:min-h-0 lg:w-[52%] lg:flex-1 lg:overflow-y-auto lg:py-4'>
+          <div className='my-auto w-full max-w-[440px] rounded-2xl border bg-card p-6 shadow-[0_20px_40px_-15px_rgba(15,26,21,0.08)] sm:p-9 lg:rounded-3xl lg:p-8 lg:tall:p-9'>
             <div className='mb-6 flex items-center justify-between'>
               <span className='grid size-12 place-items-center rounded-2xl border border-primary/20 bg-accent text-primary'>
                 {done ? <Check className='size-6' /> : <LockKeyhole className='size-6' />}
