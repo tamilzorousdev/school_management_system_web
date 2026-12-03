@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Compass, Keyboard, Menu } from 'lucide-react'
-import { useShortcutHelp } from '@/components/shortcuts/shortcut-context'
-import { Kbd } from '@/components/shortcuts/kbd'
+import { Compass, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NAV_GROUPS, currentNav, type NavPath } from '@/config/nav'
 import { can, type Me } from '@/features/auth/api'
@@ -31,7 +29,6 @@ function groupLandingTo(groupLabel: string, me: Me, fallbackTo: NavPath): NavPat
 
 export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const { setHelpOpen } = useShortcutHelp()
   const [tourOpen, setTourOpen] = useState(false)
   const current = currentNav(pathname)
   const groupTo = groupLandingTo(current.group, me, current.item.under ?? current.item.to)
@@ -83,16 +80,6 @@ export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
           className='text-primary sm:hidden'
         >
           <Compass className='size-4' />
-        </Button>
-        <Button
-          variant='ghost'
-          size='sm'
-          onClick={() => setHelpOpen(true)}
-          aria-label='Keyboard shortcuts'
-          className='hidden gap-2 sm:inline-flex'
-        >
-          <Keyboard />
-          <Kbd id='app.help' />
         </Button>
         <NotificationBell />
         <UserMenu me={me} />

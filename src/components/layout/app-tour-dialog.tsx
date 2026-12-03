@@ -9,7 +9,6 @@ import {
   Compass,
   GraduationCap,
   IndianRupee,
-  Keyboard,
   Layers,
   Sparkles,
   UtensilsCrossed,
@@ -54,7 +53,7 @@ const TOUR_STEPS: TourStep[] = [
       {
         title: 'Collapsible Sidebar',
         detail:
-          'Use the sidebar toggle icon next to the Tamilzorous logo (or press [) anytime to switch between full labels and compact icons.',
+          'Use the sidebar toggle icon next to the Tamilzorous logo anytime to switch between full labels and compact icons.',
       },
       {
         title: 'Clickable Breadcrumbs',
@@ -213,11 +212,11 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'tips',
-    badge: 'Power Tips',
-    title: 'Keyboard Shortcuts & Quick Actions',
+    badge: 'Quick Tips',
+    title: 'Quick Actions & Personalization',
     subtitle:
-      'Move faster across the console with built-in shortcuts, date typing, and alerts.',
-    icon: Keyboard,
+      'Move faster across the console with direct date typing, bulk actions, and live alerts.',
+    icon: Sparkles,
     highlights: [
       {
         title: 'Type Dates Directly',
@@ -225,9 +224,9 @@ const TOUR_STEPS: TourStep[] = [
           'Every date field lets you type dd-mm-yyyy directly or click the calendar icon to pick a date.',
       },
       {
-        title: 'Keyboard Shortcuts',
+        title: 'Bulk Actions',
         detail:
-          'Press ? anytime to view all navigation and action shortcuts, or [ to collapse/expand the sidebar.',
+          'Select multiple rows in Attendance, Library, or Trash to see the floating action bar at the bottom.',
       },
       {
         title: 'Notifications & Profile',

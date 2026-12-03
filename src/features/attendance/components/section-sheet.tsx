@@ -142,6 +142,7 @@ export function SectionSheet({
             roster={data}
             canManage={canManage}
             sectionId={sectionId!}
+            onDone={onClose}
           />
         )}
       </SheetContent>
@@ -153,10 +154,12 @@ function RosterEditor({
   roster,
   sectionId,
   canManage,
+  onDone,
 }: {
   roster: Roster
   sectionId: number
   canManage: boolean
+  onDone: () => void
 }) {
   const [marks, setMarks] = useState<Record<number, Mark>>(() =>
     Object.fromEntries(
@@ -195,6 +198,7 @@ function RosterEditor({
     )
 
   const submit = async () => {
+    const wasMarked = roster.marked
     try {
       const result = await save.mutateAsync({
         date: roster.date,
@@ -207,11 +211,13 @@ function RosterEditor({
         })),
       })
       const absent = result.summary.absent
+      const verb = wasMarked ? 'updated' : 'saved'
       alerts.success(
         isToday && absent
-          ? `Attendance saved. Parents of ${absent} absent ${absent === 1 ? 'student were' : 'students were'} alerted.`
-          : 'Attendance saved'
+          ? `Attendance ${verb}. Parents of ${absent} absent ${absent === 1 ? 'student were' : 'students were'} alerted.`
+          : `Attendance ${verb}`
       )
+      onDone()
     } catch (error) {
       alerts.error(toApiError(error).message)
     }
@@ -320,7 +326,7 @@ function RosterEditor({
           </span>
           <Button onClick={() => void submit()} loading={save.isPending}>
             <Save />
-            Save attendance
+            {roster.marked ? 'Update attendance' : 'Save attendance'}
           </Button>
         </div>
       )}
