@@ -5,6 +5,7 @@ import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { BulkActionBar } from '@/features/attendance/components/bulk-action-bar'
 import { TableCheckbox } from '@/features/attendance/components/students-tab'
 import { can, useMe } from '@/features/auth/api'
 import { formatDate } from '@/lib/format'
@@ -220,17 +221,6 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
             onChange={(value) => onChange({ category_id: value ? Number(value) : undefined })}
           />
           <div className='flex flex-wrap gap-2 sm:ml-auto'>
-            {selected.length > 0 && (
-              <>
-                <Button size='sm' onClick={() => openLabels({ copy_ids: selected.join(',') })}>
-                  <PrinterIcon />
-                  Print {selected.length} {selected.length === 1 ? 'label' : 'labels'}
-                </Button>
-                <Button variant='ghost' size='sm' onClick={() => setSelected([])}>
-                  Clear selection
-                </Button>
-              </>
-            )}
             <Button variant='outline' size='sm' onClick={() => setByDate(true)}>
               <CalendarIcon />
               Labels by date
@@ -241,6 +231,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
           rows={rows}
           columns={columns}
           rowKey={(copy) => copy.id}
+          isSelected={(copy) => selected.includes(copy.id)}
           loading={copies.isFetching}
           error={copies.isError ? copies.error.message : null}
           onRetry={() => copies.refetch()}
@@ -281,6 +272,16 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
           }}
         />
       </Card>
+      <BulkActionBar
+        count={selected.length}
+        label={selected.length === 1 ? 'copy selected' : 'copies selected'}
+        onClear={() => setSelected([])}
+        primaryAction={{
+          label: `Print ${selected.length} ${selected.length === 1 ? 'label' : 'labels'}`,
+          icon: <PrinterIcon className='size-3.5' />,
+          onClick: () => openLabels({ copy_ids: selected.join(',') }),
+        }}
+      />
       {editing && <CopyEditModal copy={editing} onClose={() => setEditing(null)} />}
       {viewing && <CopyHistoryModal copy={viewing} onClose={() => setViewing(null)} />}
       {byDate && <LabelsByDateModal onClose={() => setByDate(false)} />}

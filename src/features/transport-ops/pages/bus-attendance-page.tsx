@@ -9,7 +9,6 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
-import { TableCheckbox } from '@/features/attendance/components/students-tab'
 import { clock } from '@/features/fleet/labels'
 import { useBusRoutes } from '@/features/transport/api'
 import { useBusAttendance, type BusAttendanceRow } from '../api'
@@ -100,7 +99,6 @@ export function BusAttendancePage() {
   const [searchText, setSearchText] = useState('')
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(20)
-  const [selected, setSelected] = useState<Set<number>>(new Set())
 
   const rows = useMemo(() => {
     const q = searchText.trim().toLowerCase()
@@ -123,26 +121,6 @@ export function BusAttendancePage() {
     () => rows.slice((currentPage - 1) * limit, currentPage * limit),
     [rows, currentPage, limit]
   )
-
-  const pageIds = paginatedRows.map((row) => row.student_id)
-  const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
-  const isIndeterminate = !allOnPage && pageIds.some((id) => selected.has(id))
-  const toggle = (id: number) =>
-    setSelected((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  const togglePage = () =>
-    setSelected((current) => {
-      const next = new Set(current)
-      for (const id of pageIds) {
-        if (allOnPage) next.delete(id)
-        else next.add(id)
-      }
-      return next
-    })
 
   const count = (predicate: (row: BusAttendanceRow) => boolean) => all.filter(predicate).length
 
@@ -185,25 +163,6 @@ export function BusAttendancePage() {
   ]
 
   const columns: Column<BusAttendanceRow>[] = [
-    {
-      key: 'select',
-      header: (
-        <TableCheckbox
-          ariaLabel='Select all students on this page'
-          checked={allOnPage}
-          indeterminate={isIndeterminate}
-          onChange={togglePage}
-        />
-      ),
-      className: 'w-12 text-center',
-      cell: (row) => (
-        <TableCheckbox
-          ariaLabel={`Select ${row.full_name}`}
-          checked={selected.has(row.student_id)}
-          onChange={() => toggle(row.student_id)}
-        />
-      ),
-    },
     { key: 'student', header: 'STUDENT', cell: (row) => <StudentCell row={row} /> },
     {
       key: 'route',
@@ -321,9 +280,7 @@ export function BusAttendancePage() {
           loading={list.isFetching && !list.data}
           error={list.isError ? list.error.message : null}
           onRetry={() => list.refetch()}
-          isSelected={(row) => selected.has(row.student_id)}
-          onRowClick={(row) => toggle(row.student_id)}
-          rowClassName={(row) => (row.mismatch && !selected.has(row.student_id) ? 'bg-destructive/5' : undefined)}
+          rowClassName={(row) => (row.mismatch ? 'bg-destructive/5' : undefined)}
           empty={{
             icon: filtered ? CircleOff : GraduationCap,
             title: filtered ? 'No students match these filters' : 'No students on a bus',
