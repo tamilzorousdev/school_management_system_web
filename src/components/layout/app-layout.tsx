@@ -166,6 +166,7 @@ export function AppLayout() {
         me={me.data}
         collapsed={collapsed}
         mobileOpen={mobileOpen}
+        onToggleCollapse={toggleCollapsed}
         onMobileClose={() => setMobileOpen(false)}
       />
       <div
@@ -176,7 +177,6 @@ export function AppLayout() {
       >
         <AppHeader
           me={me.data}
-          onToggleSidebar={toggleCollapsed}
           onOpenMobile={() => setMobileOpen(true)}
         />
         <SchoolGate me={me.data}>

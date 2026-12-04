@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { X } from 'lucide-react'
+import { PanelLeft, X } from 'lucide-react'
 import { BrandLogo, BrandMark } from '@/components/common/brand-logo'
 import { Button } from '@/components/ui/button'
 import { NAV_GROUPS, sidebarActive } from '@/config/nav'
@@ -15,10 +15,17 @@ interface AppSidebarProps {
   me: Me
   collapsed: boolean
   mobileOpen: boolean
+  onToggleCollapse: () => void
   onMobileClose: () => void
 }
 
-export function AppSidebar({ me, collapsed, mobileOpen, onMobileClose }: AppSidebarProps) {
+export function AppSidebar({
+  me,
+  collapsed,
+  mobileOpen,
+  onToggleCollapse,
+  onMobileClose,
+}: AppSidebarProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const activeTo = sidebarActive(pathname)
   const chosenSchool = useSelectedSchool()
@@ -60,14 +67,27 @@ export function AppSidebar({ me, collapsed, mobileOpen, onMobileClose }: AppSide
       >
         <div
           className={cn(
-            'flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-5',
-            collapsed && 'md:justify-center md:px-0'
+            'flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border px-4',
+            collapsed && 'md:justify-center md:gap-1 md:px-2'
           )}
         >
           <BrandLogo
             className={cn('h-7 text-sidebar-accent-foreground', collapsed && 'md:hidden')}
           />
-          <BrandMark className={cn('hidden h-7', collapsed && 'md:block')} />
+          <BrandMark className={cn('hidden h-6 shrink-0', collapsed && 'md:block')} />
+          <Button
+            variant='ghost'
+            size='icon-sm'
+            onClick={onToggleCollapse}
+            className={cn(
+              'hidden text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:inline-flex',
+              !collapsed && 'ml-auto'
+            )}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <PanelLeft className='size-4' />
+          </Button>
           <Button
             variant='ghost'
             size='icon-sm'

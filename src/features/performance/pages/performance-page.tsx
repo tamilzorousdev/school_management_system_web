@@ -4,17 +4,19 @@ import {
   BookOpenCheck,
   CalendarCheck,
   CalendarClock,
-  ChartColumnBig,
-  ChevronRight,
   CircleX,
-  ClipboardCheck,
-  Pencil,
-  Plus,
-  Settings2,
-  Trash2,
   TrendingDown,
-  UsersRound,
 } from 'lucide-react'
+import {
+  ChartBarIcon,
+  ChevronRightIcon,
+  ClipboardEditIcon,
+  EditIcon,
+  PlusIcon,
+  SettingsSlidersIcon,
+  TrashIcon,
+  UsersIcon,
+} from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -127,7 +129,7 @@ export function PerformancePage() {
         value={search.tab}
         onChange={(tab: PerformanceTab) => setSearch({ tab })}
         tabs={[
-          { value: 'classes', label: 'Class report', icon: ChartColumnBig },
+          { value: 'classes', label: 'Class report', icon: ChartBarIcon },
           { value: 'below', label: 'Below average', icon: TrendingDown },
           { value: 'special', label: 'Special classes', icon: CalendarClock },
         ]}
@@ -229,7 +231,7 @@ function ClassReport({
       label: 'Pass rate',
       value: pct(totals?.pass_percent),
       hint: 'Every subject passed',
-      icon: ChartColumnBig,
+      icon: ChartBarIcon,
       tone: 'success',
     },
     {
@@ -329,7 +331,7 @@ function ClassReport({
             onOpenSection(row.section_id)
           }}
         >
-          <ChevronRight className='size-4' />
+          <ChevronRightIcon className='size-4' />
         </Button>
       ),
     },
@@ -386,7 +388,7 @@ function ClassReport({
             limitOptions: [10, 20, 25, 50],
           }}
           empty={{
-            icon: ChartColumnBig,
+            icon: ChartBarIcon,
             title: sectionFilter === 'has_below' ? 'No sections below average' : 'No classes yet',
             description:
               sectionFilter === 'has_below'
@@ -701,7 +703,7 @@ function BelowAverageView({
               limitOptions: [10, 20, 25, 50],
             }}
             empty={{
-              icon: UsersRound,
+              icon: UsersIcon,
               title: 'No student in this group',
               description:
                 'Every assessed student is at or above it, or no results are published yet.',
@@ -856,7 +858,7 @@ function SpecialClassesView({
             className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
             onClick={() => setAttendance(row)}
           >
-            <ClipboardCheck className='size-4' />
+            <ClipboardEditIcon className='size-4' />
           </Button>
           {canManage && (
             <>
@@ -868,7 +870,7 @@ function SpecialClassesView({
                 className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                 onClick={() => setEditing(row)}
               >
-                <Pencil className='size-4' />
+                <EditIcon className='size-4' />
               </Button>
               <Button
                 variant='ghost'
@@ -878,7 +880,7 @@ function SpecialClassesView({
                 className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
                 onClick={() => setRemoving(row)}
               >
-                <Trash2 className='size-4' />
+                <TrashIcon className='size-4' />
               </Button>
             </>
           )}
@@ -909,11 +911,11 @@ function SpecialClassesView({
               title={chosenSection ? undefined : 'Choose a class first'}
               onClick={() => setCreating(true)}
             >
-              <Plus />
+              <PlusIcon />
               New special class
             </Button>
             <Button size='sm' variant='outline' onClick={() => setSettings(true)}>
-              <Settings2 />
+              <SettingsSlidersIcon />
               Classes allowed
             </Button>
           </>

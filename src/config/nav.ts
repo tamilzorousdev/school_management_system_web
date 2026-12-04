@@ -538,6 +538,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/gallery/trash',
+        under: '/gallery',
         label: 'Gallery trash',
         description: 'Deleted albums, photos and videos you can restore before they go for good',
         icon: Trash2,
@@ -546,6 +547,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/gallery/cleanup',
+        under: '/gallery',
         label: 'Gallery cleanup',
         description: 'Automatic media cleanup: last and next run, history and failures',
         icon: Sparkles,
@@ -554,6 +556,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/gallery/reports',
+        under: '/gallery',
         label: 'Gallery reports',
         description: 'Usage, uploads, storage, deletions and cleanup reports with export',
         icon: BarChart3,
@@ -562,6 +565,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/gallery/audit',
+        under: '/gallery',
         label: 'Gallery audit log',
         description: 'Every upload, edit, deletion, restore and setting change',
         icon: ScrollText,
@@ -570,6 +574,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         to: '/gallery/settings',
+        under: '/gallery',
         label: 'Gallery settings',
         description: 'Switches, upload limits, storage, retention, categories and holds',
         icon: Settings2,
