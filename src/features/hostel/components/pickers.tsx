@@ -1,12 +1,20 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
-import { studentsApi } from '@/features/students/api'
+import { studentsApi, type StudentListItem } from '@/features/students/api'
 import { usersApi } from '@/features/users/api'
 import { useDebouncedValue } from '@/hooks/use-debounce'
 import { cn } from '@/lib/utils'
-import { hostelApi, useAvailableBeds, useBlocks, useHostels, useRoomTypes } from '../api'
+import {
+  hostelApi,
+  useAvailableBeds,
+  useBlocks,
+  useHostels,
+  useRoomTypes,
+  type StudentPick,
+} from '../api'
 import { HOSTEL_GENDER } from '../labels'
+import { allowedHostelGenders } from './setup-helpers'
 
 interface PickerProps {
   id: string
@@ -18,6 +26,7 @@ interface PickerProps {
   invalid?: boolean
   className?: string
   initial?: ComboboxOption | null
+  clearable?: boolean
 }
 
 const fieldClass = 'sm:w-full'
@@ -37,6 +46,7 @@ function SearchCombobox({
   onSearch,
   searchPlaceholder,
   emptyText,
+  clearable,
 }: PickerProps & {
   options: ComboboxOption[]
   loading: boolean
@@ -67,6 +77,7 @@ function SearchCombobox({
       emptyText={loading ? 'Loading…' : emptyText}
       onSearch={onSearch}
       invalid={invalid}
+      clearable={clearable}
       highlightSelected={Boolean(allLabel)}
       className={cn(!allLabel && fieldClass, className)}
       onChange={(next) => {
@@ -88,13 +99,21 @@ export function HostelSelect({
   className,
   placeholder,
   size,
-}: Omit<PickerProps, 'label' | 'initial'> & { label?: string; size?: 'default' | 'sm' }) {
+  studentGender,
+}: Omit<PickerProps, 'label' | 'initial'> & {
+  label?: string
+  size?: 'default' | 'sm'
+  studentGender?: string
+}) {
   const hostels = useHostels()
-  const options = (hostels.data ?? []).map((hostel) => ({
-    value: String(hostel.id),
-    label: hostel.name,
-    hint: `${HOSTEL_GENDER[hostel.gender]} · ${hostel.occupied_beds}/${hostel.bed_count} beds`,
-  }))
+  const allowed = allowedHostelGenders(studentGender)
+  const options = (hostels.data ?? [])
+    .filter((hostel) => !allowed || allowed.includes(hostel.gender))
+    .map((hostel) => ({
+      value: String(hostel.id),
+      label: hostel.name,
+      hint: `${HOSTEL_GENDER[hostel.gender]} · ${hostel.occupied_beds}/${hostel.bed_count} beds`,
+    }))
   return (
     <Combobox
       id={id}
@@ -182,17 +201,29 @@ export function VacantBedSelect({
   id,
   label = 'Bed',
   hostelId,
+  studentGender,
   value,
   onChange,
   invalid,
   className,
-}: Omit<PickerProps, 'label' | 'initial' | 'allLabel'> & { label?: string; hostelId?: number }) {
+}: Omit<PickerProps, 'label' | 'initial' | 'allLabel'> & {
+  label?: string
+  hostelId?: number
+  studentGender?: string
+}) {
   const beds = useAvailableBeds(hostelId)
-  const options = (beds.data ?? []).map((bed) => ({
-    value: String(bed.bed_id),
-    label: `${bed.room_no} · bed ${bed.bed_no}`,
-    hint: [bed.hostel_name, bed.block_name, bed.floor_name, bed.room_type_name].join(' · '),
-  }))
+  const allowed = !hostelId ? allowedHostelGenders(studentGender) : null
+  const hostels = useHostels(Boolean(allowed))
+  const allowedNames = allowed
+    ? new Set((hostels.data ?? []).filter((h) => allowed.includes(h.gender)).map((h) => h.name))
+    : null
+  const options = (beds.data ?? [])
+    .filter((bed) => !allowedNames || allowedNames.has(bed.hostel_name))
+    .map((bed) => ({
+      value: String(bed.bed_id),
+      label: `${bed.room_no} · bed ${bed.bed_no}`,
+      hint: [bed.hostel_name, bed.block_name, bed.floor_name, bed.room_type_name].join(' · '),
+    }))
   return (
     <Combobox
       id={id}
@@ -210,7 +241,12 @@ export function VacantBedSelect({
   )
 }
 
-export function ResidentPicker({ hostelId, ...props }: PickerProps & { hostelId?: number }) {
+export function ResidentPicker({
+  hostelId,
+  studentGender,
+  excludeAdmissionId,
+  ...props
+}: PickerProps & { hostelId?: number; studentGender?: string; excludeAdmissionId?: number }) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim(), 300)
   const residents = useQuery({
@@ -229,7 +265,18 @@ export function ResidentPicker({ hostelId, ...props }: PickerProps & { hostelId?
     placeholderData: keepPreviousData,
     meta: { silent: true },
   })
-  const options = (residents.data?.items ?? []).map((item) => ({
+  const options = (residents.data?.items ?? [])
+    .filter((item) => {
+      if (excludeAdmissionId && item.id === excludeAdmissionId) return false
+      if (
+        (studentGender === 'male' || studentGender === 'female') &&
+        item.student.gender !== studentGender
+      ) {
+        return false
+      }
+      return true
+    })
+    .map((item) => ({
     value: String(item.id),
     label: item.student.name,
     hint: [
@@ -242,6 +289,7 @@ export function ResidentPicker({ hostelId, ...props }: PickerProps & { hostelId?
   }))
   return (
     <SearchCombobox
+      clearable
       {...props}
       options={options}
       loading={residents.isFetching}
@@ -252,7 +300,10 @@ export function ResidentPicker({ hostelId, ...props }: PickerProps & { hostelId?
   )
 }
 
-export function StudentPicker(props: PickerProps) {
+export function StudentPicker({
+  onSelectStudent,
+  ...props
+}: PickerProps & { onSelectStudent?: (student: StudentListItem | undefined) => void }) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim(), 300)
   const students = useQuery({
@@ -262,14 +313,20 @@ export function StudentPicker(props: PickerProps) {
     placeholderData: keepPreviousData,
     meta: { silent: true },
   })
-  const options = (students.data?.items ?? []).map((item) => ({
+  const list = students.data?.items ?? []
+  const options = list.map((item) => ({
     value: String(item.id),
     label: item.full_name,
     hint: [item.admission_no, item.class?.name, item.section?.name].filter(Boolean).join(' · '),
   }))
   return (
     <SearchCombobox
+      clearable
       {...props}
+      onChange={(next, option) => {
+        props.onChange(next, option)
+        onSelectStudent?.(next ? list.find((item) => String(item.id) === next) : undefined)
+      }}
       options={options}
       loading={students.isFetching}
       onSearch={setQuery}
@@ -279,7 +336,10 @@ export function StudentPicker(props: PickerProps) {
   )
 }
 
-export function HostelStudentPicker(props: PickerProps) {
+export function HostelStudentPicker({
+  onSelectStudent,
+  ...props
+}: PickerProps & { onSelectStudent?: (student: StudentPick | undefined) => void }) {
   const [query, setQuery] = useState('')
   const search = useDebouncedValue(query.trim(), 300)
   const students = useQuery({
@@ -289,7 +349,8 @@ export function HostelStudentPicker(props: PickerProps) {
     placeholderData: keepPreviousData,
     meta: { silent: true },
   })
-  const options = (search.length >= 2 ? (students.data ?? []) : []).map((item) => ({
+  const list = search.length >= 2 ? (students.data ?? []) : []
+  const options = list.map((item) => ({
     value: String(item.id),
     label: item.name,
     disabled: item.hostel_admission_id !== null,
@@ -301,7 +362,12 @@ export function HostelStudentPicker(props: PickerProps) {
   }))
   return (
     <SearchCombobox
+      clearable
       {...props}
+      onChange={(next, option) => {
+        props.onChange(next, option)
+        onSelectStudent?.(next ? list.find((item) => String(item.id) === next) : undefined)
+      }}
       options={options}
       loading={students.isFetching}
       onSearch={setQuery}
@@ -357,6 +423,7 @@ export function WardenPicker({ gender, ...props }: PickerProps & { gender?: 'mal
   }))
   return (
     <SearchCombobox
+      clearable
       {...props}
       options={options}
       loading={users.isFetching}

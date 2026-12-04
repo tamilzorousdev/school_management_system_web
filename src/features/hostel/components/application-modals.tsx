@@ -11,11 +11,17 @@ import { toApiError } from '@/lib/api/errors'
 import {
   hostelApi,
   useHostelMutation,
+  useHostels,
   type Application,
   type ApplicationAction,
   type ApplicationInput,
 } from '../api'
-import { HostelSelect, RoomTypeSelect, StudentPicker } from './pickers'
+import {
+  HostelSelect,
+  RoomTypeSelect,
+  StudentPicker,
+} from './pickers'
+import { isHostelCompatible, matchingHostelFor } from './setup-helpers'
 import { applyApiError, nullIfEmpty, optionalText, undefinedIfEmpty } from './resident-form'
 import { FormError } from './resident-form-parts'
 
@@ -74,11 +80,16 @@ export function ApplicationFormModal({
 }
 
 function ApplicationForm({ onSubmit }: { onSubmit: (input: ApplicationInput) => Promise<void> }) {
+  const [studentGender, setStudentGender] = useState<string | undefined>(undefined)
+  const hostels = useHostels()
   const {
     register,
     control,
     handleSubmit,
     setError,
+    clearErrors,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -135,6 +146,17 @@ function ApplicationForm({ onSubmit }: { onSubmit: (input: ApplicationInput) => 
               value={field.value || undefined}
               invalid={Boolean(errors.student_id)}
               onChange={(value) => field.onChange(value ?? '')}
+              onSelectStudent={(student) => {
+                const nextGender = student?.gender
+                setStudentGender(nextGender)
+                const list = hostels.data ?? []
+                const current = list.find((h) => String(h.id) === getValues('hostel_id'))
+                if (!current || !isHostelCompatible(current, nextGender)) {
+                  const matched = matchingHostelFor(list, nextGender)
+                  setValue('hostel_id', matched ? String(matched.id) : '')
+                  clearErrors('hostel_id')
+                }
+              }}
             />
           )}
         />
@@ -147,6 +169,7 @@ function ApplicationForm({ onSubmit }: { onSubmit: (input: ApplicationInput) => 
             <HostelSelect
               id='application-hostel'
               label='Preferred hostel'
+              studentGender={studentGender}
               value={field.value || undefined}
               invalid={Boolean(errors.hostel_id)}
               onChange={(value) => field.onChange(value ?? '')}
