@@ -228,6 +228,7 @@ function BedForm({
               <VacantBedSelect
                 id='bed-target'
                 hostelId={action === 'allocate' ? admission.hostel_id : undefined}
+                studentGender={admission.student.gender}
                 value={field.value || undefined}
                 invalid={Boolean(errors.target)}
                 onChange={(value) => field.onChange(value ?? '')}
@@ -250,6 +251,8 @@ function BedForm({
               <ResidentPicker
                 id='bed-target'
                 label='Resident'
+                studentGender={admission.student.gender}
+                excludeAdmissionId={admission.id}
                 value={field.value || undefined}
                 invalid={Boolean(errors.target)}
                 onChange={(value) => field.onChange(value ?? '')}

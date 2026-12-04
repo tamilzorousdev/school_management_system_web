@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { toApiError } from '@/lib/api/errors'
+import type { Hostel, HostelGender } from '../api'
 
 export function applyApiError<T extends FieldValues>(
   error: unknown,
@@ -48,4 +49,29 @@ export function wardenGenderFor(hostelGender?: string): 'male' | 'female' | unde
   if (hostelGender === 'boys') return 'male'
   if (hostelGender === 'girls') return 'female'
   return undefined
+}
+
+export function allowedHostelGenders(studentGender?: string): HostelGender[] | null {
+  if (studentGender === 'male') return ['boys', 'mixed']
+  if (studentGender === 'female') return ['girls', 'mixed']
+  return null
+}
+
+export function matchingHostelFor(hostels: Hostel[], studentGender?: string): Hostel | undefined {
+  const active = hostels.filter((hostel) => hostel.status === 'active')
+  const pool = active.length ? active : hostels
+  if (studentGender === 'male') {
+    return pool.find((h) => h.gender === 'boys') ?? pool.find((h) => h.gender === 'mixed')
+  }
+  if (studentGender === 'female') {
+    return pool.find((h) => h.gender === 'girls') ?? pool.find((h) => h.gender === 'mixed')
+  }
+  return undefined
+}
+
+export function isHostelCompatible(hostel: Hostel | undefined, studentGender?: string): boolean {
+  if (!hostel || !studentGender) return true
+  if (studentGender === 'male') return hostel.gender === 'boys' || hostel.gender === 'mixed'
+  if (studentGender === 'female') return hostel.gender === 'girls' || hostel.gender === 'mixed'
+  return true
 }

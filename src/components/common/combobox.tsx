@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
-import { Check, ChevronDown, Plus, Search } from 'lucide-react'
+import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
@@ -32,6 +32,7 @@ interface ComboboxProps {
   emptyText?: string
   onSearch?: (query: string) => void
   size?: 'default' | 'sm'
+  clearable?: boolean
   /** Shown as a row under the list when the typed query has no exact match. */
   onCreate?: (query: string) => void
   /** Icon buttons shown on each row (e.g. edit, delete), hidden on the selected row. */
@@ -55,6 +56,7 @@ export function Combobox({
   emptyText = 'No options yet',
   onSearch,
   size = 'default',
+  clearable = false,
   onCreate,
   rowActions,
 }: ComboboxProps) {
@@ -144,13 +146,36 @@ export function Combobox({
           <span className={cn('truncate', !displayLabel && !allLabel && 'text-muted-foreground')}>
             {displayLabel ?? allLabel ?? placeholder}
           </span>
-          <ChevronDown
-            className={cn(
-              size === 'sm' ? 'size-3.5' : 'size-4',
-              'shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-400',
-              open && 'rotate-180 text-slate-900 dark:text-slate-100'
+          <span className='flex shrink-0 items-center gap-1'>
+            {clearable && displayLabel && (
+              <span
+                role='button'
+                tabIndex={-1}
+                aria-label={`Clear ${label.toLowerCase()}`}
+                onPointerDown={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }}
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setQuery('')
+                  onSearch?.('')
+                  onChange(undefined)
+                }}
+                className='rounded-sm p-0.5 text-slate-400 hover:bg-muted hover:text-slate-700 dark:hover:text-slate-200'
+              >
+                <X className={size === 'sm' ? 'size-3' : 'size-3.5'} />
+              </span>
             )}
-          />
+            <ChevronDown
+              className={cn(
+                size === 'sm' ? 'size-3.5' : 'size-4',
+                'shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-400',
+                open && 'rotate-180 text-slate-900 dark:text-slate-100'
+              )}
+            />
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent

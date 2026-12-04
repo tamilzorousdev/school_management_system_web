@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,9 +8,20 @@ import { DatePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
 import { Input, Textarea } from '@/components/ui/input'
 import { alerts } from '@/lib/alerts'
-import { hostelApi, useHostelMutation, type AdmissionDetail, type AdmissionInput } from '../api'
+import {
+  hostelApi,
+  useHostelMutation,
+  useHostels,
+  type AdmissionDetail,
+  type AdmissionInput,
+} from '../api'
 import { DIET, labelOptions } from '../labels'
-import { HostelSelect, HostelStudentPicker, VacantBedSelect } from './pickers'
+import {
+  HostelSelect,
+  HostelStudentPicker,
+  VacantBedSelect,
+} from './pickers'
+import { isHostelCompatible, matchingHostelFor } from './setup-helpers'
 import {
   applyApiError,
   nullIfEmpty,
@@ -41,6 +53,7 @@ type FormValues = z.infer<typeof schema>
 
 export interface AdmitPrefill {
   student?: { value: string; label: string; hint?: string }
+  studentGender?: string
   hostel_id?: number | null
   application_id?: number
 }
@@ -93,12 +106,16 @@ function AdmitForm({
   prefill: AdmitPrefill
   onSubmit: (input: AdmissionInput) => Promise<void>
 }) {
+  const [studentGender, setStudentGender] = useState<string | undefined>(prefill.studentGender)
+  const hostels = useHostels()
   const {
     register,
     control,
     handleSubmit,
     setError,
+    clearErrors,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -171,6 +188,18 @@ function AdmitForm({
                 initial={prefill.student ?? null}
                 invalid={Boolean(errors.student_id)}
                 onChange={(value) => field.onChange(value ?? '')}
+                onSelectStudent={(student) => {
+                  const nextGender = student?.gender
+                  setStudentGender(nextGender)
+                  const list = hostels.data ?? []
+                  const current = list.find((h) => String(h.id) === getValues('hostel_id'))
+                  if (!current || !isHostelCompatible(current, nextGender)) {
+                    const matched = matchingHostelFor(list, nextGender)
+                    setValue('hostel_id', matched ? String(matched.id) : '', { shouldValidate: Boolean(matched) })
+                    setValue('bed_id', '')
+                    clearErrors('hostel_id')
+                  }
+                }}
               />
             )}
           />
@@ -189,6 +218,7 @@ function AdmitForm({
               <HostelSelect
                 id='admit-hostel'
                 value={field.value || undefined}
+                studentGender={studentGender}
                 invalid={Boolean(errors.hostel_id)}
                 onChange={(value) => {
                   field.onChange(value ?? '')

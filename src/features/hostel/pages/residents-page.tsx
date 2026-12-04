@@ -894,6 +894,7 @@ function prefillFrom(row: Application): AdmitPrefill {
       label: row.student.name,
       hint: studentLine(row.student),
     },
+    studentGender: row.student.gender,
     hostel_id: row.hostel_id,
     application_id: row.id,
   }
