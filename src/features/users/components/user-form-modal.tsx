@@ -231,7 +231,10 @@ function UserForm({ user, canAssignSuperAdmin, onSubmit }: UserFormProps) {
               className='tabular rounded-l-none'
               aria-invalid={Boolean(errors.mobile)}
               {...register('mobile', {
-                setValueAs: (value: string) => value.replace(/\D/g, '').slice(-10),
+                onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+                  event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10)
+                },
+                setValueAs: (value: string) => value.replace(/\D/g, '').slice(0, 10),
               })}
             />
           </div>

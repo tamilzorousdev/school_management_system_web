@@ -3,7 +3,6 @@ import { Eraser } from 'lucide-react'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
 import { FormField } from '@/components/common/form-field'
-import { Kbd } from '@/components/shortcuts/kbd'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -140,7 +139,6 @@ export function SlotModal({
               disabled={clear.isPending}
             >
               Save period
-              <Kbd id='modal.submit' inverted />
             </Button>
           </div>
         </DialogFooter>

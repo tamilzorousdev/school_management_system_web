@@ -268,7 +268,7 @@ export function WeekGrid({
             <tr>
               <th
                 scope='col'
-                className='sticky left-0 z-20 w-28 min-w-[6.5rem] border-r border-b border-[#C6CEC9] bg-card px-3.5 py-2.5 text-center text-[11px] font-bold tracking-wider text-muted-foreground uppercase shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] dark:border-slate-700'
+                className='sticky left-0 z-30 w-28 min-w-[6.5rem] border-r border-b border-[#C6CEC9] bg-card px-3.5 py-2.5 text-center text-[11px] font-bold tracking-wider text-muted-foreground uppercase shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] dark:border-slate-700'
               >
                 Day
               </th>
@@ -305,13 +305,12 @@ export function WeekGrid({
                   <th
                     scope='row'
                     className={cn(
-                      'sticky left-0 z-10 w-28 min-w-[6.5rem] border-r border-b border-[#C6CEC9] px-3.5 py-2.5 text-center align-middle transition-colors shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] dark:border-slate-700',
-                      isToday
-                        ? 'border-r-2 border-r-primary bg-primary/[0.06]'
-                        : 'bg-card'
+                      'sticky left-0 z-20 w-28 min-w-[6.5rem] border-r border-b border-[#C6CEC9] bg-card px-3.5 py-2.5 text-center align-middle transition-colors shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] dark:border-slate-700',
+                      isToday &&
+                        'border-r-2 border-r-primary before:pointer-events-none before:absolute before:inset-0 before:bg-primary/[0.06]'
                     )}
                   >
-                    <div className='flex flex-col items-center justify-center gap-1'>
+                    <div className='relative flex flex-col items-center justify-center gap-1'>
                       <div className='flex items-center gap-1.5'>
                         <span className='hidden text-xs font-bold text-foreground sm:inline'>
                           {day.label}
