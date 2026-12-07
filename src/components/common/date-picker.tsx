@@ -514,7 +514,8 @@ export function DatePicker({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className='z-50 flex min-h-[403px] w-[286px] flex-col justify-between gap-3 rounded-lg border border-[#DFE4E1] bg-[#FFFFFF] p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none table-typography dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+        collisionPadding={8}
+        className='z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[286px] flex-col justify-between gap-2.5 overflow-y-auto rounded-lg border border-[#DFE4E1] bg-[#FFFFFF] p-3.5 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none table-typography dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
       >
         {/* Top Header */}
         <div className='flex items-center justify-between'>
@@ -958,7 +959,8 @@ export function DateTimePicker({
       <PopoverContent
         align={align}
         sideOffset={6}
-        className='z-50 w-auto rounded-lg border border-[#DFE4E1] bg-white p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+        collisionPadding={8}
+        className='z-50 max-h-[var(--radix-popover-content-available-height)] w-auto overflow-y-auto rounded-lg border border-[#DFE4E1] bg-white p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
       >
         <div className='flex flex-col gap-4 sm:flex-row'>
           {/* Calendar Side */}

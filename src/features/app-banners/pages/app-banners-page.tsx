@@ -32,6 +32,7 @@ import { AUDIENCE_LABELS, STATE_LABELS, STATE_TONE } from '../labels'
 import type { AppBannersSearch } from '../search'
 
 const route = getRouteApi('/_app/app-banners')
+const LIMIT = 10
 
 const CARD_TONE: Record<BannerState, Insight['tone']> = {
   live: 'success',
@@ -54,7 +55,7 @@ export function AppBannersPage() {
   const canManage = can(useMe().data, 'notifications.send')
   const list = useAppBanners({
     page: search.page,
-    limit: 12,
+    limit: LIMIT,
     search: search.search,
     state: search.state,
     audience: search.audience,
