@@ -150,51 +150,14 @@ export function ReportCard({ studentId }: { studentId: number }) {
   )
 }
 
-function getSubjectRemark(
-  grade: string | null,
-  percent: number | null,
-  passed: boolean | null
-): string {
+function getSubjectRemark(data: ReportCardData, grade: string | null, passed: boolean | null): string {
   if (passed === false) return 'Needs Improvement'
-  const g = (grade ?? '').toUpperCase()
-  if (g === 'O' || g === 'A1' || (percent != null && percent >= 90)) return 'Outstanding'
-  if (g === 'A+' || g === 'A2' || (percent != null && percent >= 80)) return 'Outstanding'
-  if (g === 'A' || g === 'B1' || (percent != null && percent >= 70)) return 'Very Good'
-  if (g === 'B+' || g === 'B2' || (percent != null && percent >= 60)) return 'Good'
-  if (g === 'B' || g === 'C1' || (percent != null && percent >= 50)) return 'Above Average'
-  if (g === 'C' || g === 'C2' || (percent != null && percent >= 40)) return 'Satisfactory'
-  if (g === 'D' || g === 'E' || g === 'FAIL') return 'Needs Improvement'
-  return 'Outstanding'
+  if (!grade) return '—'
+  return data.grade_scale.find((step) => step.grade === grade)?.description ?? '—'
 }
 
 function getGradingScale(data: ReportCardData) {
-  const sampleMax = data.subjects[0]?.cells[0]?.max_marks ?? data.subjects[0]?.max_total ?? 100
-  if (sampleMax === 50) {
-    return [
-      { range: '46 - 50', grade: 'O' },
-      { range: '41 - 45', grade: 'A+' },
-      { range: '36 - 40', grade: 'A' },
-      { range: '31 - 35', grade: 'B+' },
-      { range: '26 - 30', grade: 'B' },
-      { range: '18 - 25', grade: 'C' },
-      { range: '0 - 17', grade: 'Fail' },
-    ]
-  }
-  if (data.grade_scale && data.grade_scale.length > 0) {
-    return data.grade_scale.map((step) => ({
-      range: `${step.min} - ${step.max}`,
-      grade: step.grade === 'E' ? 'Fail' : step.grade,
-    }))
-  }
-  return [
-    { range: '91 - 100', grade: 'O' },
-    { range: '81 - 90', grade: 'A+' },
-    { range: '71 - 80', grade: 'A' },
-    { range: '61 - 70', grade: 'B+' },
-    { range: '51 - 60', grade: 'B' },
-    { range: '36 - 50', grade: 'C' },
-    { range: '0 - 35', grade: 'Fail' },
-  ]
+  return data.grade_scale.map((step) => ({ range: `${step.min} - ${step.max}`, grade: step.grade }))
 }
 
 interface SheetProps {
@@ -345,7 +308,7 @@ function Sheet({ data, fetching, children }: SheetProps) {
                       ? number(subj.cells[0].marks)
                       : number(subj.total)
                   const grade = subj.grade ?? '—'
-                  const remark = getSubjectRemark(grade, subj.percent, subj.passed)
+                  const remark = getSubjectRemark(data, subj.grade, subj.passed)
 
                   return (
                     <tr key={subj.subject_id}>
@@ -440,7 +403,7 @@ function Sheet({ data, fetching, children }: SheetProps) {
             <div className='flex items-baseline gap-1'>
               <span className='font-bold text-[#111827]'>Rank:</span>
               <span className='min-w-[38px] border-b border-black px-2 pb-0.5 text-center font-medium'>
-                {data.columns[0]?.class_rank ?? data.columns[0]?.section_rank ?? 1}
+                {data.columns[0]?.class_rank ?? data.columns[0]?.section_rank ?? '—'}
               </span>
             </div>
           </div>
@@ -525,7 +488,7 @@ function Sheet({ data, fetching, children }: SheetProps) {
             </div>
             <div>
               <p className='h-4 truncate font-medium text-[#111827]'>
-                {school.principal_name || 'Meenakshi Sundaram'}
+                {school.principal_name}
               </p>
               <div className='my-1 flex h-14 items-center justify-center sm:h-16'>
                 <div className='flex h-9 w-full max-w-28 items-center justify-center border border-black bg-white p-0.5 sm:h-10'>

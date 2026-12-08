@@ -46,6 +46,7 @@ function ProfileForm({ school, canManage }: { school: SchoolProfile; canManage: 
     geofence_radius_m: String(school.geofence_radius_m),
     attendance_grace_minutes: String(school.attendance_grace_minutes ?? 15),
     class_periods_per_week: String(school.class_periods_per_week ?? 30),
+    periods_per_day: String(school.periods_per_day ?? 8),
     attendance_mode: school.attendance_mode ?? 'session',
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -59,6 +60,11 @@ function ProfileForm({ school, canManage }: { school: SchoolProfile; canManage: 
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    const periodsPerDay = Number(draft.periods_per_day)
+    if (!Number.isInteger(periodsPerDay) || periodsPerDay < 1 || periodsPerDay > 14) {
+      setErrors({ periods_per_day: 'Enter 1 to 14 periods' })
+      return
+    }
     try {
       await save.mutateAsync({
         name: draft.name.trim(),
@@ -80,6 +86,7 @@ function ProfileForm({ school, canManage }: { school: SchoolProfile; canManage: 
         class_periods_per_week:
           draft.class_periods_per_week.trim() === '' ? 30 : Number(draft.class_periods_per_week),
         attendance_mode: draft.attendance_mode === 'period' ? 'period' : 'session',
+        ...(periodsPerDay !== school.periods_per_day ? { periods_per_day: periodsPerDay } : {}),
       })
       alerts.success('School profile saved')
       setErrors({})
@@ -167,6 +174,12 @@ function ProfileForm({ school, canManage }: { school: SchoolProfile; canManage: 
           <p className='text-xs text-destructive sm:col-span-2' role='alert'>
             {errors.latitude || errors.longitude || errors.geofence_radius_m}
           </p>
+        )}
+        {field(
+          'periods_per_day',
+          'Periods a day',
+          { inputMode: 'numeric' },
+          'Teaching periods in the school bell schedule (1 to 14). More adds periods after the last one; fewer removes the last ones. Classes with their own timing keep theirs.'
         )}
         {field(
           'class_periods_per_week',
