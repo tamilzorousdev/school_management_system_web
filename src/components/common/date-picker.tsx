@@ -92,10 +92,26 @@ function formatDmy(iso?: string | null): string {
 }
 
 function formatTypingDmy(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8)
-  if (digits.length <= 2) return digits
-  if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`
-  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
+  if (!raw.includes('-')) {
+    const digits = raw.replace(/\D/g, '').slice(0, 8)
+    if (digits.length <= 2) return digits
+    if (digits.length <= 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`
+    return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`
+  }
+
+  const parts = raw.split('-')
+  const day = (parts[0] ?? '').replace(/\D/g, '')
+  const month = (parts[1] ?? '').replace(/\D/g, '')
+  const year = parts.slice(2).join('').replace(/\D/g, '')
+
+  if (parts.length === 2) {
+    if (month.length > 2) {
+      return `${day.slice(0, 2)}-${month.slice(0, 2)}-${month.slice(2, 6)}`
+    }
+    return `${day.slice(0, 2)}-${month}`
+  }
+
+  return `${day.slice(0, 2)}-${month.slice(0, 2)}-${year.slice(0, 4)}`
 }
 
 function parseDmyToIso(text: string, min?: string, max?: string): string | null {

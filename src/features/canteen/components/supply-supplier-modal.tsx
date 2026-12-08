@@ -1,3 +1,4 @@
+import type { ChangeEvent } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -23,7 +24,13 @@ const schema = z.object({
     .trim()
     .min(1, 'Enter the supplier name')
     .max(120, 'Keep it under 120 characters'),
-  contact_person: z.string().trim().max(100, 'Keep it under 100 characters'),
+  contact_person: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || /^[6-9]\d{9}$/.test(value),
+      'Enter a valid 10-digit phone number'
+    ),
   mobile: z
     .string()
     .trim()
@@ -150,20 +157,33 @@ function SupplierForm({
         >
           <Input
             id='supplier-contact'
+            type='tel'
+            inputMode='numeric'
+            maxLength={10}
             autoComplete='off'
             aria-invalid={Boolean(errors.contact_person)}
-            {...register('contact_person')}
+            {...register('contact_person', {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10)
+              },
+              setValueAs: (value: string) => value.replace(/\D/g, '').slice(0, 10),
+            })}
           />
         </FormField>
         <FormField id='supplier-mobile' label='Mobile' required error={errors.mobile?.message}>
           <Input
             id='supplier-mobile'
+            type='tel'
             inputMode='numeric'
             maxLength={10}
             autoComplete='off'
-            placeholder='9876543210'
             aria-invalid={Boolean(errors.mobile)}
-            {...register('mobile')}
+            {...register('mobile', {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10)
+              },
+              setValueAs: (value: string) => value.replace(/\D/g, '').slice(0, 10),
+            })}
           />
         </FormField>
         <FormField id='supplier-email' label='Email' error={errors.email?.message}>

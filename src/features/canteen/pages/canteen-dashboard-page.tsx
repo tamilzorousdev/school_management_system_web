@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import {
   AlertTriangle,
   CalendarX2,
+  ChefHat,
   ClipboardList,
   Hourglass,
   IndianRupee,
@@ -9,9 +11,11 @@ import {
   PackageX,
   Receipt,
   Salad,
+  ShoppingBasket,
   Table2,
   Trash2,
   UserRoundCheck,
+  UtensilsCrossed,
   Wallet,
   WalletMinimal,
   type LucideIcon,
@@ -20,10 +24,10 @@ import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { can, useMe } from '@/features/auth/api'
 import { todayIso } from '@/features/hostel/components/leave-helpers'
-import { StatGrid } from '@/features/hostel/components/report-parts'
 import { formatNumber } from '@/lib/format'
 import { useCanteenDashboard, type CanteenDashboard } from '../api-people'
 import { DashboardKpiCard } from '../components/dashboard-kpi-card'
@@ -163,6 +167,43 @@ function kpisOf(data: CanteenDashboard): Kpi[] {
   ]
 }
 
+const QUICK_ACTIONS = [
+  { label: 'Orders', to: DASHBOARD_PATHS.orders, icon: ClipboardList },
+  { label: 'Daily menu', to: '/canteen/menu', icon: UtensilsCrossed },
+  { label: 'Kitchen', to: DASHBOARD_PATHS.kitchen, icon: ChefHat },
+  { label: 'Wallets', to: DASHBOARD_PATHS.wallet, icon: Wallet },
+  { label: 'Stock', to: DASHBOARD_PATHS.stock, icon: ShoppingBasket },
+] as const
+
+function KpiSection({
+  title,
+  items,
+  columnsClass,
+}: {
+  title: string
+  items: Kpi[]
+  columnsClass: string
+}) {
+  return (
+    <section className='grid gap-3'>
+      <h2 className='text-xs font-bold tracking-wider text-muted-foreground uppercase'>{title}</h2>
+      <div className={`grid gap-4 ${columnsClass}`}>
+        {items.map((kpi) => (
+          <DashboardKpiCard
+            key={kpi.key}
+            to={kpi.to}
+            label={kpi.label}
+            value={typeof kpi.value === 'number' ? formatNumber(kpi.value) : kpi.value}
+            hint={kpi.hint}
+            icon={kpi.icon}
+            tone={kpi.tone}
+          />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function CanteenDashboardPage() {
   const me = useMe().data
   const allowed = can(me, 'canteen.view')
@@ -218,19 +259,55 @@ export function CanteenDashboardPage() {
         </div>
       ) : (
         <div className='grid gap-6'>
-          <StatGrid className='xl:grid-cols-4 2xl:grid-cols-4'>
-            {kpisOf(data).map((kpi) => (
-              <DashboardKpiCard
-                key={kpi.key}
-                to={kpi.to}
-                label={kpi.label}
-                value={typeof kpi.value === 'number' ? formatNumber(kpi.value) : kpi.value}
-                hint={kpi.hint}
-                icon={kpi.icon}
-                tone={kpi.tone}
-              />
+          <div className='flex flex-wrap items-center gap-2'>
+            {QUICK_ACTIONS.map((action) => (
+              <Button key={action.to} asChild variant='outline' size='sm' className='gap-1.5'>
+                <Link to={action.to as '/'}>
+                  <action.icon className='size-3.5 text-primary' />
+                  {action.label}
+                </Link>
+              </Button>
             ))}
-          </StatGrid>
+          </div>
+
+          {(() => {
+            const all = kpisOf(data)
+            const sales = all.slice(0, 4)
+            const operations = [all[4], all[5], all[12], all[11]]
+            const wallets = all.slice(6, 8)
+            const stock = all.slice(8, 11)
+            return (
+              <>
+                <KpiSection
+                  title='Sales & orders'
+                  items={sales}
+                  columnsClass='sm:grid-cols-2 xl:grid-cols-4'
+                />
+                <KpiSection
+                  title='Kitchen, dining & staff'
+                  items={operations}
+                  columnsClass='sm:grid-cols-2 xl:grid-cols-4'
+                />
+                <div className='grid gap-6 xl:grid-cols-5'>
+                  <div className='xl:col-span-2'>
+                    <KpiSection
+                      title='Wallets'
+                      items={wallets}
+                      columnsClass='sm:grid-cols-2'
+                    />
+                  </div>
+                  <div className='xl:col-span-3'>
+                    <KpiSection
+                      title='Stock & waste'
+                      items={stock}
+                      columnsClass='sm:grid-cols-3'
+                    />
+                  </div>
+                </div>
+              </>
+            )
+          })()}
+
           <DashboardPanels data={data} />
         </div>
       )}

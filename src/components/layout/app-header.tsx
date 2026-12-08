@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Compass, Menu, Search } from 'lucide-react'
+import { Menu, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NAV_GROUPS, currentNav, type NavPath } from '@/config/nav'
 import { can, type Me } from '@/features/auth/api'
-import { AppTourDialog } from './app-tour-dialog'
 import { GlobalSearch } from './global-search'
 import { NotificationBell } from './notification-bell'
 import { UserMenu } from './user-menu'
@@ -30,7 +29,6 @@ function groupLandingTo(groupLabel: string, me: Me, fallbackTo: NavPath): NavPat
 
 export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const [tourOpen, setTourOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const current = currentNav(pathname)
   const groupTo = groupLandingTo(current.group, me, current.item.under ?? current.item.to)
@@ -90,29 +88,9 @@ export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
         >
           <Search />
         </Button>
-        <Button
-          variant='outline'
-          size='sm'
-          onClick={() => setTourOpen(true)}
-          className='hidden gap-1.5 border-primary/25 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary sm:inline-flex'
-        >
-          <Compass className='size-3.5' />
-          App tour
-        </Button>
-        <Button
-          variant='ghost'
-          size='icon'
-          onClick={() => setTourOpen(true)}
-          aria-label='App tour'
-          title='App tour'
-          className='text-primary sm:hidden'
-        >
-          <Compass className='size-4' />
-        </Button>
         <NotificationBell />
         <UserMenu me={me} />
       </div>
-      <AppTourDialog open={tourOpen} onOpenChange={setTourOpen} me={me} />
       <GlobalSearch me={me} open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   )
