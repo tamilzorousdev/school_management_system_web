@@ -109,7 +109,7 @@ export interface ReportCard {
   auto_remark: string
   remark_by: ReportCardOption | null
   remark_updated_at: string | null
-  grade_scale: { grade: string; min: number; max: number }[]
+  grade_scale: { grade: string; min: number; max: number; description: string | null }[]
   options: {
     academic_years: ReportCardOption[]
     terms: ReportCardOption[]

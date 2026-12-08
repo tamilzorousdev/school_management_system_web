@@ -116,6 +116,7 @@ export interface SchoolProfile {
   staff_reporting_time: string
   attendance_grace_minutes: number
   class_periods_per_week: number
+  periods_per_day: number
   attendance_mode: 'session' | 'period'
   diary_review_mode: DiaryReviewMode
   chat_office_start: string
@@ -296,6 +297,7 @@ export function useSetupMutation<TInput, TResult>(fn: (input: TInput) => Promise
       void queryClient.invalidateQueries({ queryKey: setupKeys.all })
       void queryClient.invalidateQueries({ queryKey: ['me'] })
       void queryClient.invalidateQueries({ queryKey: ['students'] })
+      void queryClient.invalidateQueries({ queryKey: ['timetable'] })
     },
   })
 }
