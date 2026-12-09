@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CalendarDays, CircleOff, IndianRupee, Plus, Salad, Trash2, Trophy } from 'lucide-react'
+import { CalendarDays, CircleOff, Salad, Trophy } from 'lucide-react'
+import { PlusIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
 import { InsightCards } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -77,9 +77,10 @@ export function WasteTab({
     access.stock && (
       <RowActions>
         <IconButton
-          icon={<Trash2 />}
+          icon={<TrashIcon />}
           aria-label={`Delete waste of ${entry.item_name}`}
           tooltip='Delete'
+          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={() => setDeleting(entry)}
         />
       </RowActions>
@@ -133,7 +134,7 @@ export function WasteTab({
             key: 'cost',
             label: 'Wasted',
             value: money(data?.total_cost ?? 0),
-            icon: IndianRupee,
+            icon: RupeeCircleIcon,
             tone: 'danger',
             hint: data ? `${formatDate(data.from)} to ${formatDate(data.to)}` : undefined,
           },
@@ -169,7 +170,7 @@ export function WasteTab({
             key: value,
             label: WASTE_REASON[value],
             value: money(row?.cost ?? 0),
-            icon: Trash2,
+            icon: TrashIcon,
             tone: 'neutral' as const,
             hint: `${row?.entries ?? 0} entries`,
             active: reason === value,
@@ -201,29 +202,9 @@ export function WasteTab({
             options={options(WASTE_REASON)}
             onChange={(value) => onChange({ reason: pick(WASTE_REASONS, value) })}
           />
-          <DatePicker
-            id='waste-from'
-            size='sm'
-            value={search.from ?? ''}
-            max={search.to}
-            placeholder='From'
-            clearable
-            className='w-36'
-            onChange={(value: string) => onChange({ from: value || undefined })}
-          />
-          <DatePicker
-            id='waste-to'
-            size='sm'
-            value={search.to ?? ''}
-            min={search.from}
-            placeholder='To'
-            clearable
-            className='w-36'
-            onChange={(value: string) => onChange({ to: value || undefined })}
-          />
           {access.stock && (
             <Button size='sm' onClick={() => setCreating(true)}>
-              <Plus />
+              <PlusIcon />
               Record waste
             </Button>
           )}
@@ -245,7 +226,7 @@ export function WasteTab({
               : 'Record leftovers, expired and spoiled food to see where money is lost.',
             action: !filtered && access.stock && (
               <Button onClick={() => setCreating(true)}>
-                <Plus />
+                <PlusIcon />
                 Record waste
               </Button>
             ),

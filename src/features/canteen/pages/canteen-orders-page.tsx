@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus, Receipt, ReceiptText, Tv } from 'lucide-react'
+import { ReceiptText, Tv } from 'lucide-react'
+import { PlusIcon, ReceiptIcon } from '@/components/common/icon'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs, type PageTab } from '@/components/common/page-tabs'
 import { Button } from '@/components/ui/button'
@@ -22,7 +23,7 @@ import type { CanteenOrdersSearch, OrderTab } from '../search-orders'
 const route = getRouteApi('/_app/canteen/orders')
 
 const TABS: PageTab<OrderTab>[] = [
-  { value: 'orders', label: 'Orders', icon: Receipt },
+  { value: 'orders', label: 'Orders', icon: ReceiptIcon },
   { value: 'board', label: 'Token board', icon: Tv },
   { value: 'payments', label: 'Payments', icon: ReceiptText },
 ]
@@ -59,7 +60,7 @@ export function CanteenOrdersPage() {
         actions={
           canOrder && (
             <Button variant='primary' size='md' onClick={() => setCreating(true)}>
-              <Plus className='size-4 stroke-[1.75]' />
+              <PlusIcon className='size-4' />
               New order
             </Button>
           )

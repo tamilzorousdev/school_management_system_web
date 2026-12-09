@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, Pencil, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
+import { CircleOff, UtensilsCrossed } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -84,19 +85,20 @@ export function MenuMealsTab({
             openEdit(row)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           size='icon-sm'
           variant='outline'
           aria-label={`Delete ${row.name}`}
           title='Delete'
+          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={(event) => {
             event.stopPropagation()
             setDeleting(row)
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     )
@@ -176,7 +178,7 @@ export function MenuMealsTab({
           />
           {canManage && (
             <Button variant='primary' className='sm:ml-auto' onClick={openCreate}>
-              <Plus />
+              <PlusIcon />
               Add meal or combo
             </Button>
           )}
@@ -199,7 +201,7 @@ export function MenuMealsTab({
               : 'Bundle food items into a meal or combo at one price.',
             action: !filtered && canManage && (
               <Button variant='primary' onClick={openCreate}>
-                <Plus />
+                <PlusIcon />
                 Add meal or combo
               </Button>
             ),

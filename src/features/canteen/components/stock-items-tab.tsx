@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import {
-  AlertTriangle,
   CalendarClock,
   CircleOff,
-  History,
-  IndianRupee,
-  PackageX,
   Package,
-  Pencil,
-  Plus,
-  SlidersHorizontal,
-  Trash2,
+  PackageX,
 } from 'lucide-react'
+import {
+  AlertTriangleIcon,
+  DocumentClockIcon,
+  EditIcon,
+  PlusIcon,
+  RupeeCircleIcon,
+  SettingsSlidersIcon,
+  TrashIcon,
+} from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards } from '@/components/common/insight-cards'
@@ -100,7 +102,7 @@ export function StockItemsTab({
   const actions = (item: StockItem) => (
     <RowActions>
       <IconButton
-        icon={<History />}
+        icon={<DocumentClockIcon />}
         aria-label={`Movements of ${item.name}`}
         tooltip='Movements'
         onClick={() => onChange({ movements: item.id, page: search.page })}
@@ -108,21 +110,22 @@ export function StockItemsTab({
       {access.stock && (
         <>
           <IconButton
-            icon={<SlidersHorizontal />}
+            icon={<SettingsSlidersIcon />}
             aria-label={`Adjust ${item.name}`}
             tooltip='Adjust stock'
             onClick={() => setAdjusting(item)}
           />
           <IconButton
-            icon={<Pencil />}
+            icon={<EditIcon />}
             aria-label={`Edit ${item.name}`}
             tooltip='Edit'
             onClick={() => setEditing(item)}
           />
           <IconButton
-            icon={<Trash2 />}
+            icon={<TrashIcon />}
             aria-label={`Delete ${item.name}`}
             tooltip='Delete'
+            className='text-destructive hover:bg-destructive/10 hover:text-destructive'
             onClick={() => setDeleting(item)}
           />
         </>
@@ -226,7 +229,7 @@ export function StockItemsTab({
             key: 'low',
             label: 'Low stock',
             value: data?.low_stock ?? 0,
-            icon: AlertTriangle,
+            icon: AlertTriangleIcon,
             tone: 'warning',
             hint: 'Show these',
             active: state === 'low',
@@ -247,7 +250,7 @@ export function StockItemsTab({
             key: 'value',
             label: 'Stock value',
             value: money(data?.stock_value ?? 0),
-            icon: IndianRupee,
+            icon: RupeeCircleIcon,
             tone: 'success',
           },
         ]}
@@ -290,7 +293,7 @@ export function StockItemsTab({
           />
           {access.stock && (
             <Button size='sm' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add item
             </Button>
           )}
@@ -312,7 +315,7 @@ export function StockItemsTab({
               : 'Add rice, oil, vegetables and everything else the kitchen uses.',
             action: !filtered && access.stock && (
               <Button onClick={() => setEditing('new')}>
-                <Plus />
+                <PlusIcon />
                 Add item
               </Button>
             ),

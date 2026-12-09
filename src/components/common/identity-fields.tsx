@@ -11,6 +11,11 @@ import {
 } from '@/lib/identity'
 import { cn } from '@/lib/utils'
 
+function formatAadhaar(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 12)
+  return digits.replace(/(\d{4})(?=\d)/g, '$1 ')
+}
+
 export function IdentityFields({
   idPrefix,
   value,
@@ -131,7 +136,7 @@ export function IdentityFields({
           className={cn('font-mono', inputClassName)}
           value={value.aadhaar_no}
           disabled={value.remove_aadhaar}
-          onChange={(event) => onChange('aadhaar_no', event.target.value.replace(/[^\d\s-]/g, ''))}
+          onChange={(event) => onChange('aadhaar_no', formatAadhaar(event.target.value))}
         />
       </FormField>
     </div>

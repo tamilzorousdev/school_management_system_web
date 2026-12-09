@@ -120,26 +120,29 @@ export function CanteenReportsPage() {
             filtered ? () => void navigate({ search: { tab: report }, replace: true }) : undefined
           }
         >
-          <div className='flex w-full items-center gap-2 sm:w-auto'>
+          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+            <span className='w-10 shrink-0 sm:w-auto'>From</span>
             <DatePicker
               id='canteen-reports-from'
               value={from}
-              placeholder='From date'
+              max={to}
               clearable={Boolean(search.from)}
-              className='sm:w-40'
+              className='h-9 sm:w-40'
               onChange={(value: string) => setSearch({ from: value || undefined })}
             />
-            <span className='text-xs text-muted-foreground'>to</span>
+          </label>
+          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+            <span className='w-10 shrink-0 sm:w-auto'>To</span>
             <DatePicker
               id='canteen-reports-to'
               value={to}
-              placeholder='To date'
+              min={from}
               align='end'
               clearable={Boolean(search.to)}
-              className='sm:w-40'
+              className='h-9 sm:w-40'
               onChange={(value: string) => setSearch({ to: value || undefined })}
             />
-          </div>
+          </label>
         </ListToolbar>
       </Card>
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Pencil, Plus, Store, Trash2 } from 'lucide-react'
+import { Store } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -50,7 +51,7 @@ export function SetupCountersCard({ canManage }: { canManage: boolean }) {
         </div>
         {canManage && (
           <Button variant='primary' onClick={openCreate}>
-            <Plus />
+            <PlusIcon />
             Add counter
           </Button>
         )}
@@ -70,7 +71,7 @@ export function SetupCountersCard({ canManage }: { canManage: boolean }) {
           action={
             canManage && (
               <Button variant='primary' onClick={openCreate}>
-                <Plus />
+                <PlusIcon />
                 Add counter
               </Button>
             )
@@ -108,16 +109,17 @@ export function SetupCountersCard({ canManage }: { canManage: boolean }) {
                       title='Edit counter'
                       onClick={() => openEdit(row)}
                     >
-                      <Pencil />
+                      <EditIcon />
                     </Button>
                     <Button
                       size='icon-sm'
                       variant='outline'
                       aria-label={`Delete ${row.name}`}
                       title='Delete counter'
+                      className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                       onClick={() => setDeleting(row)}
                     >
-                      <Trash2 />
+                      <TrashIcon />
                     </Button>
                   </>
                 )}

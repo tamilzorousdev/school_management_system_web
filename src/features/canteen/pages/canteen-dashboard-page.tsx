@@ -1,25 +1,26 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  AlertTriangle,
   CalendarX2,
   ChefHat,
   ClipboardList,
   Hourglass,
-  IndianRupee,
   MessageSquareWarning,
   PackageX,
-  Receipt,
   Salad,
   ShoppingBasket,
   Table2,
-  Trash2,
   UserRoundCheck,
   UtensilsCrossed,
-  Wallet,
   WalletMinimal,
-  type LucideIcon,
 } from 'lucide-react'
+import {
+  AlertTriangleIcon,
+  ReceiptIcon,
+  RupeeCircleIcon,
+  TrashIcon,
+  WalletIcon,
+} from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { Page, PageHeader } from '@/components/common/page'
@@ -39,7 +40,7 @@ type Kpi = {
   label: string
   value: string | number
   hint: string
-  icon: LucideIcon
+  icon: ComponentType<{ className?: string }>
   tone: 'primary' | 'success' | 'warning' | 'danger' | 'neutral'
   to: string
 }
@@ -61,7 +62,7 @@ function kpisOf(data: CanteenDashboard): Kpi[] {
       label: 'Revenue',
       value: money(data.sales.revenue),
       hint: 'Paid orders, not cancelled',
-      icon: IndianRupee,
+      icon: RupeeCircleIcon,
       tone: 'success',
       to: DASHBOARD_PATHS.orders,
     },
@@ -70,7 +71,7 @@ function kpisOf(data: CanteenDashboard): Kpi[] {
       label: 'Average order value',
       value: money(data.sales.average_order_value),
       hint: 'Per paid order',
-      icon: Receipt,
+      icon: ReceiptIcon,
       tone: 'primary',
       to: DASHBOARD_PATHS.orders,
     },
@@ -106,7 +107,7 @@ function kpisOf(data: CanteenDashboard): Kpi[] {
       label: 'Wallet liability',
       value: money(data.wallet.liability),
       hint: `${money(data.wallet.topups_today)} topped up today`,
-      icon: Wallet,
+      icon: WalletIcon,
       tone: 'primary',
       to: DASHBOARD_PATHS.wallet,
     },
@@ -142,7 +143,7 @@ function kpisOf(data: CanteenDashboard): Kpi[] {
       label: 'Waste cost',
       value: money(data.waste_cost),
       hint: 'Recorded on this day',
-      icon: Trash2,
+      icon: TrashIcon,
       tone: data.waste_cost > 0 ? 'warning' : 'neutral',
       to: DASHBOARD_PATHS.stock,
     },
@@ -171,7 +172,7 @@ const QUICK_ACTIONS = [
   { label: 'Orders', to: DASHBOARD_PATHS.orders, icon: ClipboardList },
   { label: 'Daily menu', to: '/canteen/menu', icon: UtensilsCrossed },
   { label: 'Kitchen', to: DASHBOARD_PATHS.kitchen, icon: ChefHat },
-  { label: 'Wallets', to: DASHBOARD_PATHS.wallet, icon: Wallet },
+  { label: 'Wallets', to: DASHBOARD_PATHS.wallet, icon: WalletIcon },
   { label: 'Stock', to: DASHBOARD_PATHS.stock, icon: ShoppingBasket },
 ] as const
 
@@ -219,7 +220,7 @@ export function CanteenDashboardPage() {
       <Page>
         <PageHeader eyebrow='Canteen' title='Canteen dashboard' />
         <EmptyState
-          icon={AlertTriangle}
+          icon={AlertTriangleIcon}
           title='No access to the canteen'
           description='Ask the school admin for the canteen permission.'
         />

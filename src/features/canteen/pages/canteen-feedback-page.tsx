@@ -277,28 +277,29 @@ export function CanteenFeedbackPage() {
             }))}
             onChange={(rating) => setSearch({ rating: rating ? Number(rating) : undefined })}
           />
-          <div className='flex w-full items-center gap-2 sm:w-auto'>
+          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+            <span className='w-10 shrink-0 sm:w-auto'>From</span>
             <DatePicker
               id='canteen-feedback-from'
               value={search.from ?? ''}
               max={search.to}
-              placeholder='From date'
               clearable={Boolean(search.from)}
-              className='sm:w-40'
+              className='h-9 sm:w-40'
               onChange={(value: string) => setSearch({ from: value || undefined })}
             />
-            <span className='text-xs text-muted-foreground'>to</span>
+          </label>
+          <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+            <span className='w-10 shrink-0 sm:w-auto'>To</span>
             <DatePicker
               id='canteen-feedback-to'
               value={search.to ?? ''}
               min={search.from}
-              placeholder='To date'
               align='end'
               clearable={Boolean(search.to)}
-              className='sm:w-40'
+              className='h-9 sm:w-40'
               onChange={(value: string) => setSearch({ to: value || undefined })}
             />
-          </div>
+          </label>
         </ListToolbar>
 
         <DataTable

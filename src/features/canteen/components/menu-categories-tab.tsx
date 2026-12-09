@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, Layers, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CircleOff, Layers } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -99,19 +100,20 @@ export function MenuCategoriesTab({
             openEdit(row)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           size='icon-sm'
           variant='outline'
           aria-label={`Delete ${row.name}`}
           title='Delete category'
+          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={(event) => {
             event.stopPropagation()
             setDeleting(row)
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     )
@@ -172,7 +174,7 @@ export function MenuCategoriesTab({
           />
           {canManage && (
             <Button variant='primary' className='sm:ml-auto' onClick={openCreate}>
-              <Plus />
+              <PlusIcon />
               Add category
             </Button>
           )}
@@ -195,7 +197,7 @@ export function MenuCategoriesTab({
               : 'Add categories such as Snacks, Meals and Beverages before adding food items.',
             action: !filtered && canManage && (
               <Button variant='primary' onClick={openCreate}>
-                <Plus />
+                <PlusIcon />
                 Add category
               </Button>
             ),

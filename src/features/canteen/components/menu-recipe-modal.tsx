@@ -1,6 +1,6 @@
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ErrorState } from '@/components/common/display'
@@ -208,11 +208,11 @@ function RecipeForm({
             type='button'
             size='icon-sm'
             variant='outline'
-            className='sm:mt-[1.375rem]'
+            className='text-destructive hover:bg-destructive/10 hover:text-destructive sm:mt-[1.375rem]'
             aria-label='Remove line'
             onClick={() => remove(index)}
           >
-            <Trash2 />
+            <TrashIcon />
           </Button>
         </div>
       ))}
@@ -223,7 +223,7 @@ function RecipeForm({
         className='justify-self-start'
         onClick={() => append({ stock_item_id: '', quantity: '' })}
       >
-        <Plus />
+        <PlusIcon />
         Add stock item
       </Button>
     </form>

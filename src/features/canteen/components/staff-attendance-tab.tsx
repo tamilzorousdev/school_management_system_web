@@ -62,27 +62,30 @@ export function StaffAttendanceTab({
               onChange={(value: string) => setSearch({ date: value || undefined })}
             />
           ) : (
-            <div className='flex w-full items-center gap-2 sm:w-auto'>
-              <DatePicker
-                id='canteen-attendance-from'
-                value={from}
-                max={to}
-                placeholder='From date'
-                className='sm:w-40'
-                onChange={(value: string) => setSearch({ from: value || undefined })}
-              />
-              <span className='text-xs text-muted-foreground'>to</span>
-              <DatePicker
-                id='canteen-attendance-to'
-                value={to}
-                min={from}
-                max={today}
-                placeholder='To date'
-                align='end'
-                className='sm:w-40'
-                onChange={(value: string) => setSearch({ to: value || undefined })}
-              />
-            </div>
+            <>
+              <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+                <span className='w-10 shrink-0 sm:w-auto'>From</span>
+                <DatePicker
+                  id='canteen-attendance-from'
+                  value={from}
+                  max={to}
+                  className='h-9 sm:w-40'
+                  onChange={(value: string) => setSearch({ from: value || undefined })}
+                />
+              </label>
+              <label className='flex w-full items-center gap-2 text-xs text-muted-foreground sm:w-auto'>
+                <span className='w-10 shrink-0 sm:w-auto'>To</span>
+                <DatePicker
+                  id='canteen-attendance-to'
+                  value={to}
+                  min={from}
+                  max={today}
+                  align='end'
+                  className='h-9 sm:w-40'
+                  onChange={(value: string) => setSearch({ to: value || undefined })}
+                />
+              </label>
+            </>
           )}
         </ListToolbar>
       </Card>

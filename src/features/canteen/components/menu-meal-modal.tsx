@@ -1,6 +1,6 @@
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -279,7 +279,7 @@ function MealForm({
               disabled={fields.length === 1}
               onClick={() => remove(index)}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         ))}
@@ -295,7 +295,7 @@ function MealForm({
           className='justify-self-start'
           onClick={() => append({ food_item_id: '', quantity: '1' })}
         >
-          <Plus />
+          <PlusIcon />
           Add item
         </Button>
       </div>

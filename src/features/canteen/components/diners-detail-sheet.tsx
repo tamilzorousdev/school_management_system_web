@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Ban, CreditCard, Pencil, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Ban, ShieldCheck } from 'lucide-react'
+import { CreditCardIcon, EditIcon, RefreshIcon } from '@/components/common/icon'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -124,11 +125,11 @@ export function DinersDetailSheet({
                 {canManage && (
                   <div className='flex flex-wrap gap-2'>
                     <Button variant='outline' size='sm' onClick={() => onEdit(diner)}>
-                      <Pencil />
+                      <EditIcon />
                       Edit
                     </Button>
                     <Button variant='outline' size='sm' onClick={() => setReplacing(diner)}>
-                      <RefreshCw />
+                      <RefreshIcon />
                       Replace card
                     </Button>
                     {diner.card_status === 'active' ? (
@@ -145,7 +146,7 @@ export function DinersDetailSheet({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant='outline' size='sm' loading={setStatus.isPending}>
-                          <CreditCard />
+                          <CreditCardIcon />
                           Change status
                         </Button>
                       </DropdownMenuTrigger>

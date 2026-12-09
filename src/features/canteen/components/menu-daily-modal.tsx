@@ -1,6 +1,6 @@
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
@@ -244,7 +244,7 @@ function DailyForm({
               aria-label='Remove entry'
               onClick={() => remove(index)}
             >
-              <Trash2 />
+              <TrashIcon />
             </Button>
           </div>
         )
@@ -258,7 +258,7 @@ function DailyForm({
             append({ kind: 'item', target_id: '', price: '', quantity_limit: '', active: true })
           }
         >
-          <Plus />
+          <PlusIcon />
           Add food item
         </Button>
         <Button
@@ -269,7 +269,7 @@ function DailyForm({
             append({ kind: 'meal', target_id: '', price: '', quantity_limit: '', active: true })
           }
         >
-          <Plus />
+          <PlusIcon />
           Add meal or combo
         </Button>
         <Badge tone='neutral' className='ml-auto'>
