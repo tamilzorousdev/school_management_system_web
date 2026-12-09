@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { useStaffList } from '@/features/staff/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
+import { downloadFile } from '@/lib/files'
 import { openFile } from '@/lib/files'
 import {
   useAssignInvigilator,
@@ -293,6 +294,11 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
       alerts.error('No hall available for door chart')
       return
     }
+    void downloadFile(
+      `/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart`,
+      `exam-${activeExamId}-hall-${targetHallId}-door-chart.pdf`,
+      { download: 'true' }
+    ).catch((error: unknown) => alerts.error(toApiError(error).message))
     try {
       await openFile(`/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart`, {
         download: true,
@@ -304,6 +310,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
   const handleDownloadHallTickets = async () => {
     if (!activeExamId) return
+    void downloadFile(`/admin/exams/${activeExamId}/hall-tickets`, `exam-${activeExamId}-hall-tickets.pdf`, {
+      download: 'true',
+    }).catch((error: unknown) => alerts.error(toApiError(error).message))
     try {
       await openFile(`/admin/exams/${activeExamId}/hall-tickets`, { download: true })
     } catch (err) {

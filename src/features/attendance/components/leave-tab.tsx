@@ -72,10 +72,12 @@ const statusOf = (search: AttendanceSearch, kind: LeaveKind) =>
 export function LeaveTab({
   search,
   canDecideStaff,
+  canDecideStudent,
   onSearchChange,
 }: {
   search: AttendanceSearch
   canDecideStaff: boolean
+  canDecideStudent: boolean
   onSearchChange: (patch: Partial<AttendanceSearch>) => void
 }) {
   const [rejecting, setRejecting] = useState<Rejecting | null>(null)
@@ -104,7 +106,7 @@ export function LeaveTab({
           <StudentLeaves
             search={search}
             filtered={filtered}
-            canDecide={canDecideStaff}
+            canDecide={canDecideStudent}
             onSearchChange={onSearchChange}
             onReject={setRejecting}
           />

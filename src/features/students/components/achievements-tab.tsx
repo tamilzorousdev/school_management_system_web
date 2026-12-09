@@ -16,7 +16,6 @@ import { Switch } from '@/components/ui/switch'
 import { useDebouncedValue } from '@/hooks/use-debounce'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
-import { openFile } from '@/lib/files'
 import { formatDate } from '@/lib/format'
 import {
   categoryLabel,
@@ -144,11 +143,7 @@ export function AchievementsTab({
                           aria-label={`Open certificate of ${item.title}`}
                           title='Open certificate'
                           className='size-8 border border-[#EDF0EE] bg-white text-[#3C4440] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-                          onClick={() =>
-                            void openFile(`/files/${item.file!.id}/content`).catch((error: unknown) =>
-                              alerts.error(toApiError(error).message)
-                            )
-                          }
+                          onClick={() => window.open(item.file!.url, '_blank', 'noopener')}
                         >
                           <DocumentTextIcon className='size-4 stroke-[1.75]' />
                         </Button>
