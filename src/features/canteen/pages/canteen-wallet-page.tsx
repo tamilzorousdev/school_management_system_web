@@ -3,12 +3,12 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   ArrowDownToLine,
   Banknote,
-  Plus,
   ShoppingBag,
   TriangleAlert,
   Users,
   Wallet,
 } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs, type PageTab } from '@/components/common/page-tabs'
@@ -85,7 +85,7 @@ export function CanteenWalletPage() {
         description='Top up diner wallets, refund, correct balances and follow every wallet entry.'
         actions={
           <Button variant='primary' size='md' onClick={() => setAction({ kind: 'topup' })}>
-            <Plus className='size-4 stroke-[1.75]' />
+            <PlusIcon className='size-4' />
             Top up wallet
           </Button>
         }

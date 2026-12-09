@@ -6,12 +6,10 @@ import {
   CircleOff,
   Flame,
   ListChecks,
-  Pencil,
-  Play,
-  Plus,
   Receipt,
   Soup,
 } from 'lucide-react'
+import { EditIcon, PlayIcon, PlusIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards } from '@/components/common/insight-cards'
@@ -116,7 +114,7 @@ export function KitchenBatchesTab({
       <RowActions>
         {batch.status === 'planned' && (
           <IconButton
-            icon={<Play />}
+            icon={<PlayIcon />}
             aria-label={`Start ${batch.food_item_name}`}
             tooltip='Start cooking'
             loading={start.isPending && start.variables === batch.id}
@@ -132,7 +130,7 @@ export function KitchenBatchesTab({
           />
         )}
         <IconButton
-          icon={<Pencil />}
+          icon={<EditIcon />}
           aria-label={`Edit ${batch.food_item_name}`}
           tooltip='Edit'
           onClick={() => setEditing(batch)}
@@ -275,7 +273,7 @@ export function KitchenBatchesTab({
           />
           {access.order && (
             <Button size='sm' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Plan batch
             </Button>
           )}
@@ -297,7 +295,7 @@ export function KitchenBatchesTab({
               : 'Plan how much of each dish the kitchen will cook.',
             action: !filtered && access.order && (
               <Button onClick={() => setEditing('new')}>
-                <Plus />
+                <PlusIcon />
                 Plan batch
               </Button>
             ),

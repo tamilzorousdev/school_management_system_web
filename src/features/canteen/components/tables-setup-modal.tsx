@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -98,7 +98,7 @@ export function TablesSetupModal({
             />
           ) : (
             <Button className='justify-self-start' size='sm' onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add table
             </Button>
           )}
@@ -117,15 +117,16 @@ export function TablesSetupModal({
                 <span className='flex shrink-0 items-center gap-1'>
                   {!table.active && <Badge>Inactive</Badge>}
                   <IconButton
-                    icon={<Pencil />}
+                    icon={<EditIcon />}
                     aria-label={`Edit ${table.name}`}
                     tooltip='Edit'
                     onClick={() => setEditing(table)}
                   />
                   <IconButton
-                    icon={<Trash2 />}
+                    icon={<TrashIcon />}
                     aria-label={`Delete ${table.name}`}
                     tooltip='Delete'
+                    className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                     onClick={() => setDeleting(table)}
                   />
                 </span>

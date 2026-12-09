@@ -175,8 +175,9 @@ export function CrewPage() {
       key: 'name',
       header: 'NAME',
       sortKey: 'name',
+      className: 'min-w-[13rem]',
       cell: (member) => (
-        <div className='flex items-center gap-3'>
+        <div className='flex min-w-0 items-center gap-3'>
           <Avatar
             name={member.name}
             src={member.photo_url}
@@ -222,10 +223,11 @@ export function CrewPage() {
     {
       key: 'bus',
       header: 'BUS',
+      className: 'min-w-[8.5rem]',
       cell: (member) =>
         member.vehicle ? (
           <div className='grid min-w-0'>
-            <span className='font-mono text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+            <span className='whitespace-nowrap font-mono text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
               {member.vehicle.name}
             </span>
             {member.route && (
@@ -235,7 +237,7 @@ export function CrewPage() {
             )}
           </div>
         ) : (
-          <span className='text-[12px] leading-[16px] text-slate-400 dark:text-slate-500'>
+          <span className='whitespace-nowrap text-[12px] leading-[16px] text-slate-400 dark:text-slate-500'>
             Not on a bus
           </span>
         ),
@@ -276,10 +278,10 @@ export function CrewPage() {
       header: 'MOBILE',
       hideBelow: 'xl',
       cell: (member) => (
-        <span className='tabular flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-slate-800 dark:text-slate-200'>
+        <span className='tabular flex items-center gap-1.5 whitespace-nowrap text-[13px] leading-[18px] font-medium text-slate-800 dark:text-slate-200'>
           +91 {member.mobile}
           {member.on_app && (
-            <Smartphone className='size-3.5 text-emerald-600 dark:text-emerald-400' />
+            <Smartphone className='size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400' />
           )}
         </span>
       ),

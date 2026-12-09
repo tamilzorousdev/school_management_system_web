@@ -3,13 +3,13 @@ import {
   Armchair,
   CalendarCheck,
   CircleCheck,
-  Plus,
   Settings2,
   Sparkles,
   Table2,
   Users,
   UtensilsCrossed,
 } from 'lucide-react'
+import { PlusIcon } from '@/components/common/icon'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { InsightCards } from '@/components/common/insight-cards'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -132,7 +132,7 @@ export function TablesTab({
           )}
           {access.order && (
             <Button size='sm' onClick={() => setBooking({})}>
-              <Plus />
+              <PlusIcon />
               Book table
             </Button>
           )}

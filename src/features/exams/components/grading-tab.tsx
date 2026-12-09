@@ -89,6 +89,14 @@ const PRESETS: Record<string, { name: string; tiers: GradingTier[] }> = {
   },
 }
 
+interface EditableTier {
+  grade: string
+  min_percentage: number | ''
+  max_percentage: number | ''
+  grade_point?: number | ''
+  description?: string
+}
+
 interface GradingTabProps {
   canManage: boolean
 }
@@ -102,11 +110,17 @@ export function GradingTab({ canManage }: GradingTabProps) {
 
   const [selectedBoard, setSelectedBoard] = useState<'CBSE' | 'STATE_60_40' | 'STATE' | 'STATE_FA_A' | 'STATE_FA_B' | 'ICSE' | 'CUSTOM'>('STATE_60_40')
   const [scaleName, setScaleName] = useState(PRESETS.STATE_60_40.name)
-  const [tiers, setTiers] = useState<GradingTier[]>(PRESETS.STATE_60_40.tiers)
+  const [tiers, setTiers] = useState<EditableTier[]>(PRESETS.STATE_60_40.tiers)
 
   // Standard Percentage Tester
   const [testPercent, setTestPercent] = useState<number>(78)
-  const evaluatedGrade = tiers.find((t) => testPercent >= t.min_percentage && testPercent <= t.max_percentage)
+  const evaluatedGrade = tiers.find(
+    (t) =>
+      t.min_percentage !== '' &&
+      t.max_percentage !== '' &&
+      testPercent >= t.min_percentage &&
+      testPercent <= t.max_percentage
+  )
 
   // State Board 60:40 CCE Live Formula Calculator
   const [writtenMarks, setWrittenMarks] = useState<number>(80) // out of 100
@@ -115,7 +129,13 @@ export function GradingTab({ canManage }: GradingTabProps) {
 
   const scaledWritten = Math.round(((writtenMarks / 100) * 60) * 10) / 10
   const finalCceTotal = Math.min(100, Math.round((scaledWritten + faaMarks + fabMarks) * 10) / 10)
-  const evaluatedCceGrade = tiers.find((t) => Math.round(finalCceTotal) >= t.min_percentage && Math.round(finalCceTotal) <= t.max_percentage)
+  const evaluatedCceGrade = tiers.find(
+    (t) =>
+      t.min_percentage !== '' &&
+      t.max_percentage !== '' &&
+      Math.round(finalCceTotal) >= t.min_percentage &&
+      Math.round(finalCceTotal) <= t.max_percentage
+  )
 
   const handleSelectPreset = (board: 'CBSE' | 'STATE_60_40' | 'STATE' | 'STATE_FA_A' | 'STATE_FA_B' | 'ICSE') => {
     setSelectedBoard(board)
@@ -123,7 +143,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
     setTiers([...PRESETS[board].tiers])
   }
 
-  const handleUpdateTier = (idx: number, field: keyof GradingTier, value: string | number) => {
+  const handleUpdateTier = (idx: number, field: keyof EditableTier, value: string | number) => {
     setTiers((prev) => {
       const copy = [...prev]
       copy[idx] = { ...copy[idx], [field]: value }
@@ -135,7 +155,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
   const handleAddTier = () => {
     setTiers((prev) => [
       ...prev,
-      { grade: 'New', min_percentage: 0, max_percentage: 0, grade_point: 0, description: '' },
+      { grade: '', min_percentage: '', max_percentage: '', grade_point: '', description: '' },
     ])
     setSelectedBoard('CUSTOM')
   }
@@ -147,16 +167,41 @@ export function GradingTab({ canManage }: GradingTabProps) {
   }
 
   const handleSaveScale = async () => {
-    if (!scaleName.trim()) {
-      alerts.error('Grading scale name is required')
+    const trimmedName = scaleName.trim()
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      alerts.error('Scale name must be between 2 and 80 characters')
+      return
+    }
+    const invalidTier = tiers.find(
+      (t) =>
+        !t.grade.trim() ||
+        t.min_percentage === '' ||
+        t.max_percentage === '' ||
+        Number.isNaN(t.min_percentage) ||
+        Number.isNaN(t.max_percentage) ||
+        t.min_percentage < 0 ||
+        t.max_percentage > 100 ||
+        t.min_percentage > t.max_percentage
+    )
+    if (invalidTier) {
+      alerts.error('Check each grade row: grade name is required and Min % must be ≤ Max % (0–100)')
       return
     }
     try {
       await saveMutation.mutateAsync({
         board: selectedBoard,
-        name: scaleName.trim(),
+        name: trimmedName,
         is_default: true,
-        tiers,
+        tiers: tiers.map((t) => ({
+          grade: t.grade.trim(),
+          min_percentage: Number(t.min_percentage),
+          max_percentage: Number(t.max_percentage),
+          grade_point:
+            t.grade_point === '' || t.grade_point === undefined || Number.isNaN(Number(t.grade_point))
+              ? 0
+              : Number(t.grade_point),
+          description: t.description?.trim() ?? '',
+        })),
       })
       alerts.success('Grading scale saved successfully')
     } catch (err) {
@@ -343,13 +388,23 @@ export function GradingTab({ canManage }: GradingTabProps) {
             </div>
 
             {canManage && (
-              <Button variant='outline' size='sm' onClick={handleAddTier} className='gap-1.5 text-xs'>
-                <Plus className='h-3.5 w-3.5' /> Add Grade Tier
-              </Button>
+              <div className='flex items-center gap-2'>
+                <Button variant='outline' size='sm' onClick={handleAddTier} className='gap-1.5 text-xs'>
+                  <Plus className='h-3.5 w-3.5' /> Add Grade Tier
+                </Button>
+                <Button
+                  size='sm'
+                  onClick={handleSaveScale}
+                  disabled={saveMutation.isPending}
+                  className='bg-emerald-600 text-xs text-white hover:bg-emerald-700'
+                >
+                  <Check className='mr-1.5 h-3.5 w-3.5' /> Save Grades
+                </Button>
+              </div>
             )}
           </div>
 
-          <Card className='overflow-hidden'>
+          <Card className='overflow-x-auto'>
             <table className='w-full text-left text-xs'>
               <thead className='bg-gray-50 text-gray-600 uppercase tracking-wider font-semibold border-b'>
                 <tr>
@@ -357,7 +412,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
                   <th className='p-3'>Min %</th>
                   <th className='p-3'>Max %</th>
                   <th className='p-3'>Grade Point</th>
-                  <th className='p-3'>Remarks / Descriptor</th>
+                  <th className='min-w-[13rem] p-3'>Remarks / Descriptor</th>
                   {canManage && <th className='p-3 text-right'>Action</th>}
                 </tr>
               </thead>
@@ -375,7 +430,13 @@ export function GradingTab({ canManage }: GradingTabProps) {
                       <Input
                         type='number'
                         value={tier.min_percentage}
-                        onChange={(e) => handleUpdateTier(idx, 'min_percentage', Number(e.target.value))}
+                        onChange={(e) =>
+                          handleUpdateTier(
+                            idx,
+                            'min_percentage',
+                            e.target.value === '' ? '' : Number(e.target.value)
+                          )
+                        }
                         className='h-8 w-18 text-xs'
                       />
                     </td>
@@ -383,7 +444,13 @@ export function GradingTab({ canManage }: GradingTabProps) {
                       <Input
                         type='number'
                         value={tier.max_percentage}
-                        onChange={(e) => handleUpdateTier(idx, 'max_percentage', Number(e.target.value))}
+                        onChange={(e) =>
+                          handleUpdateTier(
+                            idx,
+                            'max_percentage',
+                            e.target.value === '' ? '' : Number(e.target.value)
+                          )
+                        }
                         className='h-8 w-18 text-xs'
                       />
                     </td>
@@ -391,8 +458,14 @@ export function GradingTab({ canManage }: GradingTabProps) {
                       <Input
                         type='number'
                         step='0.1'
-                        value={tier.grade_point ?? 0}
-                        onChange={(e) => handleUpdateTier(idx, 'grade_point', Number(e.target.value))}
+                        value={tier.grade_point ?? ''}
+                        onChange={(e) =>
+                          handleUpdateTier(
+                            idx,
+                            'grade_point',
+                            e.target.value === '' ? '' : Number(e.target.value)
+                          )
+                        }
                         className='h-8 w-16 text-xs'
                       />
                     </td>
@@ -421,6 +494,22 @@ export function GradingTab({ canManage }: GradingTabProps) {
                 ))}
               </tbody>
             </table>
+            {canManage && (
+              <div className='flex items-center justify-end gap-2 border-t bg-gray-50/60 px-4 py-3'>
+                <Button variant='outline' size='sm' onClick={handleAddTier} className='gap-1.5 text-xs'>
+                  <Plus className='h-3.5 w-3.5' /> Add Grade Tier
+                </Button>
+                <Button
+                  size='sm'
+                  onClick={handleSaveScale}
+                  disabled={saveMutation.isPending}
+                  className='bg-emerald-600 text-xs text-white hover:bg-emerald-700'
+                >
+                  <Check className='mr-1.5 h-3.5 w-3.5' />
+                  {saveMutation.isPending ? 'Saving…' : 'Save as School Default'}
+                </Button>
+              </div>
+            )}
           </Card>
         </div>
 

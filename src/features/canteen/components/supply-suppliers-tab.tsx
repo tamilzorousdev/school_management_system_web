@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CircleOff, Pencil, Plus, Trash2, Truck } from 'lucide-react'
+import { CircleOff, Truck } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -80,15 +81,16 @@ export function SuppliersTab({
     access.stock && (
       <RowActions>
         <IconButton
-          icon={<Pencil />}
+          icon={<EditIcon />}
           aria-label={`Edit ${supplier.name}`}
           tooltip='Edit'
           onClick={() => setEditing(supplier)}
         />
         <IconButton
-          icon={<Trash2 />}
+          icon={<TrashIcon />}
           aria-label={`Delete ${supplier.name}`}
           tooltip='Delete'
+          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={() => setDeleting(supplier)}
         />
       </RowActions>
@@ -154,7 +156,7 @@ export function SuppliersTab({
         />
         {access.stock && (
           <Button size='sm' onClick={() => setEditing('new')}>
-            <Plus />
+            <PlusIcon />
             Add supplier
           </Button>
         )}
@@ -176,7 +178,7 @@ export function SuppliersTab({
             : 'Add the vendors you buy stock from.',
           action: !filtered && access.stock && (
             <Button onClick={() => setEditing('new')}>
-              <Plus />
+              <PlusIcon />
               Add supplier
             </Button>
           ),

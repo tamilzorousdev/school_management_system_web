@@ -5,13 +5,11 @@ import {
   CircleOff,
   ClipboardList,
   FileText,
-  IndianRupee,
   PackageCheck,
-  Plus,
   Truck,
 } from 'lucide-react'
+import { PlusIcon, RupeeCircleIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
-import { DatePicker } from '@/components/common/date-picker'
 import { InsightCards } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { useShortcut } from '@/components/shortcuts/shortcut-context'
@@ -179,7 +177,7 @@ export function PurchasesTab({
             key: 'month',
             label: 'This month',
             value: money(data?.month_total ?? 0),
-            icon: IndianRupee,
+            icon: RupeeCircleIcon,
             tone: 'primary',
             hint: `${data?.open_orders ?? 0} open orders`,
           },
@@ -222,29 +220,9 @@ export function PurchasesTab({
             value={stringId(search.supplier_id)}
             onChange={(value) => onChange({ supplier_id: value ? Number(value) : undefined })}
           />
-          <DatePicker
-            id='purchase-from'
-            size='sm'
-            value={search.from ?? ''}
-            max={search.to}
-            placeholder='From'
-            clearable
-            className='w-36'
-            onChange={(value: string) => onChange({ from: value || undefined })}
-          />
-          <DatePicker
-            id='purchase-to'
-            size='sm'
-            value={search.to ?? ''}
-            min={search.from}
-            placeholder='To'
-            clearable
-            className='w-36'
-            onChange={(value: string) => onChange({ to: value || undefined })}
-          />
           {access.stock && (
             <Button size='sm' onClick={() => setCreating(true)}>
-              <Plus />
+              <PlusIcon />
               New order
             </Button>
           )}
@@ -267,7 +245,7 @@ export function PurchasesTab({
               : 'Order stock from a supplier and receive it here.',
             action: !filtered && access.stock && (
               <Button onClick={() => setCreating(true)}>
-                <Plus />
+                <PlusIcon />
                 New order
               </Button>
             ),

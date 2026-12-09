@@ -3,14 +3,13 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   CircleOff,
   CreditCard,
-  Eye,
   GraduationCap,
-  Plus,
   ShieldAlert,
   UserRoundCheck,
   UsersRound,
   Wallet,
 } from 'lucide-react'
+import { EyeIcon, PlusIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -184,7 +183,7 @@ export function CanteenDinersPage() {
             setViewingId(diner.id)
           }}
         >
-          <Eye />
+          <EyeIcon />
         </Button>
       ),
     },
@@ -196,7 +195,7 @@ export function CanteenDinersPage() {
 
   const enrolButton = canManage && (
     <Button variant='primary' size='md' onClick={() => setEnrolling(true)}>
-      <Plus className='size-4 stroke-[1.75]' />
+      <PlusIcon className='size-4' />
       Enrol diner
     </Button>
   )

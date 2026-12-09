@@ -1,6 +1,6 @@
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { DatePicker } from '@/components/common/date-picker'
@@ -262,9 +262,10 @@ function PurchaseForm({ onSubmit }: { onSubmit: (values: FormValues) => Promise<
                 </FormField>
                 <div className='flex justify-end sm:pt-[22px]'>
                   <IconButton
-                    icon={<Trash2 />}
+                    icon={<TrashIcon />}
                     aria-label='Remove item'
                     tooltip='Remove'
+                    className='text-destructive hover:bg-destructive/10 hover:text-destructive'
                     disabled={fields.fields.length === 1}
                     onClick={() => fields.remove(index)}
                   />
@@ -285,7 +286,7 @@ function PurchaseForm({ onSubmit }: { onSubmit: (values: FormValues) => Promise<
             size='sm'
             onClick={() => fields.append(emptyLine())}
           >
-            <Plus />
+            <PlusIcon />
             Add item
           </Button>
           <span className='tabular text-sm font-bold'>Total {money(total)}</span>

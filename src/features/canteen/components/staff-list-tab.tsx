@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import {
   CircleOff,
-  Pencil,
-  Plus,
-  Trash2,
   UserRoundCheck,
   UserRoundMinus,
   UsersRound,
   UserX,
 } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -138,19 +136,20 @@ export function StaffListTab({
             openEdit(staff)
           }}
         >
-          <Pencil />
+          <EditIcon />
         </Button>
         <Button
           size='icon-sm'
           variant='outline'
           aria-label={`Remove ${staff.name}`}
           title='Remove'
+          className='text-destructive hover:bg-destructive/10 hover:text-destructive'
           onClick={(event) => {
             event.stopPropagation()
             setDeleting(staff)
           }}
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </div>
     )
@@ -241,7 +240,7 @@ export function StaffListTab({
           />
           {canManage && (
             <Button onClick={openCreate}>
-              <Plus />
+              <PlusIcon />
               Add staff
             </Button>
           )}
@@ -266,7 +265,7 @@ export function StaffListTab({
             action:
               !filtered && canManage ? (
                 <Button onClick={openCreate}>
-                  <Plus />
+                  <PlusIcon />
                   Add staff
                 </Button>
               ) : undefined,

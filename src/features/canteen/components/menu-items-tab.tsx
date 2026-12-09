@@ -4,13 +4,11 @@ import {
   CircleOff,
   CookingPot,
   Leaf,
-  Pencil,
-  Plus,
   Soup,
-  Trash2,
   UtensilsCrossed,
   Drumstick,
 } from 'lucide-react'
+import { EditIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -216,19 +214,20 @@ export function MenuItemsTab({
               openEdit(row)
             }}
           >
-            <Pencil />
+            <EditIcon />
           </Button>
           <Button
             size='icon-sm'
             variant='outline'
             aria-label={`Delete ${row.name}`}
             title='Delete item'
+            className='text-destructive hover:bg-destructive/10 hover:text-destructive'
             onClick={(event) => {
               event.stopPropagation()
               setDeleting(row)
             }}
           >
-            <Trash2 />
+            <TrashIcon />
           </Button>
         </>
       )}
@@ -322,7 +321,7 @@ export function MenuItemsTab({
           />
           {canManage && (
             <Button variant='primary' className='sm:ml-auto' onClick={openCreate}>
-              <Plus />
+              <PlusIcon />
               Add item
             </Button>
           )}
@@ -345,7 +344,7 @@ export function MenuItemsTab({
               : 'Add a category, then add the food items you serve.',
             action: !filtered && canManage && (
               <Button variant='primary' onClick={openCreate}>
-                <Plus />
+                <PlusIcon />
                 Add item
               </Button>
             ),

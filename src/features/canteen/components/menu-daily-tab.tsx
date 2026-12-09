@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, ClipboardCopy, Lock, Pencil, SquarePen } from 'lucide-react'
+import { ClipboardCopy, Lock, SquarePen } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, EditIcon } from '@/components/common/icon'
 import { DatePicker } from '@/components/common/date-picker'
 import { EmptyState, ErrorState } from '@/components/common/display'
 import { SegmentedControl } from '@/components/common/segmented-control'
@@ -109,7 +110,7 @@ export function MenuDailyTab({
             aria-label='Previous day'
             onClick={() => goto(addDays(date, -1))}
           >
-            <ChevronLeft />
+            <ChevronLeftIcon />
           </Button>
           <DatePicker
             id='daily-date'
@@ -124,7 +125,7 @@ export function MenuDailyTab({
             aria-label='Next day'
             onClick={() => goto(addDays(date, 1))}
           >
-            <ChevronRight />
+            <ChevronRightIcon />
           </Button>
           {date !== today && (
             <Button variant='ghost' size='sm' onClick={() => goto(today)}>
@@ -138,7 +139,7 @@ export function MenuDailyTab({
                 Copy from another day
               </Button>
               <Button variant='primary' disabled={past} onClick={() => setEditOpen(true)}>
-                <Pencil />
+                <EditIcon />
                 Edit menu
               </Button>
             </div>
@@ -177,7 +178,7 @@ export function MenuDailyTab({
               canManage &&
               !past && (
                 <Button variant='primary' onClick={() => setEditOpen(true)}>
-                  <Pencil />
+                  <EditIcon />
                   Plan this menu
                 </Button>
               )
