@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { useStaffList } from '@/features/staff/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
+import { openFile } from '@/lib/files'
 import {
   useAssignInvigilator,
   useAutoAllocateSeats,
@@ -64,8 +65,18 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
   const invigilators = invigilatorsQuery.data ?? []
 
   // Staff query for teacher list in invigilator duty assignment
-  const staffQuery = useStaffList({ page: 1, limit: 100 })
-  const staffMembers = (staffQuery.data?.items ?? []).filter((s) => s.user_id)
+  const staffQuery = useStaffList({
+    page: 1,
+    limit: 100,
+    staff_type: 'teaching',
+    status: 'active',
+  })
+  const staffMembers = (staffQuery.data?.items ?? []).filter(
+    (s) =>
+      s.user_id &&
+      s.staff_type === 'teaching' &&
+      !s.roles.some((r) => r.code === 'DRIVER' || r.code === 'ATTENDANT')
+  )
 
   // Mutations
   const createHallMutation = useCreateExamHall()
@@ -275,19 +286,29 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
     }
   }
 
-  const handleDownloadDoorChart = (hallId?: number) => {
+  const handleDownloadDoorChart = async (hallId?: number) => {
     if (!activeExamId) return
     const targetHallId = hallId ?? (halls.length ? halls[0].id : 0)
     if (!targetHallId) {
       alerts.error('No hall available for door chart')
       return
     }
-    window.open(`/api/v1/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart?download=true`, '_blank')
+    try {
+      await openFile(`/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart`, {
+        download: true,
+      })
+    } catch (err) {
+      alerts.error(toApiError(err).message)
+    }
   }
 
-  const handleDownloadHallTickets = () => {
+  const handleDownloadHallTickets = async () => {
     if (!activeExamId) return
-    window.open(`/api/v1/admin/exams/${activeExamId}/hall-tickets?download=true`, '_blank')
+    try {
+      await openFile(`/admin/exams/${activeExamId}/hall-tickets`, { download: true })
+    } catch (err) {
+      alerts.error(toApiError(err).message)
+    }
   }
 
   return (
@@ -339,7 +360,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                 <Button
                   variant='outline'
                   size='sm'
-                  onClick={() => handleDownloadDoorChart(selectedHallFilter)}
+                  onClick={() => void handleDownloadDoorChart(selectedHallFilter)}
                   disabled={!activeExamId || !seating.length}
                 >
                   <FileText className='mr-1.5 h-4 w-4' />
@@ -348,7 +369,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
                 <Button
                   size='sm'
-                  onClick={handleDownloadHallTickets}
+                  onClick={() => void handleDownloadHallTickets()}
                   disabled={!activeExamId || !seating.length}
                   className='bg-emerald-600 text-white hover:bg-emerald-700'
                 >
