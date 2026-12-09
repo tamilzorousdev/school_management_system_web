@@ -99,6 +99,7 @@ export function AttendancePage() {
         <LeaveTab
           search={search}
           canDecideStaff={canApprove}
+          canDecideStudent={canApprove || canManage}
           onSearchChange={(patch) => setSearch({ page: 1, ...patch })}
         />
       )}

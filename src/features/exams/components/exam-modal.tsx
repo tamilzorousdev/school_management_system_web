@@ -215,12 +215,18 @@ function ExamForm({
     return next
   }
 
+  const savedMarks = new Map(
+    (initialDetail?.class_details ?? []).flatMap((cd) =>
+      cd.subjects.map((sub) => [`${cd.id}-${sub.subject_id}`, sub] as const)
+    )
+  )
+
   const allSubjects = displayedClasses.flatMap((c) =>
     c.subjects.map((s) => ({
       class_id: c.id,
       subject_id: s.subject_id,
-      max_marks: 100,
-      pass_marks: 35,
+      max_marks: savedMarks.get(`${c.id}-${s.subject_id}`)?.max_marks ?? 100,
+      pass_marks: savedMarks.get(`${c.id}-${s.subject_id}`)?.pass_marks ?? 35,
       exam_date: subjectDates[`${c.id}-${s.subject_id}`] || null,
     }))
   )
