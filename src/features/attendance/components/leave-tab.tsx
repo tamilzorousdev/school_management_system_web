@@ -61,10 +61,31 @@ const STAFF_STATUS_OPTIONS = [
   ...optionsOf(STAFF_LEAVE_STATUS),
 ]
 
-const STUDENT_STATUS_OPTIONS = [
-  { value: 'pending', label: 'Waiting for approval' },
-  ...optionsOf(STUDENT_LEAVE_STATUS),
-]
+const STUDENT_STATUS_OPTIONS = optionsOf(STUDENT_LEAVE_STATUS).map((option) =>
+  option.value === 'pending' ? { ...option, label: 'Waiting for approval' } : option
+)
+
+async function approveMany(
+  ids: number[],
+  approveOne: (id: number) => Promise<unknown>,
+  kind: LeaveKind
+) {
+  let approved = 0
+  for (const id of ids) {
+    const ok = await approveOne(id).then(
+      () => true,
+      () => false
+    )
+    if (ok) approved += 1
+  }
+  const failed = ids.length - approved
+  if (approved)
+    alerts.success(`Approved ${approved} ${kind} leave ${approved === 1 ? 'request' : 'requests'}`)
+  if (failed)
+    alerts.error(
+      `${failed} ${failed === 1 ? 'request was' : 'requests were'} not approved because ${failed === 1 ? 'it was' : 'they were'} already decided`
+    )
+}
 
 const statusOf = (search: AttendanceSearch, kind: LeaveKind) =>
   search.status ?? DEFAULT_STATUS[kind]
@@ -294,7 +315,7 @@ function StaffLeaves({ search, filtered, canDecide, onSearchChange, onReject }: 
   )
 
   const items = leaves.data?.items ?? []
-  const pageIds = items.map((l) => l.id)
+  const pageIds = items.filter(pending).map((l) => l.id)
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
   const isIndeterminate = !allOnPage && pageIds.some((id) => selected.has(id))
   const toggle = (id: number) =>
@@ -330,6 +351,7 @@ function StaffLeaves({ search, filtered, canDecide, onSearchChange, onReject }: 
               <TableCheckbox
                 ariaLabel={`Select ${leave.staff.name}`}
                 checked={selected.has(leave.id)}
+                disabled={!pending(leave)}
                 onChange={() => toggle(leave.id)}
               />
             ),
@@ -384,7 +406,9 @@ function StaffLeaves({ search, filtered, canDecide, onSearchChange, onReject }: 
       ),
     },
     { key: 'stage', header: 'Stage', cell: stage },
-    ...(canDecide ? [{ key: 'actions', header: 'Actions', align: 'right' as const, cell: actions }] : []),
+    ...(canDecide
+      ? [{ key: 'actions', header: 'Actions', align: 'right' as const, cell: actions }]
+      : []),
   ]
 
   return (
@@ -406,14 +430,11 @@ function StaffLeaves({ search, filtered, canDecide, onSearchChange, onReject }: 
             label: 'Approve selected',
             icon: <Check className='size-3.5' />,
             onClick: async () => {
-              for (const id of selected) {
-                try {
-                  await approve.mutateAsync({ id, input: { status: 'approved' } })
-                } catch {
-                  // continue
-                }
-              }
-              alerts.success(`Approved ${selected.size} staff leave requests`)
+              await approveMany(
+                [...selected],
+                (id) => approve.mutateAsync({ id, input: { status: 'approved' } }),
+                'staff'
+              )
               setSelected(new Set())
             },
             variant: 'primary',
@@ -532,7 +553,7 @@ function StudentLeaves({ search, filtered, canDecide, onSearchChange, onReject }
   )
 
   const items = leaves.data?.items ?? []
-  const pageIds = items.map((l) => l.id)
+  const pageIds = items.filter(pending).map((l) => l.id)
   const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
   const isIndeterminate = !allOnPage && pageIds.some((id) => selected.has(id))
   const toggle = (id: number) =>
@@ -568,6 +589,7 @@ function StudentLeaves({ search, filtered, canDecide, onSearchChange, onReject }
               <TableCheckbox
                 ariaLabel={`Select ${leave.student.name}`}
                 checked={selected.has(leave.id)}
+                disabled={!pending(leave)}
                 onChange={() => toggle(leave.id)}
               />
             ),
@@ -613,7 +635,9 @@ function StudentLeaves({ search, filtered, canDecide, onSearchChange, onReject }
       ),
     },
     { key: 'stage', header: 'Stage', cell: stage },
-    ...(canDecide ? [{ key: 'actions', header: 'Actions', align: 'right' as const, cell: actions }] : []),
+    ...(canDecide
+      ? [{ key: 'actions', header: 'Actions', align: 'right' as const, cell: actions }]
+      : []),
   ]
 
   return (
@@ -635,14 +659,11 @@ function StudentLeaves({ search, filtered, canDecide, onSearchChange, onReject }
             label: 'Approve selected',
             icon: <Check className='size-3.5' />,
             onClick: async () => {
-              for (const id of selected) {
-                try {
-                  await approve.mutateAsync({ id, input: { status: 'approved' } })
-                } catch {
-                  // continue
-                }
-              }
-              alerts.success(`Approved ${selected.size} student leave requests`)
+              await approveMany(
+                [...selected],
+                (id) => approve.mutateAsync({ id, input: { status: 'approved' } }),
+                'student'
+              )
               setSelected(new Set())
             },
             variant: 'primary',

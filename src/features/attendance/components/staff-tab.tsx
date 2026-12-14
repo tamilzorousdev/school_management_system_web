@@ -9,7 +9,7 @@ import {
   UserRoundX,
   UsersRound,
 } from 'lucide-react'
-import { DataTable, type Column } from '@/components/common/data-table'
+import { DataTable, type Column, type SortState } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -46,7 +46,16 @@ export function StaffTab({
   onDateChange: (date: string) => void
   onSearchChange: (patch: Partial<AttendanceSearch>) => void
 }) {
-  const board = useStaffBoard({ date, page, limit: PAGE_SIZE, search, status })
+  const [sort, setSort] = useState<SortState>({ sort: 'name', order: 'asc' })
+  const board = useStaffBoard({
+    date,
+    page,
+    limit: PAGE_SIZE,
+    search,
+    status,
+    sort: sort.sort === 'name' ? 'name' : undefined,
+    order: sort.order,
+  })
   const data = board.data
   const [correcting, setCorrecting] = useState<StaffBoardRow | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -129,7 +138,7 @@ export function StaffTab({
         size='icon-sm'
         aria-label={`Mark or correct attendance for ${row.name}`}
         title='Mark attendance'
-        className='text-slate-500 hover:text-[#127D48] hover:bg-[#EAF7F0] dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50'
+        className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
         onClick={(event) => {
           event.stopPropagation()
           setCorrecting(row)
@@ -165,7 +174,8 @@ export function StaffTab({
       : []),
     {
       key: 'name',
-      header: 'STAFF ⇅',
+      header: 'STAFF',
+      sortKey: 'name',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='truncate text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
@@ -325,6 +335,11 @@ export function StaffTab({
           loading={board.isFetching}
           error={board.isError ? board.error.message : null}
           onRetry={() => board.refetch()}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
+            onSearchChange({ staff_page: 1 })
+          }}
           pagination={
             data
               ? {

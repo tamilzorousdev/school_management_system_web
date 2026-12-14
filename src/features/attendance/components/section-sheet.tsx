@@ -347,7 +347,9 @@ function ReportView({ sectionId, sectionName }: { sectionId: number | null; sect
       header: 'Student',
       cell: (row) => (
         <span className='flex items-center gap-2'>
-          <span className='tabular w-6 text-xs text-muted-foreground'>{row.roll_no ?? '—'}</span>
+          {row.roll_no !== null && (
+            <span className='tabular w-6 text-xs text-muted-foreground'>{row.roll_no}</span>
+          )}
           <span className='font-semibold'>{row.full_name}</span>
         </span>
       ),

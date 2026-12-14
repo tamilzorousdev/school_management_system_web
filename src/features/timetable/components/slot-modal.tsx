@@ -64,6 +64,7 @@ export function SlotModal({
   const clear = useTimetableMutation(() => timetableApi.clearSlot(sectionId, target.day, periodNo))
   const busy = save.isPending || clear.isPending
   const assigned = planFor(subjectId)?.teacher
+  const chosenTeacher = teacher === ASSIGNED && subjectId && !assigned ? NONE : teacher
 
   const fail = (error: unknown) => {
     const fields = fieldErrorsOf(error)
@@ -82,9 +83,9 @@ export function SlotModal({
         day_of_week: target.day,
         period_no: periodNo,
         subject_id: subjectId,
-        ...(teacher === ASSIGNED
+        ...(chosenTeacher === ASSIGNED
           ? {}
-          : { teacher_user_id: teacher === NONE ? null : Number(teacher) }),
+          : { teacher_user_id: chosenTeacher === NONE ? null : Number(chosenTeacher) }),
         ...(room.trim() ? { room: room.trim() } : {}),
       })
       alerts.success('Period saved')
@@ -186,13 +187,18 @@ export function SlotModal({
           <Combobox
             id='slot-teacher'
             label='Teacher'
-            value={teacher}
+            value={chosenTeacher}
             placeholder='Choose teacher'
             searchPlaceholder='Search teachers'
             options={[
               {
                 value: ASSIGNED,
-                label: assigned ? `Assigned teacher (${assigned.name})` : 'Assigned teacher',
+                label: assigned
+                  ? `Assigned teacher (${assigned.name})`
+                  : subjectId
+                    ? 'Assigned teacher (none assigned)'
+                    : 'Assigned teacher',
+                disabled: Boolean(subjectId) && !assigned,
               },
               { value: NONE, label: 'No teacher' },
               ...withCurrent(

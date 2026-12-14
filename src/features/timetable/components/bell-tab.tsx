@@ -12,6 +12,7 @@ import {
   Undo2,
 } from 'lucide-react'
 import { Combobox } from '@/components/common/combobox'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
 import { Badge } from '@/components/ui/badge'
@@ -188,6 +189,7 @@ function BellEditor({
   canManage: boolean
 }) {
   const [rows, setRows] = useState<Row[]>(() => toRows(periods))
+  const [removing, setRemoving] = useState<Row | null>(null)
   const [baseline, setBaseline] = useState(() => JSON.stringify(toRows(periods).map(strip)))
   const [errors, setErrors] = useState<RowErrors>({})
   const save = useTimetableMutation((items: BellPeriodInput[]) =>
@@ -449,7 +451,7 @@ function BellEditor({
             <li
               key={row.key}
               className={cn(
-                'grid items-start gap-3 px-4 py-3 sm:px-5 md:gap-4 md:grid-cols-[3rem_minmax(0,1fr)_10rem_10rem_auto_auto]',
+                'grid items-start gap-3 px-4 py-3 sm:px-5 md:grid-cols-[3rem_minmax(0,1fr)_10rem_10rem_auto_auto] md:gap-4',
                 row.is_break && 'bg-muted/50',
                 row.is_special && 'bg-warning/5'
               )}
@@ -550,9 +552,7 @@ function BellEditor({
                     aria-label={`Remove ${row.name}`}
                     disabled={rows.length === 1}
                     className='text-destructive hover:bg-destructive/10'
-                    onClick={() =>
-                      setRows((current) => current.filter((item) => item.key !== row.key))
-                    }
+                    onClick={() => setRemoving(row)}
                   >
                     <Trash2 />
                   </Button>
@@ -581,6 +581,19 @@ function BellEditor({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title='Delete period?'
+        description={`Are you sure you want to delete ${removing?.name || 'this period'}? It is removed when you save the bell schedule.`}
+        confirmText='Delete'
+        destructive
+        onConfirm={() => {
+          const key = removing?.key
+          setRows((current) => current.filter((item) => item.key !== key))
+          setRemoving(null)
+        }}
+      />
     </Card>
   )
 }

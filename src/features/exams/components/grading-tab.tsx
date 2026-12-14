@@ -1,18 +1,24 @@
 import { useState } from 'react'
-import { Calculator, Check, CheckCircle2, FileSpreadsheet, Plus, Sliders, Sparkles } from 'lucide-react'
+import { Calculator, Check, CheckCircle2, Eye, FileSpreadsheet, Plus, Sliders, Sparkles } from 'lucide-react'
+import { ErrorState } from '@/components/common/display'
 import { TrashIcon } from '@/components/common/icon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import {
+  useActiveGradingScale,
   useGradingScales,
   useSaveGradingScale,
   useSetDefaultGradingScale,
+  type ActiveGradingScale,
+  type GradingScale,
   type GradingTier,
 } from '../api'
+import { evaluateGradeFromTiers, sortGradingTiers } from '../labels'
 
 const PRESETS: Record<string, { name: string; tiers: GradingTier[] }> = {
   CBSE: {
@@ -42,16 +48,13 @@ const PRESETS: Record<string, { name: string; tiers: GradingTier[] }> = {
     ],
   },
   STATE: {
-    name: 'State Board CCE 10-Point Scale',
+    name: 'State Board Standard Scale',
     tiers: [
-      { grade: 'A1', min_percentage: 91, max_percentage: 100, grade_point: 10.0, description: 'Outstanding (Grade Point 10)' },
-      { grade: 'A2', min_percentage: 81, max_percentage: 90, grade_point: 9.0, description: 'Excellent (Grade Point 9)' },
-      { grade: 'B1', min_percentage: 71, max_percentage: 80, grade_point: 8.0, description: 'Very Good (Grade Point 8)' },
-      { grade: 'B2', min_percentage: 61, max_percentage: 70, grade_point: 7.0, description: 'Good (Grade Point 7)' },
-      { grade: 'C1', min_percentage: 51, max_percentage: 60, grade_point: 6.0, description: 'Above Average (Grade Point 6)' },
-      { grade: 'C2', min_percentage: 41, max_percentage: 50, grade_point: 5.0, description: 'Average (Grade Point 5)' },
-      { grade: 'D', min_percentage: 35, max_percentage: 40, grade_point: 4.0, description: 'Pass (Grade Point 4)' },
-      { grade: 'E', min_percentage: 0, max_percentage: 34, grade_point: 0.0, description: 'Needs Improvement / Fail' },
+      { grade: 'A+', min_percentage: 80, max_percentage: 100, grade_point: 10.0, description: 'Distinction' },
+      { grade: 'A', min_percentage: 60, max_percentage: 79, grade_point: 8.0, description: 'First Class' },
+      { grade: 'B', min_percentage: 50, max_percentage: 59, grade_point: 6.0, description: 'Second Class' },
+      { grade: 'C', min_percentage: 35, max_percentage: 49, grade_point: 4.0, description: 'Third Class / Pass' },
+      { grade: 'Fail', min_percentage: 0, max_percentage: 34, grade_point: 0.0, description: 'Needs Improvement / Fail' },
     ],
   },
   STATE_FA_A: {
@@ -101,46 +104,150 @@ interface GradingTabProps {
   canManage: boolean
 }
 
+type BoardKey = 'CBSE' | 'STATE_60_40' | 'STATE' | 'STATE_FA_A' | 'STATE_FA_B' | 'ICSE' | 'CUSTOM'
+
+function normalizeBoard(board: string | undefined): BoardKey {
+  const upper = (board ?? '').toUpperCase()
+  if (
+    upper === 'CBSE' ||
+    upper === 'STATE_60_40' ||
+    upper === 'STATE' ||
+    upper === 'STATE_FA_A' ||
+    upper === 'STATE_FA_B' ||
+    upper === 'ICSE' ||
+    upper === 'CUSTOM'
+  ) {
+    return upper
+  }
+  return 'CUSTOM'
+}
+
+function tierSignature(tiers: GradingTier[]) {
+  return tiers.map((t) => `${t.grade}:${t.min_percentage}:${t.max_percentage}:${t.grade_point ?? ''}`).join('|')
+}
+
 export function GradingTab({ canManage }: GradingTabProps) {
   const scalesQuery = useGradingScales()
-  const scales = scalesQuery.data ?? []
+  const activeQuery = useActiveGradingScale()
+  const [inspectedId, setInspectedId] = useState<number | null>(null)
 
+  if (activeQuery.isError) {
+    return (
+      <Card>
+        <ErrorState message={activeQuery.error.message} onRetry={() => void activeQuery.refetch()} />
+      </Card>
+    )
+  }
+
+  if (activeQuery.isPending && !activeQuery.data) {
+    return (
+      <div className='space-y-4'>
+        <Skeleton className='h-24 w-full rounded-xl' />
+        <Skeleton className='h-96 w-full rounded-xl' />
+      </div>
+    )
+  }
+
+  const scales = scalesQuery.data ?? []
+  const activeScale = activeQuery.data
+  const inspectedScale = inspectedId !== null ? scales.find((s) => s.id === inspectedId) : undefined
+
+  const initialSource = inspectedScale
+    ? {
+        board: inspectedScale.board,
+        name: inspectedScale.name,
+        tiers: inspectedScale.tiers,
+        isCustom: true,
+        isDefault: inspectedScale.is_default,
+      }
+    : activeScale
+      ? {
+          board: activeScale.board,
+          name: activeScale.name,
+          tiers: activeScale.tiers,
+          isCustom: activeScale.source === 'custom',
+          isDefault: true,
+        }
+      : {
+          board: 'CBSE',
+          name: PRESETS.CBSE.name,
+          tiers: PRESETS.CBSE.tiers,
+          isCustom: false,
+          isDefault: true,
+        }
+
+  const editorKey = inspectedScale
+    ? `saved-${inspectedScale.id}-${tierSignature(inspectedScale.tiers)}`
+    : activeScale
+      ? `active-${activeScale.source}-${activeScale.scale_id ?? activeScale.board}-${tierSignature(activeScale.tiers)}`
+      : 'fallback'
+
+  return (
+    <GradingScaleEditor
+      key={editorKey}
+      canManage={canManage}
+      scales={scales}
+      activeScale={activeScale}
+      initialSource={initialSource}
+      onInspectScale={(id) => setInspectedId(id)}
+      onResetToActive={() => setInspectedId(null)}
+    />
+  )
+}
+
+function GradingScaleEditor({
+  canManage,
+  scales,
+  activeScale,
+  initialSource,
+  onInspectScale,
+  onResetToActive,
+}: {
+  canManage: boolean
+  scales: GradingScale[]
+  activeScale?: ActiveGradingScale
+  initialSource: {
+    board: string
+    name: string
+    tiers: GradingTier[]
+    isCustom: boolean
+    isDefault: boolean
+  }
+  onInspectScale: (id: number) => void
+  onResetToActive: () => void
+}) {
   const saveMutation = useSaveGradingScale()
   const setDefaultMutation = useSetDefaultGradingScale()
 
-  const [selectedBoard, setSelectedBoard] = useState<'CBSE' | 'STATE_60_40' | 'STATE' | 'STATE_FA_A' | 'STATE_FA_B' | 'ICSE' | 'CUSTOM'>('STATE_60_40')
-  const [scaleName, setScaleName] = useState(PRESETS.STATE_60_40.name)
-  const [tiers, setTiers] = useState<EditableTier[]>(PRESETS.STATE_60_40.tiers)
+  const [selectedBoard, setSelectedBoard] = useState<BoardKey>(normalizeBoard(initialSource.board))
+  const [scaleName, setScaleName] = useState(initialSource.name)
+  const [tiers, setTiers] = useState<EditableTier[]>(() =>
+    sortGradingTiers(
+      initialSource.tiers.map((t) => ({
+        grade: t.grade,
+        min_percentage: t.min_percentage,
+        max_percentage: t.max_percentage,
+        grade_point: t.grade_point ?? '',
+        description: t.description ?? '',
+      }))
+    )
+  )
 
-  // Standard Percentage Tester
   const [testPercent, setTestPercent] = useState<number>(78)
-  const evaluatedGrade = tiers.find(
-    (t) =>
-      t.min_percentage !== '' &&
-      t.max_percentage !== '' &&
-      testPercent >= t.min_percentage &&
-      testPercent <= t.max_percentage
-  )
+  const evaluatedGrade = evaluateGradeFromTiers(testPercent, tiers)
 
-  // State Board 60:40 CCE Live Formula Calculator
-  const [writtenMarks, setWrittenMarks] = useState<number>(80) // out of 100
-  const [faaMarks, setFaaMarks] = useState<number>(18) // out of 20
-  const [fabMarks, setFabMarks] = useState<number>(17) // out of 20
+  const [writtenMarks, setWrittenMarks] = useState<number>(80)
+  const [faaMarks, setFaaMarks] = useState<number>(18)
+  const [fabMarks, setFabMarks] = useState<number>(17)
 
-  const scaledWritten = Math.round(((writtenMarks / 100) * 60) * 10) / 10
+  const scaledWritten = Math.round((writtenMarks / 100) * 60 * 10) / 10
   const finalCceTotal = Math.min(100, Math.round((scaledWritten + faaMarks + fabMarks) * 10) / 10)
-  const evaluatedCceGrade = tiers.find(
-    (t) =>
-      t.min_percentage !== '' &&
-      t.max_percentage !== '' &&
-      Math.round(finalCceTotal) >= t.min_percentage &&
-      Math.round(finalCceTotal) <= t.max_percentage
-  )
+  const evaluatedCceGrade = evaluateGradeFromTiers(finalCceTotal, tiers)
 
   const handleSelectPreset = (board: 'CBSE' | 'STATE_60_40' | 'STATE' | 'STATE_FA_A' | 'STATE_FA_B' | 'ICSE') => {
     setSelectedBoard(board)
     setScaleName(PRESETS[board].name)
-    setTiers([...PRESETS[board].tiers])
+    setTiers(sortGradingTiers([...PRESETS[board].tiers]))
   }
 
   const handleUpdateTier = (idx: number, field: keyof EditableTier, value: string | number) => {
@@ -187,22 +294,35 @@ export function GradingTab({ canManage }: GradingTabProps) {
       alerts.error('Check each grade row: grade name is required and Min % must be ≤ Max % (0–100)')
       return
     }
+    const minSet = new Set<number>()
+    for (const tier of tiers) {
+      const minVal = Number(tier.min_percentage)
+      if (minSet.has(minVal)) {
+        alerts.error(`Two grade tiers cannot share the same Min % (${minVal}%)`)
+        return
+      }
+      minSet.add(minVal)
+    }
+    const sortedTiers = sortGradingTiers(
+      tiers.map((t) => ({
+        grade: t.grade.trim(),
+        min_percentage: Number(t.min_percentage),
+        max_percentage: Number(t.max_percentage),
+        grade_point:
+          t.grade_point === '' || t.grade_point === undefined || Number.isNaN(Number(t.grade_point))
+            ? 0
+            : Number(t.grade_point),
+        description: t.description?.trim() ?? '',
+      }))
+    )
     try {
       await saveMutation.mutateAsync({
         board: selectedBoard,
         name: trimmedName,
         is_default: true,
-        tiers: tiers.map((t) => ({
-          grade: t.grade.trim(),
-          min_percentage: Number(t.min_percentage),
-          max_percentage: Number(t.max_percentage),
-          grade_point:
-            t.grade_point === '' || t.grade_point === undefined || Number.isNaN(Number(t.grade_point))
-              ? 0
-              : Number(t.grade_point),
-          description: t.description?.trim() ?? '',
-        })),
+        tiers: sortedTiers,
       })
+      onResetToActive()
       alerts.success('Grading scale saved successfully')
     } catch (err) {
       alerts.error(toApiError(err).message)
@@ -264,10 +384,10 @@ export function GradingTab({ canManage }: GradingTabProps) {
             }`}
           >
             <div className='flex items-center justify-between'>
-              <h4 className='font-semibold text-gray-900 text-xs sm:text-sm'>State CCE (10-Pt)</h4>
+              <h4 className='font-semibold text-gray-900 text-xs sm:text-sm'>State Board Standard</h4>
               {selectedBoard === 'STATE' && <CheckCircle2 className='h-4 w-4 text-emerald-600' />}
             </div>
-            <p className='mt-1 text-[11px] text-gray-500'>A1 (91+) down to E (Fail) - 10 Point Scale</p>
+            <p className='mt-1 text-[11px] text-gray-500'>A+ (80+) down to Fail (&lt; 35) - Built-in State</p>
           </Card>
 
           <Card
@@ -377,7 +497,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
         <div className='lg:col-span-2 space-y-4'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
-            <div className='flex items-center gap-3'>
+            <div className='flex flex-wrap items-center gap-2'>
               <Input
                 value={scaleName}
                 onChange={(e) => setScaleName(e.target.value)}
@@ -385,6 +505,15 @@ export function GradingTab({ canManage }: GradingTabProps) {
                 placeholder='Scale Name'
               />
               <Badge tone='neutral'>{selectedBoard}</Badge>
+              {activeScale && (
+                <Badge tone={initialSource.isDefault ? 'success' : 'warning'}>
+                  {initialSource.isCustom
+                    ? initialSource.isDefault
+                      ? 'Active School Default'
+                      : 'Saved Custom Scale'
+                    : `Built-in ${activeScale.board} Scale`}
+                </Badge>
+              )}
             </div>
 
             {canManage && (
@@ -494,6 +623,10 @@ export function GradingTab({ canManage }: GradingTabProps) {
                 ))}
               </tbody>
             </table>
+            <p className='border-t bg-muted/20 px-4 py-2 text-[11px] text-muted-foreground'>
+              Student results and report cards apply the highest tier whose Min % is ≤ student percentage
+              (e.g. 90.4% maps to ≥ 81% when the next tier starts at 91%). Saving sorts tiers highest-to-lowest automatically.
+            </p>
             {canManage && (
               <div className='flex items-center justify-end gap-2 border-t bg-gray-50/60 px-4 py-3'>
                 <Button variant='outline' size='sm' onClick={handleAddTier} className='gap-1.5 text-xs'>
@@ -604,6 +737,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
               <div className='flex items-center gap-1.5'>
                 <Input
                   type='number'
+                  step='0.1'
                   min={0}
                   max={100}
                   value={testPercent}
@@ -624,36 +758,49 @@ export function GradingTab({ canManage }: GradingTabProps) {
             <h4 className='font-semibold text-sm text-gray-900'>Saved School Grading Scales</h4>
             {scales.length === 0 ? (
               <p className='text-xs text-gray-500'>
-                No custom scales saved yet. The system is applying the default State Board 60:40 CCE scale.
+                {activeScale
+                  ? `No custom scales saved yet. Currently applying the built-in ${activeScale.name} (${activeScale.board}).`
+                  : 'No custom scales saved yet. Currently applying the school board scale.'}
               </p>
             ) : (
               <div className='space-y-2'>
                 {scales.map((s) => (
                   <div
                     key={s.id}
-                    className='flex items-center justify-between p-2.5 rounded border hover:bg-gray-50 text-xs'
+                    className='flex items-center justify-between gap-2 p-2.5 rounded border hover:bg-gray-50 text-xs'
                   >
-                    <div>
-                      <p className='font-medium text-gray-900'>{s.name}</p>
+                    <div className='min-w-0'>
+                      <p className='truncate font-medium text-gray-900'>{s.name}</p>
                       <p className='text-[10px] text-gray-500'>{s.board} • {s.tiers.length} tiers</p>
                     </div>
-                    {s.is_default ? (
-                      <Badge tone='success'>Default</Badge>
-                    ) : (
-                      canManage && (
-                        <Button
-                          variant='ghost'
-                          size='sm'
-                          className='h-6 text-[10px]'
-                          onClick={async () => {
-                            await setDefaultMutation.mutateAsync(s.id)
-                            alerts.success(`Set ${s.name} as default`)
-                          }}
-                        >
-                          Set Default
-                        </Button>
-                      )
-                    )}
+                    <div className='flex shrink-0 items-center gap-1'>
+                      <Button
+                        variant='ghost'
+                        size='sm'
+                        className='h-6 px-2 text-[10px]'
+                        onClick={() => onInspectScale(s.id)}
+                      >
+                        <Eye className='mr-1 h-3 w-3' /> Load
+                      </Button>
+                      {s.is_default ? (
+                        <Badge tone='success'>Default</Badge>
+                      ) : (
+                        canManage && (
+                          <Button
+                            variant='ghost'
+                            size='sm'
+                            className='h-6 text-[10px]'
+                            onClick={async () => {
+                              await setDefaultMutation.mutateAsync(s.id)
+                              onResetToActive()
+                              alerts.success(`Set ${s.name} as default`)
+                            }}
+                          >
+                            Set Default
+                          </Button>
+                        )
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

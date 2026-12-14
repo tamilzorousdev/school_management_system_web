@@ -308,6 +308,14 @@ export interface GradingScale {
   created_at: string
 }
 
+export interface ActiveGradingScale {
+  source: 'custom' | 'board'
+  scale_id: number | null
+  board: string
+  name: string
+  tiers: GradingTier[]
+}
+
 export interface SaveGradingScaleInput {
   board: string
   name: string
@@ -340,6 +348,7 @@ export const examKeys = {
   seating: (examId: number, hallId?: number) => [...examKeys.all, 'seating', examId, hallId] as const,
   invigilators: (examId: number) => [...examKeys.all, 'invigilators', examId] as const,
   gradingScales: () => [...examKeys.all, 'grading-scales'] as const,
+  activeGradingScale: () => [...examKeys.all, 'grading-scales', 'active'] as const,
 }
 
 export const examsApi = {
@@ -387,6 +396,7 @@ export const examsApi = {
     api.delete<null>(`/admin/exams/${examId}/invigilators/${invigilatorId}`),
   // Grading scales
   listGradingScales: () => api.get<GradingScale[]>('/admin/exams/grading-scales'),
+  activeGradingScale: () => api.get<ActiveGradingScale>('/admin/exams/grading-scales/active'),
   saveGradingScale: (input: SaveGradingScaleInput) =>
     api.post<GradingScale>('/admin/exams/grading-scales', input),
   setDefaultGradingScale: (scaleId: number) =>
@@ -570,11 +580,18 @@ export function useGradingScales() {
   })
 }
 
+export function useActiveGradingScale() {
+  return useQuery({
+    queryKey: examKeys.activeGradingScale(),
+    queryFn: () => examsApi.activeGradingScale(),
+  })
+}
+
 export function useSaveGradingScale() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (input: SaveGradingScaleInput) => examsApi.saveGradingScale(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.gradingScales() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.all }),
   })
 }
 
@@ -582,7 +599,7 @@ export function useSetDefaultGradingScale() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (scaleId: number) => examsApi.setDefaultGradingScale(scaleId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.gradingScales() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.all }),
   })
 }
 
@@ -590,6 +607,6 @@ export function useDeleteGradingScale() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (scaleId: number) => examsApi.deleteGradingScale(scaleId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.gradingScales() }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: examKeys.all }),
   })
 }

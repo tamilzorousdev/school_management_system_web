@@ -14,10 +14,48 @@ export const RESULT_STATUS: Record<ResultStatus, { label: string; tone: BadgeTon
 
 export function gradeTone(grade: string | null): BadgeTone {
   if (!grade) return 'neutral'
-  if (grade.startsWith('A')) return 'success'
-  if (grade.startsWith('B')) return 'info'
-  if (grade.startsWith('C')) return 'warning'
-  return 'danger'
+  const normalized = grade.trim().toUpperCase()
+  if (normalized.startsWith('A') || normalized === 'O' || normalized === '1' || normalized === '2') {
+    return 'success'
+  }
+  if (normalized.startsWith('B') || normalized === '3' || normalized === '4') return 'info'
+  if (
+    normalized.startsWith('C') ||
+    normalized === 'D' ||
+    normalized === '5' ||
+    normalized === '6' ||
+    normalized === '7'
+  ) {
+    return 'warning'
+  }
+  if (normalized === 'E' || normalized.startsWith('F') || normalized === '8') return 'danger'
+  return 'neutral'
+}
+
+export function sortGradingTiers<
+  T extends { min_percentage: number | ''; max_percentage: number | '' },
+>(tiers: T[]): T[] {
+  return [...tiers].sort((a, b) => {
+    const minDiff = (Number(b.min_percentage) || 0) - (Number(a.min_percentage) || 0)
+    if (minDiff !== 0) return minDiff
+    return (Number(b.max_percentage) || 0) - (Number(a.max_percentage) || 0)
+  })
+}
+
+export function evaluateGradeFromTiers<
+  T extends { grade: string; min_percentage: number | ''; max_percentage: number | '' },
+>(percent: number, tiers: T[]): T | undefined {
+  const valid = sortGradingTiers(
+    tiers.filter(
+      (t) =>
+        t.grade.trim() &&
+        t.min_percentage !== '' &&
+        t.max_percentage !== '' &&
+        !Number.isNaN(Number(t.min_percentage))
+    )
+  )
+  if (!valid.length) return undefined
+  return valid.find((t) => percent >= Number(t.min_percentage)) ?? valid[valid.length - 1]
 }
 
 export const percentText = (value: number | null) => (value === null ? '—' : `${value}%`)

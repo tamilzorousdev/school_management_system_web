@@ -3,7 +3,7 @@ import { CalendarCheck, Fingerprint, Inbox, ListChecks, UsersRound } from 'lucid
 import { Page, PageHeader } from '@/components/common/page'
 import { PageTabs } from '@/components/common/page-tabs'
 import { can, useMe } from '@/features/auth/api'
-import { useMissedPunchInsights, useStaffLeaves } from '../api'
+import { useMissedPunchInsights, useStaffLeaves, useStudentLeaves } from '../api'
 import { LeaveTab } from '../components/leave-tab'
 import { LeaveTypesTab } from '../components/leave-types-tab'
 import { MissedPunchTab } from '../components/missed-punch-tab'
@@ -23,6 +23,8 @@ export function AttendancePage() {
   const canEditLeaveTypes = can(me, 'schools.manage')
   const date = search.date ?? today()
   const staffWaiting = useStaffLeaves({ page: 1, limit: 1, status: 'waiting' })
+  const studentWaiting = useStudentLeaves({ page: 1, limit: 1, status: 'pending' })
+  const leaveWaiting = (staffWaiting.data?.total ?? 0) + (studentWaiting.data?.total ?? 0)
   const missedPunches = useMissedPunchInsights()
 
   const setSearch = (patch: Partial<AttendanceSearch>) =>
@@ -50,7 +52,7 @@ export function AttendancePage() {
             value: 'leave',
             label: 'Leave requests',
             icon: Inbox,
-            count: staffWaiting.data?.total || undefined,
+            count: leaveWaiting || undefined,
           },
           {
             value: 'missed_punches',

@@ -6,7 +6,6 @@ import { ListChecks, PenLine, Plus } from 'lucide-react'
 import { AppModal } from '@/components/common/app-modal'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FormField } from '@/components/common/form-field'
-import { ListToolbar } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -64,7 +63,7 @@ export function LeaveTypesTab({ canManage }: { canManage: boolean }) {
         size='icon-sm'
         aria-label={`Edit ${type.name}`}
         title='Edit'
-        className='text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800'
+        className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
         onClick={(event) => {
           event.stopPropagation()
           setEditing({ type })
@@ -114,12 +113,16 @@ export function LeaveTypesTab({ canManage }: { canManage: boolean }) {
           Leave types staff can apply for in the Staff app, with the days allowed each academic
           year. Turning one off hides it from new requests; past requests keep it.
         </p>
-        {newButton}
+        <div className='flex items-center gap-3'>
+          {types.data && (
+            <span className='tabular text-xs text-muted-foreground'>
+              {types.data.length} leave types
+            </span>
+          )}
+          {newButton}
+        </div>
       </div>
       <Card className='overflow-hidden'>
-        <ListToolbar summary={types.data ? `${types.data.length} leave types` : ''}>
-          {null}
-        </ListToolbar>
         <DataTable
           rows={types.data ?? []}
           columns={columns}
@@ -252,7 +255,7 @@ function LeaveTypeFormModal({
       description='Staff see the code and name when they apply for leave in the Staff app.'
       formId={FORM_ID}
       showSubmitShortcut={false}
-      submitText={type ? 'Save changes' : 'Add leave type'}
+      submitText={type ? 'Update' : 'Add leave type'}
       loading={save.isPending}
     >
       <form id={FORM_ID} noValidate className='grid gap-3 sm:grid-cols-2' onSubmit={onSubmit}>

@@ -14,7 +14,7 @@ import {
   UserRoundX,
   UsersRound,
 } from 'lucide-react'
-import { DataTable, type Column } from '@/components/common/data-table'
+import { DataTable, type Column, type SortState } from '@/components/common/data-table'
 import { SegmentedControl } from '@/components/common/segmented-control'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Button } from '@/components/ui/button'
@@ -28,6 +28,7 @@ import {
   slotText,
   useAttendanceBoard,
   type AttendanceSlot,
+  type BoardAbsentStudent,
   type BoardSection,
 } from '../api'
 import { dayOffText, percentLabel, studentsText } from '../labels'
@@ -54,6 +55,15 @@ const SESSION_OPTIONS = [
 ]
 
 const halfOf = (period: number) => (period < 5 ? 'morning' : 'afternoon')
+
+const absentSummary = (students?: BoardAbsentStudent[]) => {
+  if (!students?.length) return null
+  const names = students
+    .slice(0, 2)
+    .map((s) => s.full_name)
+    .join(', ')
+  return `Absent: ${names}${students.length > 2 ? ` +${students.length - 2} more` : ''}`
+}
 
 export function StudentsTab({
   date,
@@ -96,6 +106,11 @@ export function StudentsTab({
   const onDuty = data?.on_duty ?? []
   const odEvents = [...new Set(onDuty.map((student) => student.title))]
   const allRows = data?.sections ?? []
+  const odCount = Math.max(
+    summary?.od ?? 0,
+    onDuty.length,
+    allRows.reduce((sum, row) => sum + (row.od ?? 0), 0)
+  )
   const rows = allRows.filter((row) =>
     filter === 'missed'
       ? row.missed
@@ -107,6 +122,7 @@ export function StudentsTab({
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [selectedDate, setSelectedDate] = useState(`${date}-${session}`)
   const [bulk, setBulk] = useState<number[] | 'not_marked' | null>(null)
+  const [sort, setSort] = useState<SortState>({ order: 'asc' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -117,20 +133,27 @@ export function StudentsTab({
     setPage(1)
   }
 
-  const totalSections = rows.length
+  const sortedRows = useMemo(() => {
+    if (sort.sort !== 'name') return rows
+    const dir = sort.order === 'desc' ? -1 : 1
+    return [...rows].sort(
+      (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }) * dir
+    )
+  }, [rows, sort])
+
+  const totalSections = sortedRows.length
   const maxPage = Math.max(1, Math.ceil(totalSections / pageSize))
   const currentPage = Math.min(page, maxPage)
   const paginatedRows = useMemo(
-    () => rows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [rows, currentPage, pageSize]
+    () => sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [sortedRows, currentPage, pageSize]
   )
 
   const pageMarkable = paginatedRows.filter((row) => row.total > 0)
   const canBulk = canManage && Boolean(data?.working_day)
   const allSelected =
     pageMarkable.length > 0 && pageMarkable.every((row) => selected.has(row.section_id))
-  const isIndeterminate =
-    !allSelected && pageMarkable.some((row) => selected.has(row.section_id))
+  const isIndeterminate = !allSelected && pageMarkable.some((row) => selected.has(row.section_id))
   const toggle = (id: number) =>
     setSelected((current) => {
       const next = new Set(current)
@@ -186,12 +209,14 @@ export function StudentsTab({
     {
       key: 'od',
       label: 'On Duty (OD)',
-      value: onDuty.length,
+      value: odCount,
       hint: odEvents.length
         ? `${odEvents.length === 1 ? odEvents[0] : `${odEvents.length} events`} · counted present`
-        : 'No Sports OD today',
+        : odCount > 0
+          ? 'Marked in section attendance · counted present'
+          : 'No Sports OD today',
       icon: Medal,
-      tone: onDuty.length ? 'success' : 'neutral',
+      tone: odCount > 0 ? 'success' : 'neutral',
       onClick: () => setOnDutyOpen(true),
     },
     {
@@ -233,7 +258,8 @@ export function StudentsTab({
       : []),
     {
       key: 'name',
-      header: 'SECTION ⇅',
+      header: 'SECTION',
+      sortKey: 'name',
       cell: (row) => (
         <div className='grid min-w-0'>
           <span className='text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
@@ -294,24 +320,31 @@ export function StudentsTab({
       header: 'PRESENT / ABSENT / LATE',
       cell: (row) =>
         row.marked ? (
-          <span className='text-[13px] leading-[18px] text-slate-700 tabular-nums dark:text-slate-300'>
-            <span className='font-semibold text-emerald-600 dark:text-emerald-400'>
-              {row.present}
+          <div className='grid gap-0.5'>
+            <span className='text-[13px] leading-[18px] text-slate-700 tabular-nums dark:text-slate-300'>
+              <span className='font-semibold text-emerald-600 dark:text-emerald-400'>
+                {row.present}
+              </span>
+              <span className='text-slate-300 dark:text-slate-600'> / </span>
+              <span className='font-semibold text-rose-600 dark:text-rose-400'>{row.absent}</span>
+              <span className='text-slate-300 dark:text-slate-600'> / </span>
+              <span className='font-semibold text-amber-600 dark:text-amber-400'>{row.late}</span>
+              <span className='text-xs text-slate-400'> of {row.total}</span>
+              {Boolean(row.od) && (
+                <span className='py-0.2 ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'>
+                  {row.od} OD
+                </span>
+              )}
             </span>
-            <span className='text-slate-300 dark:text-slate-600'> / </span>
-            <span className='font-semibold text-rose-600 dark:text-rose-400'>{row.absent}</span>
-            <span className='text-slate-300 dark:text-slate-600'> / </span>
-            <span className='font-semibold text-amber-600 dark:text-amber-400'>{row.late}</span>
-            <span className='text-xs text-slate-400'> of {row.total}</span>
-            {Boolean(row.od) && (
-              <span className='py-0.2 ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'>
-                {row.od} OD
+            {absentSummary(row.absent_students) && (
+              <span className='truncate text-[11px] leading-[15px] text-rose-600 dark:text-rose-400'>
+                {absentSummary(row.absent_students)}
               </span>
             )}
-          </span>
+          </div>
         ) : (
           <span className='text-[13px] leading-[18px] text-slate-500 tabular-nums'>
-            {studentsText(row.total)}
+            {studentsText(row.total)} · Not marked
             {Boolean(row.od) && (
               <span className='py-0.2 ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'>
                 {row.od} OD
@@ -370,7 +403,7 @@ export function StudentsTab({
                 size='icon-sm'
                 aria-label={`Mark attendance for Class ${row.name}`}
                 title='Mark attendance'
-                className='text-slate-500 hover:text-[#127D48] hover:bg-[#EAF7F0] dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50'
+                className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
                 onClick={(event) => {
                   event.stopPropagation()
                   openSection(row.section_id)
@@ -479,6 +512,11 @@ export function StudentsTab({
           error={board.isError ? board.error.message : null}
           onRetry={() => board.refetch()}
           onRowClick={(row) => openSection(row.section_id)}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next)
+            setPage(1)
+          }}
           pagination={{
             page: currentPage,
             limit: pageSize,
@@ -554,11 +592,18 @@ export function StudentsTab({
                 />
               </div>
               <div className='flex items-center justify-between text-[12px] leading-[16px] text-slate-500 dark:text-slate-400'>
-                <span className='flex items-center gap-1.5'>
-                  <UsersRound className='size-3.5 text-slate-400' />
-                  {row.marked
-                    ? `${row.present} present · ${row.absent} absent · ${row.late} late`
-                    : studentsText(row.total)}
+                <span className='grid min-w-0'>
+                  <span className='flex items-center gap-1.5'>
+                    <UsersRound className='size-3.5 text-slate-400' />
+                    {row.marked
+                      ? `${row.present} present · ${row.absent} absent · ${row.late} late`
+                      : `${studentsText(row.total)} · Not marked`}
+                  </span>
+                  {row.marked && absentSummary(row.absent_students) && (
+                    <span className='truncate text-[11px] text-rose-600 dark:text-rose-400'>
+                      {absentSummary(row.absent_students)}
+                    </span>
+                  )}
                 </span>
                 <div className='flex items-center gap-2'>
                   {row.percent !== null && (
@@ -572,7 +617,7 @@ export function StudentsTab({
                       size='icon-sm'
                       aria-label={`Mark attendance for Class ${row.name}`}
                       title='Mark attendance'
-                      className='text-slate-500 hover:text-[#127D48] hover:bg-[#EAF7F0] dark:text-slate-400 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50'
+                      className='text-slate-500 hover:bg-[#EAF7F0] hover:text-[#127D48] dark:text-slate-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400'
                       onClick={(event) => {
                         event.stopPropagation()
                         openSection(row.section_id)
@@ -648,7 +693,7 @@ export function TableCheckbox({
         onChange?.()
       }}
       className={cn(
-        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-all outline-none cursor-pointer',
+        'inline-flex size-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[5px] border transition-all outline-none',
         checked || indeterminate
           ? 'border-[#127D48] bg-[#127D48] text-white shadow-2xs'
           : 'border-[#D0D5DD] bg-white hover:border-[#127D48] hover:bg-[#EAF7F0]/30 dark:border-slate-700 dark:bg-slate-900',
