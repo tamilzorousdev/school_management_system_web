@@ -107,12 +107,6 @@ export function DutyRoundsTab({
           icon: MoonStar,
           title: 'No night rounds on this day',
           description: 'Staff on night duty log each round with anything they found.',
-          action: (
-            <Button onClick={() => setLogging(true)}>
-              <PlusIcon />
-              Log round
-            </Button>
-          ),
         }}
         card={(row) => (
           <div className='table-typography grid gap-2'>

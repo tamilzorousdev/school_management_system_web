@@ -224,12 +224,6 @@ export function WasteTab({
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Record leftovers, expired and spoiled food to see where money is lost.',
-            action: !filtered && access.stock && (
-              <Button onClick={() => setCreating(true)}>
-                <PlusIcon />
-                Record waste
-              </Button>
-            ),
           }}
           card={(entry) => (
             <div className='grid gap-1.5'>

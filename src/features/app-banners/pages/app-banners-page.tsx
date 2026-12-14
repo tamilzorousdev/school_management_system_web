@@ -172,14 +172,6 @@ export function AppBannersPage() {
                 ? 'Change or clear the filters.'
                 : 'Add a banner for an event, a holiday or a notice, with or without an image. It shows on the app home screen between the dates you choose.'
             }
-            action={
-              canManage && !filtered ? (
-                <Button size='sm' onClick={() => setEditing('new')}>
-                  <PlusIcon />
-                  Add banner
-                </Button>
-              ) : undefined
-            }
           />
         ) : (
           <ul className='grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3' aria-label='App banners'>

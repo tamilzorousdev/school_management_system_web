@@ -86,7 +86,6 @@ export function QuizzesPage() {
       <QuizzesTab
         search={search}
         onSearchChange={setSearch}
-        onCreateClick={() => setCreateModalOpen(true)}
       />
 
       <CreateQuizModal

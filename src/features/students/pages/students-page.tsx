@@ -430,12 +430,6 @@ export function StudentsPage() {
             description: filtered
               ? 'Try another name, class or parent mobile, or clear the filters.'
               : 'Enrol students from Admissions, or add existing students here.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => setAdding(true)}>
-                <PlusIcon className='size-4' />
-                Add student
-              </Button>
-            ),
           }}
           card={(student) => (
             <div className='flex items-start gap-3 p-2.5'>

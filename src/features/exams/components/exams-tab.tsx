@@ -187,13 +187,6 @@ export function ExamsTab({
               : canManage
                 ? 'Create an exam, pick the classes that write it and enter marks.'
                 : 'Exams created by the office show here.',
-            action:
-              canManage && !filtered ? (
-                <Button variant='primary' size='md' onClick={() => setModal({ kind: 'create' })}>
-                  <Plus className='size-4' />
-                  New exam
-                </Button>
-              ) : undefined,
           }}
           pagination={
             total !== undefined

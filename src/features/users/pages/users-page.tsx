@@ -313,12 +313,6 @@ export function UsersPage() {
             description: filtered
               ? 'Try another name or number, or clear the filters.'
               : 'Add the office team first, then teachers and parents.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='md' onClick={openCreate}>
-                <Plus className='size-4 stroke-[1.75]' />
-                Create user
-              </Button>
-            ),
           }}
           card={(user) => (
             <div className='flex items-start gap-3 p-3'>

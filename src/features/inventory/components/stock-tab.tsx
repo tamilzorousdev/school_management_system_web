@@ -159,16 +159,12 @@ export function StockTab({ search, onChange, access }: TabProps) {
         <ItemsView
           search={search}
           onChange={onChange}
-          onAdd={() => setModal('item')}
-          access={access}
         />
       )}
       {view === 'receipts' && (
         <ReceiptsView
           search={search}
           onChange={onChange}
-          onAdd={() => setModal('receive')}
-          access={access}
         />
       )}
       {view === 'ledger' && <LedgerView search={search} onChange={onChange} />}
@@ -189,13 +185,9 @@ export function StockTab({ search, onChange, access }: TabProps) {
 function ItemsView({
   search,
   onChange,
-  onAdd,
-  access,
 }: {
   search: InventorySearch
   onChange: (patch: InventorySearchPatch) => void
-  onAdd: () => void
-  access: InventoryAccess
 }) {
   const navigate = useNavigate()
   const page = search.page ?? 1
@@ -354,12 +346,6 @@ function ItemsView({
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add the consumables you keep in the stores, then receive stock against them.',
-          action: !filtered && access.stock && (
-            <Button onClick={onAdd}>
-              <PlusIcon />
-              Add item
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1.5'>
@@ -415,13 +401,9 @@ function DateRange({
 function ReceiptsView({
   search,
   onChange,
-  onAdd,
-  access,
 }: {
   search: InventorySearch
   onChange: (patch: InventorySearchPatch) => void
-  onAdd: () => void
-  access: InventoryAccess
 }) {
   const page = search.page ?? 1
   const sort = pick(RECEIPT_SORTS, search.sort)
@@ -549,12 +531,6 @@ function ReceiptsView({
           description: filtered
             ? 'Try another search or date range.'
             : 'Every delivery received into a store shows up here.',
-          action: !filtered && access.stock && (
-            <Button onClick={onAdd}>
-              <ArrowDownToLine />
-              Receive stock
-            </Button>
-          ),
         }}
         card={(receipt) => (
           <div className='table-typography flex items-start justify-between gap-2'>

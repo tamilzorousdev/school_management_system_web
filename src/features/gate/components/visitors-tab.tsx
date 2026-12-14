@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircleIcon, DownloadIcon, PlusIcon, UsersIcon } from '@/components/common/icon'
+import { AlertCircleIcon, DownloadIcon, UsersIcon } from '@/components/common/icon'
 import { Avatar } from '@/components/common/avatar'
 import { Combobox, type ComboboxOption } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
@@ -233,12 +233,6 @@ export function VisitorsTab({
             description: filtered
               ? 'Try another date, status or purpose, or clear the filters.'
               : 'The gate registers walk-in visitors. You can invite one ahead so they get a slip by SMS.',
-            action: !filtered && canManage && (
-              <Button onClick={() => onAddingChange(true)}>
-                <PlusIcon />
-                Invite visitor
-              </Button>
-            ),
           }}
           card={(visit) => (
             <div className='grid gap-2'>

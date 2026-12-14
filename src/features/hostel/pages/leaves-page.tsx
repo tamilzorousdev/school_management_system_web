@@ -309,13 +309,6 @@ export function LeavesPage() {
               description: filtered
                 ? 'Try another name or clear the filters.'
                 : 'Parents ask for leave in the Parent app; wardens and the office can record one here.',
-              action:
-                canOperate && !filtered ? (
-                  <Button onClick={() => setCreating(true)}>
-                    <PlusIcon />
-                    Record leave
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-2'>

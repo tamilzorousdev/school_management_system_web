@@ -281,13 +281,6 @@ export function DisciplinePage() {
             description: filtered
               ? 'Try another name or clear the filters.'
               : 'Record a case when a resident breaks a hostel rule.',
-            action:
-              canRecord && !filtered ? (
-                <Button onClick={() => setCreating(true)}>
-                  <PlusIcon />
-                  Record case
-                </Button>
-              ) : undefined,
           }}
           card={(row) => (
             <div className='grid gap-2'>

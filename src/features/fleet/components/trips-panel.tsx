@@ -146,14 +146,6 @@ export function TripsPanel({
             icon={Bus}
             title='No trips yet today'
             description='A trip starts when the driver taps Start in the app.'
-            action={
-              canManage && (
-                <Button variant='outline' onClick={onStart}>
-                  <Play />
-                  Start trip
-                </Button>
-              )
-            }
           />
         ) : (
           <ul aria-label='Trips today'>

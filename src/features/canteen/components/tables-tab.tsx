@@ -152,14 +152,6 @@ export function TablesTab({
             icon={UtensilsCrossed}
             title='No tables yet'
             description='Set up the dining hall tables to book and seat guests.'
-            action={
-              access.manage && (
-                <Button onClick={() => setSetup(true)}>
-                  <Settings2 />
-                  Table setup
-                </Button>
-              )
-            }
           />
         </Card>
       ) : (

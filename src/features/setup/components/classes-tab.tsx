@@ -77,18 +77,6 @@ export function ClassesTab({ canManage }: { canManage: boolean }) {
           icon={LayoutGrid}
           title='No classes yet'
           description='Add LKG, UKG and classes 1 to 12 in one click, then add sections to each.'
-          action={
-            canManage && (
-              <Button
-                variant='primary'
-                loading={standard.isPending}
-                onClick={() => run(() => standard.mutateAsync(undefined), 'LKG to 12 are ready')}
-              >
-                <Wand2 className='size-4 stroke-[1.75]' />
-                Add LKG to 12
-              </Button>
-            )
-          }
         />
       ) : (
         <div className='grid gap-3 md:grid-cols-2 xl:grid-cols-3'>

@@ -176,12 +176,6 @@ export function SuppliersTab({
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add the vendors you buy stock from.',
-          action: !filtered && access.stock && (
-            <Button onClick={() => setEditing('new')}>
-              <PlusIcon />
-              Add supplier
-            </Button>
-          ),
         }}
         card={(supplier) => (
           <div className='grid gap-1.5'>

@@ -446,17 +446,6 @@ export function CrewPage() {
               description: filtered
                 ? 'Try another name or number, or clear the filters.'
                 : 'Add bus drivers and attendants, upload their documents and approve them for duty.',
-              action: !filtered && canManage && (
-                <Button
-                  variant='primary'
-                  size='md'
-                  className='h-9 px-4 font-semibold'
-                  onClick={() => setAdding(true)}
-                >
-                  <Plus className='size-4 stroke-[1.75]' />
-                  Add driver or attendant
-                </Button>
-              ),
             }}
             card={(member) => {
               const state = licence(member)

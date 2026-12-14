@@ -313,12 +313,6 @@ export function StockItemsTab({
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Add rice, oil, vegetables and everything else the kitchen uses.',
-            action: !filtered && access.stock && (
-              <Button onClick={() => setEditing('new')}>
-                <PlusIcon />
-                Add item
-              </Button>
-            ),
           }}
           card={(item) => (
             <div className='grid gap-1.5'>

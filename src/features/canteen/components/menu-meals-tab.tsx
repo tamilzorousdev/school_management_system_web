@@ -199,12 +199,6 @@ export function MenuMealsTab({
             description: filtered
               ? 'Try another name or clear the filters.'
               : 'Bundle food items into a meal or combo at one price.',
-            action: !filtered && canManage && (
-              <Button variant='primary' onClick={openCreate}>
-                <PlusIcon />
-                Add meal or combo
-              </Button>
-            ),
           }}
           card={(row) => (
             <div className='grid gap-2 p-3'>

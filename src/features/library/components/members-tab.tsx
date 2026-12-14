@@ -253,12 +253,6 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
             description: filtered
               ? 'Try another name or number, or clear the filters.'
               : 'Enrol a whole section at once, or scan a student at the desk to enrol them.',
-            action: !filtered && canManage && (
-              <Button onClick={() => setBulk(true)}>
-                <UsersIcon />
-                Enrol many
-              </Button>
-            ),
           }}
           card={(member) => (
             <div className='table-typography grid gap-2'>

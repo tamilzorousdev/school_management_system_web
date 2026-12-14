@@ -289,12 +289,6 @@ export function BookPage() {
             icon: BookIcon,
             title: 'No copies yet',
             description: 'Add copies when the books arrive.',
-            action: canManage && (
-              <Button onClick={() => setAdding(true)}>
-                <CopyPlus />
-                Add copies
-              </Button>
-            ),
           }}
           card={(copy) => (
             <div className='grid gap-1.5'>

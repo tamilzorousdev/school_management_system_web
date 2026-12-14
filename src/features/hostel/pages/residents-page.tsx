@@ -575,13 +575,6 @@ export function ResidentsPage() {
               description: residentsFiltered
                 ? 'Try another name or hostel, or clear the filters.'
                 : 'Admit a student, or approve an application and admit from there.',
-              action:
-                !residentsFiltered && canAllocate ? (
-                  <Button onClick={() => setAdmitting({})}>
-                    <PlusIcon />
-                    Admit student
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='flex items-start gap-3'>
@@ -676,13 +669,6 @@ export function ResidentsPage() {
               description: applicationsFiltered
                 ? 'Try another status or clear the filters.'
                 : 'Parents apply from the app, or you record an application here.',
-              action:
-                !applicationsFiltered && canAllocate ? (
-                  <Button onClick={() => setRecording(true)}>
-                    <PlusIcon />
-                    Record application
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-2'>

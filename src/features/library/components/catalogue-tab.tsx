@@ -296,12 +296,6 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
             description: filtered
               ? 'Try another title or barcode, or clear the filters.'
               : 'Scan the ISBN on the back cover to add the first book, or import a list.',
-            action: !filtered && canManage && (
-              <Button onClick={() => setScanning(true)}>
-                <BookPlus />
-                Add book
-              </Button>
-            ),
           }}
           card={(book) => (
             <div className='grid gap-1.5'>

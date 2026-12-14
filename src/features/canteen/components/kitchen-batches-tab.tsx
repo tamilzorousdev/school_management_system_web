@@ -293,12 +293,6 @@ export function KitchenBatchesTab({
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Plan how much of each dish the kitchen will cook.',
-            action: !filtered && access.order && (
-              <Button onClick={() => setEditing('new')}>
-                <PlusIcon />
-                Plan batch
-              </Button>
-            ),
           }}
           card={(batch) => (
             <div className='grid gap-1.5'>

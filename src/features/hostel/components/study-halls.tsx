@@ -141,12 +141,6 @@ export function StudyHallsTab({
           icon: LayoutGrid,
           title: 'No study halls',
           description: 'Add a study hall; seats S1, S2… are created for its capacity.',
-          action: canEdit ? (
-            <Button onClick={() => setEditing('new')}>
-              <PlusIcon />
-              Add hall
-            </Button>
-          ) : undefined,
         }}
         card={(row) => (
           <div className='table-typography flex items-start justify-between gap-3'>

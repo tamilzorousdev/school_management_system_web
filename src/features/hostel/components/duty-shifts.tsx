@@ -130,12 +130,6 @@ export function DutyShiftsTab({ canManage }: { canManage: boolean }) {
           icon: ClockIcon,
           title: 'No shifts yet',
           description: 'Add shifts like Morning, Evening and Night to build the duty roster.',
-          action: canManage ? (
-            <Button onClick={() => setEditing('new')}>
-              <PlusIcon />
-              Add shift
-            </Button>
-          ) : undefined,
         }}
         card={(row) => (
           <div className='flex items-start justify-between gap-3'>

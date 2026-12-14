@@ -481,13 +481,6 @@ export function ComplaintsPage() {
               description: complaintsFiltered
                 ? 'Try another search or clear the filters.'
                 : 'Parents raise complaints in the Parent app; staff can record one here.',
-              action:
-                canComplaint && !complaintsFiltered ? (
-                  <Button onClick={() => setCreating(true)}>
-                    <PlusIcon />
-                    Record complaint
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-2'>
@@ -577,13 +570,6 @@ export function ComplaintsPage() {
               description: ticketsFiltered
                 ? 'Try another search or clear the filters.'
                 : 'Raise a ticket for a repair, or turn a complaint into one.',
-              action:
-                canMaintain && !ticketsFiltered ? (
-                  <Button onClick={() => setCreating(true)}>
-                    <PlusIcon />
-                    Raise ticket
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-2'>

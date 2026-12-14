@@ -250,12 +250,6 @@ export function BusesTab({
           description: filtered
             ? 'Try another registration, name or filter.'
             : 'Add the school buses with their seats, tracker, driver and documents.',
-          action: !filtered && canManage && (
-            <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-              <PlusIcon className='size-3.5' />
-              Add bus
-            </Button>
-          ),
         }}
         card={(bus) => (
           <div className='grid gap-2'>

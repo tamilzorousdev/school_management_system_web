@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DoorOpen } from 'lucide-react'
-import { AlertCircleIcon, CheckIcon, DownloadIcon, PlusIcon } from '@/components/common/icon'
+import { AlertCircleIcon, CheckIcon, DownloadIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
 import { Badge } from '@/components/ui/badge'
@@ -292,12 +292,6 @@ export function PassesTab({
             description: filtered
               ? 'Try another date, status or class, or clear the filters.'
               : 'Parents ask for passes in the app. The office can also create one for a parent who phoned.',
-            action: !filtered && canApprove && (
-              <Button onClick={() => onAddingChange(true)}>
-                <PlusIcon />
-                New gate pass
-              </Button>
-            ),
           }}
           card={(pass) => (
             <div className='grid gap-2'>

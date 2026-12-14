@@ -372,13 +372,6 @@ export function MedicationsList({
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add a course to see its doses on the board above.',
-          action:
-            canEdit && !filtered ? (
-              <Button onClick={() => onAddingChange(true)}>
-                <PlusIcon />
-                Add medication
-              </Button>
-            ) : undefined,
         }}
         card={(row) => (
           <div className='table-typography grid gap-2'>

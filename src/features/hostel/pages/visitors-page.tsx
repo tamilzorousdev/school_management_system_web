@@ -342,13 +342,6 @@ export function VisitorsPage() {
               description: filtered
                 ? 'Try another name or date, or clear the filters.'
                 : 'Check in a visitor at the hostel gate. Parents get a message when someone visits.',
-              action:
-                canVisitor && !filtered ? (
-                  <Button onClick={() => setCheckingIn(true)}>
-                    <PlusIcon />
-                    Check in visitor
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-2'>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CircleOff, HandCoins, History, Tags } from 'lucide-react'
-import { CalendarIcon, DocumentTextIcon, EditIcon, PlusIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
+import { CalendarIcon, DocumentTextIcon, EditIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -400,12 +400,6 @@ export function ExpensesTab({
             description: filtered
               ? 'Try another bus, category or dates, or clear the filters.'
               : 'Add tyres, insurance and permit renewals, fines, tolls and other bus costs.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <PlusIcon className='size-3.5' />
-                Add expense
-              </Button>
-            ),
           }}
           card={(expense) => (
             <div className='grid gap-1.5'>

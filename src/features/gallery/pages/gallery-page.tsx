@@ -455,15 +455,6 @@ export function GalleryPage() {
                 ? 'Try another word or clear the filters.'
                 : 'Create an album, then upload photos and videos into it.'
             }
-            action={
-              !filtered &&
-              canManage && (
-                <Button onClick={() => setFormOpen(true)}>
-                  <PlusIcon />
-                  Create album
-                </Button>
-              )
-            }
           />
         ) : (
           <div className={cn('transition-opacity', albums.isFetching && 'opacity-60')}>

@@ -325,11 +325,6 @@ export function GrievancesPage() {
               icon: DocumentQuestionIcon,
               title: 'No grievances found',
               description: 'No complaints or grievances match your search or filter settings.',
-              action: (
-                <Button onClick={() => setCreateOpen(true)}>
-                  Log new grievance
-                </Button>
-              ),
             }}
             onRowClick={(item) => openTicket(item.id)}
             pagination={{

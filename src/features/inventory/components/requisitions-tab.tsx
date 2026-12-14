@@ -166,12 +166,6 @@ export function RequisitionsTab({
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Departments and teachers ask the store for stock here.',
-          action: !filtered && access.stock && (
-            <Button onClick={() => setCreating(true)}>
-              <PlusIcon />
-              New requisition
-            </Button>
-          ),
         }}
         card={(requisition) => (
           <div className='table-typography grid gap-1.5'>
