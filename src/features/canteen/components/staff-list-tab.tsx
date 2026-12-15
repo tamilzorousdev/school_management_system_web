@@ -262,13 +262,6 @@ export function StaffListTab({
             description: filtered
               ? 'Try another name or clear the filters.'
               : 'Add the cooks, cashiers and helpers so daily attendance can be marked.',
-            action:
-              !filtered && canManage ? (
-                <Button onClick={openCreate}>
-                  <PlusIcon />
-                  Add staff
-                </Button>
-              ) : undefined,
           }}
           card={(staff) => (
             <div className='grid gap-2 p-3'>

@@ -134,12 +134,6 @@ function AuditList({ onChange, access }: TabProps) {
           icon: ClipboardEditIcon,
           title: 'No audits yet',
           description: 'Start a half-yearly asset verification or a stock count.',
-          action: access.audit && (
-            <Button onClick={() => setStarting(true)}>
-              <PlusIcon />
-              Start audit
-            </Button>
-          ),
         }}
         card={(audit) => (
           <div className='table-typography grid gap-1.5'>

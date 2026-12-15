@@ -174,15 +174,6 @@ export function MenuDailyTab({
             icon={SquarePen}
             title={`Nothing scheduled for ${SLOT_LABEL[slot].toLowerCase()}`}
             description={`${formatDayLabel(date)} has no ${SLOT_LABEL[slot].toLowerCase()} menu yet.`}
-            action={
-              canManage &&
-              !past && (
-                <Button variant='primary' onClick={() => setEditOpen(true)}>
-                  <EditIcon />
-                  Plan this menu
-                </Button>
-              )
-            }
           />
         ) : (
           <ul className='divide-y'>

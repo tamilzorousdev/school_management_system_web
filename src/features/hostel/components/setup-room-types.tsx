@@ -185,12 +185,6 @@ export function SetupRoomTypes() {
             icon: BedDouble,
             title: 'No room types yet',
             description: 'Add types like "4-sharing non-AC" before adding rooms.',
-            action: canManage ? (
-              <Button onClick={() => setForm({ type: null })}>
-                <PlusIcon />
-                Add room type
-              </Button>
-            ) : undefined,
           }}
           card={(row) => (
             <div className='flex items-start justify-between gap-3'>

@@ -1,13 +1,5 @@
 import { useState } from 'react'
-import {
-  Armchair,
-  Building2,
-  Download,
-  FileText,
-  Plus,
-  Shuffle,
-  UserCheck,
-} from 'lucide-react'
+import { Armchair, Building2, Download, FileText, Plus, Shuffle, UserCheck } from 'lucide-react'
 import { TrashIcon } from '@/components/common/icon'
 import { Combobox } from '@/components/common/combobox'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -27,7 +19,6 @@ import { Input } from '@/components/ui/input'
 import { useStaffList } from '@/features/staff/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
-import { downloadFile } from '@/lib/files'
 import { openFile } from '@/lib/files'
 import {
   useAssignInvigilator,
@@ -117,7 +108,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
   const [isAutoAllocateOpen, setIsAutoAllocateOpen] = useState(false)
   const [selectedHallIds, setSelectedHallIds] = useState<number[]>([])
-  const [allocationStrategy, setAllocationStrategy] = useState<'alternate_section' | 'sequential'>('alternate_section')
+  const [allocationStrategy, setAllocationStrategy] = useState<'alternate_section' | 'sequential'>(
+    'alternate_section'
+  )
 
   const [isAssignInvigOpen, setIsAssignInvigOpen] = useState(false)
   const [invigForm, setInvigForm] = useState<{
@@ -214,7 +207,8 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
     setConfirmState({
       open: true,
       title: 'Clear All Seating Allocations',
-      description: 'Are you sure you want to clear all seating allocations for this examination? This action cannot be undone.',
+      description:
+        'Are you sure you want to clear all seating allocations for this examination? This action cannot be undone.',
       confirmText: 'Clear Seating',
       destructive: true,
       onConfirm: async () => {
@@ -289,20 +283,11 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
   const handleDownloadDoorChart = async (hallId?: number) => {
     if (!activeExamId) return
-    const targetHallId = hallId ?? (halls.length ? halls[0].id : 0)
-    if (!targetHallId) {
-      alerts.error('No hall available for door chart')
-      return
-    }
-    void downloadFile(
-      `/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart`,
-      `exam-${activeExamId}-hall-${targetHallId}-door-chart.pdf`,
-      { download: 'true' }
-    ).catch((error: unknown) => alerts.error(toApiError(error).message))
+    const url = hallId
+      ? `/admin/exams/${activeExamId}/halls/${hallId}/door-chart`
+      : `/admin/exams/${activeExamId}/door-charts`
     try {
-      await openFile(`/admin/exams/${activeExamId}/halls/${targetHallId}/door-chart`, {
-        download: true,
-      })
+      await openFile(url)
     } catch (err) {
       alerts.error(toApiError(err).message)
     }
@@ -310,11 +295,8 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
   const handleDownloadHallTickets = async () => {
     if (!activeExamId) return
-    void downloadFile(`/admin/exams/${activeExamId}/hall-tickets`, `exam-${activeExamId}-hall-tickets.pdf`, {
-      download: 'true',
-    }).catch((error: unknown) => alerts.error(toApiError(error).message))
     try {
-      await openFile(`/admin/exams/${activeExamId}/hall-tickets`, { download: true })
+      await openFile(`/admin/exams/${activeExamId}/hall-tickets`)
     } catch (err) {
       alerts.error(toApiError(err).message)
     }
@@ -330,7 +312,8 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
             <div>
               <h2 className='text-lg font-semibold text-gray-900'>Exam Seating & Hall Logistics</h2>
               <p className='text-xs text-gray-500'>
-                Auto-allocate students to desks with copying-prevention patterns, print door charts and admit cards.
+                Auto-allocate students to desks with copying-prevention patterns, print door charts
+                and admit cards.
               </p>
             </div>
           </div>
@@ -396,7 +379,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
         <div className='flex items-center justify-between'>
           <div>
             <h3 className='text-base font-semibold text-gray-900'>Physical Exam Halls & Rooms</h3>
-            <p className='text-xs text-gray-500'>Configured venues and seat capacities in the institution</p>
+            <p className='text-xs text-gray-500'>
+              Configured venues and seat capacities in the institution
+            </p>
           </div>
           {canManage && (
             <Button size='sm' onClick={() => setIsCreateHallOpen(true)} className='gap-1.5'>
@@ -414,7 +399,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
         ) : (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
             {halls.map((hall) => (
-              <Card key={hall.id} className='relative p-4 hover:shadow-md transition-shadow'>
+              <Card key={hall.id} className='relative p-4 transition-shadow hover:shadow-md'>
                 <div className='flex items-start justify-between'>
                   <div>
                     <h4 className='font-semibold text-gray-900'>{hall.name}</h4>
@@ -428,7 +413,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                   </Badge>
                 </div>
 
-                <div className='mt-4 flex items-center justify-between text-xs text-gray-600 border-t pt-2'>
+                <div className='mt-4 flex items-center justify-between border-t pt-2 text-xs text-gray-600'>
                   <span className='flex items-center gap-1 font-medium text-emerald-700'>
                     <Armchair className='h-3.5 w-3.5' /> {hall.capacity} Desks
                   </span>
@@ -453,7 +438,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
       </div>
 
       {/* 3. Seating Allocations Table */}
-      <div className='space-y-3 pt-4 border-t'>
+      <div className='space-y-3 border-t pt-4'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <div>
             <h3 className='text-base font-semibold text-gray-900'>
@@ -503,7 +488,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
           <Card className='overflow-hidden'>
             <div className='max-h-[500px] overflow-auto'>
               <table className='w-full text-left text-xs'>
-                <thead className='sticky top-0 bg-gray-50 text-gray-600 uppercase tracking-wider font-semibold border-b'>
+                <thead className='sticky top-0 border-b bg-gray-50 font-semibold tracking-wider text-gray-600 uppercase'>
                   <tr>
                     <th className='p-3'>Seat No</th>
                     <th className='p-3'>Hall</th>
@@ -516,9 +501,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                 </thead>
                 <tbody className='divide-y'>
                   {seating.map((alloc) => (
-                    <tr key={alloc.id} className='hover:bg-gray-50/80 transition-colors'>
+                    <tr key={alloc.id} className='transition-colors hover:bg-gray-50/80'>
                       <td className='p-3 font-semibold text-emerald-800'>
-                        <span className='rounded bg-emerald-50 px-2 py-0.5 border border-emerald-200'>
+                        <span className='rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5'>
                           {alloc.seat_number}
                         </span>
                       </td>
@@ -540,11 +525,13 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
       </div>
 
       {/* 4. Invigilators Roster */}
-      <div className='space-y-3 pt-4 border-t'>
+      <div className='space-y-3 border-t pt-4'>
         <div className='flex items-center justify-between'>
           <div>
             <h3 className='text-base font-semibold text-gray-900'>Invigilation Duty Roster</h3>
-            <p className='text-xs text-gray-500'>Teacher assignments per hall and date for this exam</p>
+            <p className='text-xs text-gray-500'>
+              Teacher assignments per hall and date for this exam
+            </p>
           </div>
           {canManage && (
             <Button
@@ -575,7 +562,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
         ) : (
           <Card className='overflow-hidden'>
             <table className='w-full text-left text-xs'>
-              <thead className='bg-gray-50 text-gray-600 uppercase tracking-wider font-semibold border-b'>
+              <thead className='border-b bg-gray-50 font-semibold tracking-wider text-gray-600 uppercase'>
                 <tr>
                   <th className='p-3'>Exam Date</th>
                   <th className='p-3'>Session</th>
@@ -671,7 +658,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                   type='number'
                   min={1}
                   value={hallForm.rows_count ?? 5}
-                  onChange={(e) => setHallForm((p) => ({ ...p, rows_count: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setHallForm((p) => ({ ...p, rows_count: Number(e.target.value) }))
+                  }
                 />
               </div>
               <div className='space-y-1.5'>
@@ -680,7 +669,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                   type='number'
                   min={1}
                   value={hallForm.columns_count ?? 6}
-                  onChange={(e) => setHallForm((p) => ({ ...p, columns_count: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setHallForm((p) => ({ ...p, columns_count: Number(e.target.value) }))
+                  }
                 />
               </div>
             </div>
@@ -709,14 +700,16 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
 
           <div className='space-y-4 py-2 text-sm'>
             <div className='space-y-2'>
-              <label className='text-xs font-semibold text-gray-700'>Select Exam Halls to Fill</label>
-              <div className='space-y-2 max-h-40 overflow-y-auto border rounded p-2'>
+              <label className='text-xs font-semibold text-gray-700'>
+                Select Exam Halls to Fill
+              </label>
+              <div className='max-h-40 space-y-2 overflow-y-auto rounded border p-2'>
                 {halls.map((h) => {
                   const isChecked = selectedHallIds.includes(h.id)
                   return (
                     <label
                       key={h.id}
-                      className='flex items-center justify-between p-2 rounded hover:bg-gray-50 cursor-pointer border'
+                      className='flex cursor-pointer items-center justify-between rounded border p-2 hover:bg-gray-50'
                     >
                       <div className='flex items-center gap-2'>
                         <input
@@ -738,18 +731,20 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
             </div>
 
             <div className='space-y-1.5'>
-              <label className='text-xs font-semibold text-gray-700'>Seating Arrangement Strategy</label>
+              <label className='text-xs font-semibold text-gray-700'>
+                Seating Arrangement Strategy
+              </label>
               <select
                 value={allocationStrategy}
-                onChange={(e) => setAllocationStrategy(e.target.value as 'alternate_section' | 'sequential')}
+                onChange={(e) =>
+                  setAllocationStrategy(e.target.value as 'alternate_section' | 'sequential')
+                }
                 className='h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm'
               >
                 <option value='alternate_section'>
                   Alternate Sections (Interleaved - prevents copying between adjacent desks)
                 </option>
-                <option value='sequential'>
-                  Sequential (Roll number order class by class)
-                </option>
+                <option value='sequential'>Sequential (Roll number order class by class)</option>
               </select>
             </div>
           </div>
@@ -792,7 +787,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                   value: String(h.id),
                   label: `${h.name} (${h.capacity} seats)`,
                 }))}
-                onChange={(val) => setInvigForm((p) => ({ ...p, hall_id: val ? Number(val) : undefined }))}
+                onChange={(val) =>
+                  setInvigForm((p) => ({ ...p, hall_id: val ? Number(val) : undefined }))
+                }
               />
             </div>
 
@@ -808,7 +805,9 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                   value: String(s.user_id),
                   label: `${s.name}${s.designation ? ` (${s.designation})` : ''}`,
                 }))}
-                onChange={(val) => setInvigForm((p) => ({ ...p, teacher_user_id: val ? Number(val) : undefined }))}
+                onChange={(val) =>
+                  setInvigForm((p) => ({ ...p, teacher_user_id: val ? Number(val) : undefined }))
+                }
               />
             </div>
 
@@ -828,7 +827,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
                 <select
                   value={invigForm.session}
                   onChange={(e) => setInvigForm((p) => ({ ...p, session: e.target.value }))}
-                  className='h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-ring'
+                  className='h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm focus:ring-1 focus:ring-ring focus:outline-none'
                 >
                   <option value='Morning'>Morning (FN)</option>
                   <option value='Afternoon'>Afternoon (AN)</option>

@@ -342,12 +342,6 @@ export function MenuItemsTab({
             description: filtered
               ? 'Try another name or clear the filters.'
               : 'Add a category, then add the food items you serve.',
-            action: !filtered && canManage && (
-              <Button variant='primary' onClick={openCreate}>
-                <PlusIcon />
-                Add item
-              </Button>
-            ),
           }}
           card={(row) => (
             <div className='grid gap-2 p-3'>

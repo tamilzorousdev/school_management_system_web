@@ -56,7 +56,6 @@ export interface OrdersTabProps {
   setSearch: (patch: Partial<CanteenOrdersSearch>) => void
   setPage: (page: number) => void
   canOrder: boolean
-  onNew: () => void
   onView: (order: Order) => void
   onPay: (order: Order) => void
   onCancel: (order: Order) => void
@@ -68,7 +67,6 @@ export function OrdersListTab({
   setSearch,
   setPage,
   canOrder,
-  onNew,
   onView,
   onPay,
   onCancel,
@@ -363,11 +361,6 @@ export function OrdersListTab({
             description: filtered
               ? 'Try another token or clear the filters.'
               : 'Place the first order of the day from the counter.',
-            action: !filtered && canOrder && (
-              <Button variant='primary' onClick={onNew}>
-                New order
-              </Button>
-            ),
           }}
           card={(order) => (
             <div className='grid gap-2 p-3'>

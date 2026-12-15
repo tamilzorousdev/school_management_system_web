@@ -219,12 +219,6 @@ export function TransfersTab(props: {
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Move assets between staff, departments and rooms with a reason on record.',
-            action: !filtered && access.manage && (
-              <Button onClick={() => setCreating(true)}>
-                <PlusIcon />
-                New transfer
-              </Button>
-            ),
           }}
           card={(transfer) => (
             <div className='table-typography grid gap-1.5'>

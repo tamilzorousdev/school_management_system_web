@@ -363,12 +363,6 @@ function TicketsView({ search, onChange, access }: TabProps) {
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Open a ticket when something breaks; the asset shows as under maintenance.',
-          action: !filtered && access.manage && (
-            <Button onClick={() => setOpening(true)}>
-              <PlusIcon />
-              Open ticket
-            </Button>
-          ),
         }}
         card={(ticket) => (
           <div className='table-typography grid gap-2'>
@@ -639,12 +633,6 @@ function SchedulesView({ search, onChange, access }: TabProps) {
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add a service that repeats, like an AC service every six months.',
-          action: !filtered && access.manage && (
-            <Button onClick={() => openForm(null)}>
-              <PlusIcon />
-              Add schedule
-            </Button>
-          ),
         }}
         card={(schedule) => (
           <div className='table-typography grid gap-2'>

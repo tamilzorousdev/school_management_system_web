@@ -321,12 +321,6 @@ export function StaffPage() {
             description: filtered
               ? 'Try another name or mobile, or clear the filters.'
               : 'Add teachers and support staff so they can use the Staff app.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => setAdding(true)}>
-                <Plus className='size-4 stroke-[1.75]' />
-                Add staff
-              </Button>
-            ),
           }}
           card={(member) => (
             <div className='flex items-start gap-3 p-2.5'>

@@ -233,13 +233,6 @@ function LaundryBody() {
             description: filtered
               ? 'Try another filter or clear the filters.'
               : 'Start a batch when clothes are collected from the residents.',
-            action:
-              canEdit && !filtered ? (
-                <Button onClick={() => setCreating(true)}>
-                  <PlusIcon />
-                  New batch
-                </Button>
-              ) : undefined,
           }}
           card={(row) => (
             <div className='table-typography grid gap-2'>

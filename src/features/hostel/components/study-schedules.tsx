@@ -131,12 +131,6 @@ export function StudySchedulesTab({
           icon: CalendarIcon,
           title: 'No study schedules',
           description: 'Add study hours for a hostel, a block or a study hall.',
-          action: canEdit ? (
-            <Button onClick={() => setEditing('new')}>
-              <PlusIcon />
-              Add schedule
-            </Button>
-          ) : undefined,
         }}
         card={(row) => (
           <div className='table-typography flex items-start justify-between gap-3'>

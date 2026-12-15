@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ban, CircleOff, Tags } from 'lucide-react'
-import { CalendarIcon, CheckIcon, ClockIcon, CloseXIcon, DocumentTextIcon, EditIcon, PaperclipIcon, PlusIcon, PrinterIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
+import { CalendarIcon, CheckIcon, ClockIcon, CloseXIcon, DocumentTextIcon, EditIcon, PaperclipIcon, PrinterIcon, ReceiptIcon, RupeeCircleIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -441,12 +441,6 @@ export function EntriesTab({
             icon: filtered ? CircleOff : kind === 'expense' ? ReceiptIcon : DocumentTextIcon,
             title: filtered ? `No ${copy.plural} match these filters` : `No ${copy.plural} yet`,
             description: filtered ? 'Try other filters or clear them.' : copy.empty,
-            action: !filtered && canManage && (
-              <Button onClick={() => onAddingChange(true)}>
-                <PlusIcon />
-                Add {copy.noun}
-              </Button>
-            ),
           }}
           card={(entry) => (
             <div className='table-typography grid gap-1.5'>

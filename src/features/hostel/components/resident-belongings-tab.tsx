@@ -176,13 +176,6 @@ export function ResidentBelongingsTab({ admission }: { admission: AdmissionDetai
               icon: Package,
               title: 'No belongings recorded',
               description: 'Record phones, laptops, cycles and other valuables kept in the hostel.',
-              action:
-                canEdit && open ? (
-                  <Button variant='outline' onClick={() => setModal({ kind: 'add' })}>
-                    <PlusIcon />
-                    Record item
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-1.5'>

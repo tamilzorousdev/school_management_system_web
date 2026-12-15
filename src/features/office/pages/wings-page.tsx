@@ -216,16 +216,6 @@ export function OfficeWingsPage() {
                 icon: Building2,
                 title: 'No wings yet',
                 description: 'Add Pre-primary, Primary, Secondary and Higher Secondary.',
-                action: canEdit && (
-                  <Button
-                    size='sm'
-                    className='h-8 px-3 gap-1.5 font-medium'
-                    onClick={() => openWing(null)}
-                  >
-                    <Plus className='size-3.5 stroke-[1.75]' />
-                    Add wing
-                  </Button>
-                ),
               }}
               card={(wing) => (
                 <div className='grid gap-2'>

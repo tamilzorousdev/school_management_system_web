@@ -252,12 +252,6 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
           icon: RoutePathIcon,
           title: 'No routes yet',
           description: 'Create a route, then add its stops on the map.',
-          action: canManage && (
-            <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-              <PlusIcon className='size-3.5' />
-              New route
-            </Button>
-          ),
         }}
         card={(route) => (
           <div className='grid gap-2'>

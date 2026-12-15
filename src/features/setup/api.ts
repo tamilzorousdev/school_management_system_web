@@ -242,8 +242,8 @@ export function useSchoolProfile() {
   return useQuery({ queryKey: setupKeys.school(), queryFn: setupApi.school })
 }
 
-export function useAcademicYears() {
-  return useQuery({ queryKey: setupKeys.years(), queryFn: setupApi.years })
+export function useAcademicYears(enabled = true) {
+  return useQuery({ queryKey: setupKeys.years(), queryFn: setupApi.years, enabled })
 }
 
 export function useClasses(enabled = true) {

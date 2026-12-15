@@ -166,12 +166,6 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
             title: 'Nobody is blocked',
             description:
               'Add a person who must not enter or take a student, for example because of a court order.',
-            action: canManage && (
-              <Button onClick={() => onAddingChange(true)}>
-                <PlusIcon />
-                Block a person
-              </Button>
-            ),
           }}
           card={(block) => (
             <div className='table-typography grid gap-2'>

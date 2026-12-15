@@ -1,10 +1,5 @@
 import * as React from 'react'
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  X,
-} from 'lucide-react'
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
@@ -114,8 +109,9 @@ function formatTypingDmy(raw: string): string {
   return `${day.slice(0, 2)}-${month.slice(0, 2)}-${year.slice(0, 4)}`
 }
 
-function parseDmyToIso(text: string, min?: string, max?: string): string | null {
-  const match = text.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/)
+function parseDmyToIso(text: string, min?: string, max?: string, lenient = false): string | null {
+  const pattern = lenient ? /^(\d{1,2})-(\d{1,2})-(\d{4})$/ : /^(\d{2})-(\d{2})-(\d{4})$/
+  const match = text.trim().match(pattern)
   if (!match) return null
   const day = Number(match[1])
   const month = Number(match[2])
@@ -185,8 +181,8 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
 
-  // Controlled or uncontrolled value
-  const selectedIso = value !== undefined ? value || '' : defaultValue || ''
+  const [uncontrolledIso, setUncontrolledIso] = React.useState(defaultValue || '')
+  const selectedIso = value !== undefined ? value || '' : uncontrolledIso
   const selectedParsed = React.useMemo(() => parseDate(selectedIso), [selectedIso])
   const [editingText, setEditingText] = React.useState<string | null>(null)
 
@@ -253,6 +249,7 @@ export function DatePicker({
   }
 
   const triggerChange = (newIso: string) => {
+    setUncontrolledIso(newIso)
     if (!onChange) return
     const eventLike = {
       target: { value: newIso, id, name },
@@ -272,6 +269,18 @@ export function DatePicker({
         throw err
       }
     }
+  }
+
+  const commitEditingText = () => {
+    if (editingText !== null) {
+      if (!editingText.trim()) {
+        if (selectedIso) triggerChange('')
+      } else {
+        const iso = parseDmyToIso(editingText, min, max, true)
+        if (iso && iso !== selectedIso) triggerChange(iso)
+      }
+    }
+    setEditingText(null)
   }
 
   const handleSelectDay = (year: number, month: number, day: number) => {
@@ -392,7 +401,7 @@ export function DatePicker({
           data-slot='date-picker'
           className={cn(
             'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none',
-            'hover:border-slate-300 focus-within:border-[#127D48] focus-within:ring-[3px] focus-within:ring-[#127D48]/20',
+            'focus-within:border-[#127D48] focus-within:ring-[3px] focus-within:ring-[#127D48]/20 hover:border-slate-300',
             disabled && 'cursor-not-allowed opacity-50',
             invalid &&
               'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
@@ -406,7 +415,7 @@ export function DatePicker({
                 type='button'
                 disabled={disabled}
                 aria-label='Open calendar'
-                className='shrink-0 rounded-sm text-[#159053] outline-none transition-colors hover:text-[#0E6339] disabled:cursor-not-allowed'
+                className='shrink-0 rounded-sm text-[#159053] transition-colors outline-none hover:text-[#0E6339] disabled:cursor-not-allowed'
               >
                 <CalendarIcon
                   className={cn(
@@ -430,9 +439,8 @@ export function DatePicker({
               onChange={(e) => {
                 const formatted = formatTypingDmy(e.target.value)
                 if (!formatted) {
-                  setEditingText(null)
+                  setEditingText('')
                   setPendingIso('')
-                  triggerChange('')
                   return
                 }
                 const iso = parseDmyToIso(formatted, min, max)
@@ -444,11 +452,9 @@ export function DatePicker({
                   setEditingText(formatted)
                 }
               }}
-              onBlur={() => {
-                if (editingText !== null && !editingText.trim() && selectedIso) {
-                  triggerChange('')
-                }
-                setEditingText(null)
+              onBlur={commitEditingText}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitEditingText()
               }}
               className='w-full min-w-0 bg-transparent font-medium text-slate-800 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:cursor-not-allowed dark:text-slate-100'
             />
@@ -478,7 +484,7 @@ export function DatePicker({
             data-slot='date-picker'
             className={cn(
               'group relative flex w-full min-w-0 items-center justify-between rounded-md border border-[#D0D5DD] bg-white px-3 text-left text-sm shadow-xs transition-colors outline-none select-none',
-              'hover:bg-[#F9FAFB] hover:border-slate-300 focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
+              'hover:border-slate-300 hover:bg-[#F9FAFB] focus-visible:border-[#127D48] focus-visible:ring-[3px] focus-visible:ring-[#127D48]/20',
               disabled && 'cursor-not-allowed opacity-50',
               invalid &&
                 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
@@ -531,10 +537,9 @@ export function DatePicker({
         align={align}
         sideOffset={6}
         collisionPadding={8}
-        className='z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[286px] flex-col justify-between gap-2.5 overflow-y-auto rounded-lg border border-[#DFE4E1] bg-[#FFFFFF] p-3.5 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none table-typography dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+        className='table-typography z-50 flex max-h-[var(--radix-popover-content-available-height)] w-[286px] flex-col gap-2.5 overflow-hidden rounded-lg border border-[#DFE4E1] bg-[#FFFFFF] p-3.5 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
       >
-        {/* Top Header */}
-        <div className='flex items-center justify-between'>
+        <div className='flex shrink-0 items-center justify-between'>
           {viewMode === 'days' && (
             <>
               <button
@@ -622,139 +627,143 @@ export function DatePicker({
           )}
         </div>
 
-        {/* View Mode: Days */}
-        {viewMode === 'days' && (
-          <div>
-            {/* Weekday labels */}
-            <div className='mb-2 grid grid-cols-7 gap-1 text-center'>
-              {WEEKDAYS.map((day) => (
-                <span
-                  key={day}
-                  className='text-[12px] font-normal text-slate-400 dark:text-slate-500'
-                >
-                  {day}
-                </span>
-              ))}
-            </div>
+        <div className='min-h-0 flex-1 overflow-y-auto'>
+          {viewMode === 'days' && (
+            <div>
+              {/* Weekday labels */}
+              <div className='mb-2 grid grid-cols-7 gap-1 text-center'>
+                {WEEKDAYS.map((day) => (
+                  <span
+                    key={day}
+                    className='text-[12px] font-normal text-slate-400 dark:text-slate-500'
+                  >
+                    {day}
+                  </span>
+                ))}
+              </div>
 
-            {/* Days Grid */}
-            <div className='grid grid-cols-7 gap-y-1 gap-x-1'>
-              {calendarCells.map((cell, idx) => {
-                const cellIso = toIso(cell.year, cell.month, cell.day)
-                const activeIso = pendingIso || selectedIso
-                const isSelected = activeIso === cellIso
-                const isToday = today.iso === cellIso
-                const disabledCell = isDateDisabled(cell.year, cell.month, cell.day)
+              {/* Days Grid */}
+              <div className='grid grid-cols-7 gap-x-1 gap-y-1'>
+                {calendarCells.map((cell, idx) => {
+                  const cellIso = toIso(cell.year, cell.month, cell.day)
+                  const activeIso = pendingIso || selectedIso
+                  const isSelected = activeIso === cellIso
+                  const isToday = today.iso === cellIso
+                  const disabledCell = isDateDisabled(cell.year, cell.month, cell.day)
+
+                  return (
+                    <button
+                      key={`${cell.year}-${cell.month}-${cell.day}-${idx}`}
+                      type='button'
+                      disabled={disabledCell}
+                      onClick={() => handleSelectDay(cell.year, cell.month, cell.day)}
+                      onDoubleClick={() => handleDoubleClickDay(cell.year, cell.month, cell.day)}
+                      className={cn(
+                        'mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-[13px] transition-all',
+                        // Non-current month days (muted gray like 29, 30, 1, 2, 3, 4, 5 in screenshot)
+                        !cell.isCurrentMonth && 'font-normal text-slate-300 dark:text-slate-600',
+                        // Current month normal days
+                        cell.isCurrentMonth &&
+                          !isSelected &&
+                          !isToday &&
+                          'font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
+                        // Today outline box
+                        isToday &&
+                          !isSelected &&
+                          'border border-[#127D48] font-semibold text-[#127D48] hover:bg-[#EAF7F0]',
+                        // Selected date filled solid green
+                        isSelected &&
+                          'bg-[#127D48] font-semibold text-white shadow-xs hover:bg-[#0E6339]',
+                        disabledCell && 'pointer-events-none cursor-not-allowed opacity-20'
+                      )}
+                    >
+                      {cell.day}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* View Mode: Months */}
+          {viewMode === 'months' && (
+            <div className='grid grid-cols-3 gap-2 py-1'>
+              {MONTH_SHORT.map((name, idx) => {
+                const isSelected =
+                  selectedParsed?.year === viewYear && selectedParsed?.month === idx
+                const isCurrent = today.year === viewYear && today.month === idx
+                const disabledMonth = isMonthDisabled(idx)
 
                 return (
                   <button
-                    key={`${cell.year}-${cell.month}-${cell.day}-${idx}`}
+                    key={name}
                     type='button'
-                    disabled={disabledCell}
-                    onClick={() => handleSelectDay(cell.year, cell.month, cell.day)}
-                    onDoubleClick={() => handleDoubleClickDay(cell.year, cell.month, cell.day)}
+                    disabled={disabledMonth}
+                    onClick={() => {
+                      setNavMonth(idx)
+                      setViewMode('days')
+                    }}
                     className={cn(
-                      'flex h-8 w-8 items-center justify-center rounded-lg text-[13px] transition-all mx-auto',
-                      // Non-current month days (muted gray like 29, 30, 1, 2, 3, 4, 5 in screenshot)
-                      !cell.isCurrentMonth && 'text-slate-300 dark:text-slate-600 font-normal',
-                      // Current month normal days
-                      cell.isCurrentMonth &&
+                      'flex h-10 items-center justify-center rounded-xl text-xs font-semibold transition-all',
+                      isSelected
+                        ? 'bg-[#159053] text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                      isCurrent &&
                         !isSelected &&
-                        !isToday &&
-                        'font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
-                      // Today outline box
-                      isToday &&
-                        !isSelected &&
-                        'border border-[#127D48] font-semibold text-[#127D48] hover:bg-[#EAF7F0]',
-                      // Selected date filled solid green
-                      isSelected &&
-                        'bg-[#127D48] font-semibold text-white shadow-xs hover:bg-[#0E6339]',
-                      disabledCell && 'pointer-events-none cursor-not-allowed opacity-20'
+                        'border border-[#159053] font-bold text-[#159053]',
+                      disabledMonth && 'pointer-events-none cursor-not-allowed opacity-25'
                     )}
                   >
-                    {cell.day}
+                    {name}
                   </button>
                 )
               })}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* View Mode: Months */}
-        {viewMode === 'months' && (
-          <div className='grid grid-cols-3 gap-2 py-1'>
-            {MONTH_SHORT.map((name, idx) => {
-              const isSelected = selectedParsed?.year === viewYear && selectedParsed?.month === idx
-              const isCurrent = today.year === viewYear && today.month === idx
-              const disabledMonth = isMonthDisabled(idx)
+          {/* View Mode: Years */}
+          {viewMode === 'years' && (
+            <div className='grid grid-cols-3 gap-2 py-1'>
+              {decadeYears.map((yr) => {
+                const isSelected = selectedParsed?.year === yr
+                const isCurrent = today.year === yr
+                const disabledYear = isYearDisabled(yr)
 
-              return (
-                <button
-                  key={name}
-                  type='button'
-                  disabled={disabledMonth}
-                  onClick={() => {
-                    setNavMonth(idx)
-                    setViewMode('days')
-                  }}
-                  className={cn(
-                    'flex h-10 items-center justify-center rounded-xl text-xs font-semibold transition-all',
-                    isSelected
-                      ? 'bg-[#159053] text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-                    isCurrent && !isSelected && 'border border-[#159053] font-bold text-[#159053]',
-                    disabledMonth && 'pointer-events-none cursor-not-allowed opacity-25'
-                  )}
-                >
-                  {name}
-                </button>
-              )
-            })}
-          </div>
-        )}
+                return (
+                  <button
+                    key={yr}
+                    type='button'
+                    disabled={disabledYear}
+                    onClick={() => {
+                      setNavYear(yr)
+                      setViewMode('months')
+                    }}
+                    className={cn(
+                      'flex h-10 items-center justify-center rounded-xl text-xs font-semibold transition-all',
+                      isSelected
+                        ? 'bg-[#159053] text-white shadow-xs'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
+                      isCurrent &&
+                        !isSelected &&
+                        'border border-[#159053] font-bold text-[#159053]',
+                      disabledYear && 'pointer-events-none cursor-not-allowed opacity-25'
+                    )}
+                  >
+                    {yr}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
 
-        {/* View Mode: Years */}
-        {viewMode === 'years' && (
-          <div className='grid grid-cols-3 gap-2 py-1'>
-            {decadeYears.map((yr) => {
-              const isSelected = selectedParsed?.year === yr
-              const isCurrent = today.year === yr
-              const disabledYear = isYearDisabled(yr)
+        <div className='shrink-0 border-t border-slate-100 dark:border-slate-800' />
 
-              return (
-                <button
-                  key={yr}
-                  type='button'
-                  disabled={disabledYear}
-                  onClick={() => {
-                    setNavYear(yr)
-                    setViewMode('months')
-                  }}
-                  className={cn(
-                    'flex h-10 items-center justify-center rounded-xl text-xs font-semibold transition-all',
-                    isSelected
-                      ? 'bg-[#159053] text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
-                    isCurrent && !isSelected && 'border border-[#159053] font-bold text-[#159053]',
-                    disabledYear && 'pointer-events-none cursor-not-allowed opacity-25'
-                  )}
-                >
-                  {yr}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Bottom Divider */}
-        <div className='border-t border-slate-100 dark:border-slate-800' />
-
-        {/* Bottom Footer */}
-        <div className='flex items-center justify-between text-[13px]'>
+        <div className='flex shrink-0 items-center justify-between text-[13px]'>
           <button
             type='button'
             onClick={handleToday}
-            className='font-semibold text-[#127D48] transition-colors hover:underline cursor-pointer'
+            className='cursor-pointer font-semibold text-[#127D48] transition-colors hover:underline'
           >
             Today
           </button>
@@ -890,7 +899,15 @@ export function DateTimePicker({
       cells.push({ year: nextY, month: nextM, day: d, isCurrentMonth: false })
     }
     return cells
-  }, [viewYear, viewMonth, daysInMonth, firstDay, daysInPrevMonth, prevMonthInfo.y, prevMonthInfo.m])
+  }, [
+    viewYear,
+    viewMonth,
+    daysInMonth,
+    firstDay,
+    daysInPrevMonth,
+    prevMonthInfo.y,
+    prevMonthInfo.m,
+  ])
 
   const prevMonth = () => {
     if (viewMonth === 0) {
@@ -976,9 +993,9 @@ export function DateTimePicker({
         align={align}
         sideOffset={6}
         collisionPadding={8}
-        className='z-50 max-h-[var(--radix-popover-content-available-height)] w-auto overflow-y-auto rounded-lg border border-[#DFE4E1] bg-white p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+        className='z-50 flex max-h-[var(--radix-popover-content-available-height)] w-auto flex-col overflow-hidden rounded-lg border border-[#DFE4E1] bg-white p-4 text-slate-800 shadow-[0px_4px_8px_-2px_#0F171414,0px_2px_4px_-2px_#0F17140A] outline-none select-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
       >
-        <div className='flex flex-col gap-4 sm:flex-row'>
+        <div className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto sm:flex-row'>
           {/* Calendar Side */}
           <div className='flex w-[254px] flex-col gap-3'>
             <div className='flex items-center justify-between'>
@@ -1107,9 +1124,9 @@ export function DateTimePicker({
           </div>
         </div>
 
-        <div className='my-3 border-t border-slate-100 dark:border-slate-800' />
+        <div className='my-3 shrink-0 border-t border-slate-100 dark:border-slate-800' />
 
-        <div className='flex items-center justify-between text-[13px]'>
+        <div className='flex shrink-0 items-center justify-between text-[13px]'>
           <button
             type='button'
             onClick={() => {

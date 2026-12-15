@@ -322,13 +322,6 @@ function LockersView() {
             description: filtered
               ? 'Try another block or status, or clear the filters.'
               : 'Add lockers one by one, or a numbered run at once.',
-            action:
-              canManage && !filtered ? (
-                <Button onClick={() => setBulk(true)}>
-                  <Layers />
-                  Add lockers in bulk
-                </Button>
-              ) : undefined,
           }}
           card={(row) => (
             <div className='table-typography grid gap-1.5'>

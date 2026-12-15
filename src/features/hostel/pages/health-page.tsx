@@ -330,13 +330,6 @@ function HealthBody() {
               description: filtered
                 ? 'Try another search or clear the filters.'
                 : 'Record an illness, an injury or a check-up of a resident.',
-              action:
-                canEdit && !filtered ? (
-                  <Button onClick={() => setRecording(true)}>
-                    <PlusIcon />
-                    Record health event
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='table-typography grid gap-2'>

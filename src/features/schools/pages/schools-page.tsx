@@ -170,12 +170,6 @@ export function SchoolsPage() {
             description: search
               ? 'Try another name or code.'
               : 'Add the first school and its admin.',
-            action: !search && (
-              <Button variant='primary' size='sm' onClick={() => setEditing('new')}>
-                <Plus className='size-4 stroke-[1.75]' />
-                Add school
-              </Button>
-            ),
           }}
           card={(school) => (
             <div className='flex items-center justify-between gap-3 p-3'>

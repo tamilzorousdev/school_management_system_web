@@ -96,14 +96,6 @@ export function YearsTab({ canManage }: { canManage: boolean }) {
           icon={CalendarRange}
           title='No academic year yet'
           description='Add the current year first, for example 2026-27 from June to April.'
-          action={
-            canManage && (
-              <Button variant='primary' onClick={() => setForm({ kind: 'year' })}>
-                <Plus className='size-4 stroke-[1.75]' />
-                Add year
-              </Button>
-            )
-          }
         />
       ) : (
         <div className='grid gap-4 lg:grid-cols-2'>

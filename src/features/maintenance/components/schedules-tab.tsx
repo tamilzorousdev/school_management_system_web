@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CircleOff, Power } from 'lucide-react'
-import { CalendarIcon, EditIcon, ListIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
+import { CalendarIcon, EditIcon, ListIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -331,12 +331,6 @@ export function SchedulesTab({
             description: filtered
               ? 'Try another bus, service or status, or clear the filters.'
               : 'Apply the standard plan to every bus in one click, or add your own rule.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <PlusIcon className='size-3.5' />
-                Add rule
-              </Button>
-            ),
           }}
           card={(schedule) => (
             <div className='grid gap-1.5'>

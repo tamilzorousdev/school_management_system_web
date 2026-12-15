@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CircleOff, HandCoins, History, Hourglass, MapPinOff } from 'lucide-react'
-import { AlertTriangleIcon, CalendarIcon, CheckIcon, CloseXIcon, DocumentTextIcon, EditIcon, FuelPumpIcon, PlusIcon, RupeeCircleIcon, SpeedometerIcon, TrashIcon } from '@/components/common/icon'
+import { AlertTriangleIcon, CalendarIcon, CheckIcon, CloseXIcon, DocumentTextIcon, EditIcon, FuelPumpIcon, RupeeCircleIcon, SpeedometerIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -465,12 +465,6 @@ export function FuelTab({
             description: filtered
               ? 'Try another bus, status or dates, or clear the filters.'
               : 'Log each fill from the fuel bill, or let drivers add them from the app for you to check.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <PlusIcon className='size-3.5' />
-                Add fuel entry
-              </Button>
-            ),
           }}
           card={(entry) => (
             <div className='grid gap-1.5'>

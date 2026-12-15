@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ban, CircleDot, CircleOff, Cpu } from 'lucide-react'
-import { CheckCircleIcon, CheckIcon, DocumentTextIcon, EditIcon, ImageIcon, PlusIcon, RupeeCircleIcon, TimerIcon, WrenchToolsIcon } from '@/components/common/icon'
+import { CheckCircleIcon, CheckIcon, DocumentTextIcon, EditIcon, ImageIcon, RupeeCircleIcon, TimerIcon, WrenchToolsIcon } from '@/components/common/icon'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/common/list-toolbar'
@@ -451,12 +451,6 @@ export function TicketsTab({
             description: filtered
               ? 'Try another bus, type or status, or clear the filters.'
               : 'Tickets come from engine fault codes, driver reports and failed pre-trip checks, or you can add one by hand.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => onAddingChange(true)}>
-                <PlusIcon className='size-3.5' />
-                Add ticket
-              </Button>
-            ),
           }}
           card={(ticket) => (
             <div className='grid gap-1.5'>

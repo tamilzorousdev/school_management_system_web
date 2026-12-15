@@ -326,12 +326,6 @@ export function StudentsTab({
           description: filtered
             ? 'Try another name, or clear the filters.'
             : 'Assign students to a route and stop, or add them from the route builder.',
-          action: !filtered && canManage && (
-            <Button variant='primary' size='sm' onClick={() => setAdding(true)}>
-              <PlusIcon className='size-3.5' />
-              Assign student
-            </Button>
-          ),
         }}
         card={(rider) => (
           <div className='grid gap-2'>

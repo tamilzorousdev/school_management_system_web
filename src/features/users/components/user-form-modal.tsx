@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import type { AppSection } from '@/features/auth/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
+import { useSelectedSchool } from '@/lib/auth/school-context'
 import { cn } from '@/lib/utils'
 import { useRoles, useSaveUser, type Role, type UserListItem } from '../api'
 import { APP_LABELS, getRoleMeta } from '../labels'
@@ -63,6 +64,7 @@ export function UserFormModal({
   currentUserId,
 }: UserFormModalProps) {
   const save = useSaveUser()
+  const selectedSchool = useSelectedSchool()
   const editing = Boolean(user)
 
   return (
@@ -112,6 +114,7 @@ export function UserFormModal({
         user={user ?? null}
         canAssignSuperAdmin={canAssignSuperAdmin}
         onSubmit={async (values) => {
+          const isSuperTarget = values.role_codes.includes('SUPER_ADMIN')
           await save.mutateAsync({
             id: user?.id,
             input: {
@@ -121,6 +124,9 @@ export function UserFormModal({
               role_codes: values.role_codes,
               language: values.language,
               status: values.active ? 'active' : 'inactive',
+              ...(!editing && canAssignSuperAdmin && !isSuperTarget && selectedSchool
+                ? { school_id: selectedSchool }
+                : {}),
             },
           })
           alerts.success(editing ? 'User updated' : 'User created', {
@@ -143,6 +149,7 @@ interface UserFormProps {
 
 function UserForm({ user, canAssignSuperAdmin, onSubmit }: UserFormProps) {
   const roles = useRoles()
+  const selectedSchool = useSelectedSchool()
   const {
     register,
     control,
@@ -162,6 +169,10 @@ function UserForm({ user, canAssignSuperAdmin, onSubmit }: UserFormProps) {
   })
 
   const submit = handleSubmit(async (values) => {
+    if (!user && canAssignSuperAdmin && !values.role_codes.includes('SUPER_ADMIN') && !selectedSchool) {
+      setError('root', { message: 'Choose a school first' })
+      return
+    }
     try {
       await onSubmit(values)
     } catch (error) {

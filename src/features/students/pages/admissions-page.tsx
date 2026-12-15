@@ -359,12 +359,6 @@ export function AdmissionsPage() {
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Take the first application for this year.',
-            action: !filtered && canManage && (
-              <Button variant='primary' size='sm' onClick={() => setCreating(true)}>
-                <PlusIcon className='size-4 stroke-[1.75]' />
-                New application
-              </Button>
-            ),
           }}
           card={(admission) => (
             <div className='flex items-start gap-3 p-3'>

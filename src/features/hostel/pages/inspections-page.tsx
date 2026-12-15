@@ -188,12 +188,10 @@ export function InspectionsPage() {
           search={search}
           hostelFilter={hostelFilter}
           roomFilter={roomFilter}
-          canInspect={canInspect}
           setSearch={setSearch}
           onClear={() => switchTab('inspections')}
           onOpen={openInspection}
           onPageChange={onPageChange}
-          onCreate={() => setModal({ kind: 'inspect' })}
         />
       )}
       {tab === 'due' && (
@@ -221,7 +219,6 @@ export function InspectionsPage() {
           onPageChange={onPageChange}
           onEdit={(asset) => setModal({ kind: 'edit-asset', asset })}
           onRemove={(asset) => setModal({ kind: 'remove-asset', asset })}
-          onCreate={() => setModal({ kind: 'add-asset' })}
         />
       )}
 
@@ -257,22 +254,18 @@ function InspectionsTab({
   search,
   hostelFilter,
   roomFilter,
-  canInspect,
   setSearch,
   onClear,
   onOpen,
   onPageChange,
-  onCreate,
 }: {
   search: InspectionsSearch
   hostelFilter: ReactNode
   roomFilter: ReactNode
-  canInspect: boolean
   setSearch: (patch: Partial<InspectionsSearch>) => void
   onClear: () => void
   onOpen: (id: number) => void
   onPageChange: (page: number) => void
-  onCreate: () => void
 }) {
   const sort = search.sort && INSPECTION_SORTS.includes(search.sort) ? search.sort : 'inspected_at'
   const order = search.order ?? 'desc'
@@ -415,13 +408,6 @@ function InspectionsTab({
           description: filtered
             ? 'Try another room or date, or clear the filters.'
             : 'Inspect a room with the checklist to start the record.',
-          action:
-            canInspect && !filtered ? (
-              <Button onClick={onCreate}>
-                <PlusIcon />
-                New inspection
-              </Button>
-            ) : undefined,
         }}
         card={(row) => (
           <div className='table-typography grid gap-1.5'>
@@ -613,7 +599,6 @@ function AssetsTab({
   onPageChange,
   onEdit,
   onRemove,
-  onCreate,
 }: {
   search: InspectionsSearch
   hostelFilter: ReactNode
@@ -624,7 +609,6 @@ function AssetsTab({
   onPageChange: (page: number) => void
   onEdit: (asset: RoomAsset) => void
   onRemove: (asset: RoomAsset) => void
-  onCreate: () => void
 }) {
   const sort = search.sort && ASSET_SORTS.includes(search.sort) ? search.sort : 'room_no'
   const order = search.order ?? (sort === 'room_no' || sort === 'item_name' ? 'asc' : 'desc')
@@ -761,13 +745,6 @@ function AssetsTab({
           description: filtered
             ? 'Try another room or condition, or clear the filters.'
             : 'Add items room by room, or apply a standard set to many rooms.',
-          action:
-            canInventory && !filtered ? (
-              <Button onClick={onCreate}>
-                <PlusIcon />
-                Add to room
-              </Button>
-            ) : undefined,
         }}
         card={(row) => (
           <div className='table-typography grid gap-1.5'>

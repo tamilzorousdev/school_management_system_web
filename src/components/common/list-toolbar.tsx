@@ -48,10 +48,14 @@ export function SearchBox({
 
   return (
     <div className={compact ? 'relative w-full sm:w-80' : 'relative w-full sm:max-w-xs'}>
-      <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground stroke-[1.75]' />
+      <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 stroke-[1.75] text-muted-foreground' />
       <Input
         ref={ref}
-        type='search'
+        type='text'
+        role='searchbox'
+        inputMode='search'
+        enterKeyHint='search'
+        autoComplete='off'
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
@@ -62,11 +66,10 @@ export function SearchBox({
         }}
         placeholder={placeholder}
         aria-label={label}
-        className={`pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden${
-          compact
-            ? ' h-8 border-[#DFE4E1] bg-white text-[13px] dark:border-border dark:bg-card'
-            : ''
-        }`}
+        className={cn(
+          'pr-10 pl-9',
+          compact && 'h-8 border-[#DFE4E1] bg-white text-[13px] dark:border-border dark:bg-card'
+        )}
       />
       {text ? (
         <button

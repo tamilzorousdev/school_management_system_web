@@ -44,6 +44,7 @@ export interface UserInput {
   role_codes: string[]
   status?: UserStatus
   language?: Language
+  school_id?: number
 }
 
 export interface UserListParams {

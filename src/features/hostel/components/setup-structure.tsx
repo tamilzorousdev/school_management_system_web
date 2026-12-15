@@ -152,14 +152,6 @@ export function SetupStructure({
             icon={BuildingIcon}
             title='No blocks yet'
             description={`Add the blocks or wings of ${hostel?.name ?? 'this hostel'}, then their floors.`}
-            action={
-              canManage ? (
-                <Button onClick={() => setBlockForm({ block: null })}>
-                  <PlusIcon />
-                  Add block
-                </Button>
-              ) : undefined
-            }
           />
         </Card>
       ) : (

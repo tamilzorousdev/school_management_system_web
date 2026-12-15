@@ -286,13 +286,6 @@ export function SurveysPage() {
             description: search.search
               ? 'Clear the search to see every form in this tab.'
               : empty.description,
-            action:
-              canManage && !search.search ? (
-                <Button size='sm' onClick={() => void navigate({ to: '/surveys/new' })}>
-                  <PlusIcon />
-                  New form
-                </Button>
-              ) : undefined,
           }}
           card={(row) => (
             <div className='table-typography grid gap-2'>

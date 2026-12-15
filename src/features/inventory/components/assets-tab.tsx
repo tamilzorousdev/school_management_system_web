@@ -645,12 +645,6 @@ export function AssetsTab(props: {
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Register assets one by one or import the existing register from Excel.',
-            action: !filtered && access.manage && (
-              <Button onClick={() => setDialog({ kind: 'register' })}>
-                <PlusIcon />
-                Register asset
-              </Button>
-            ),
           }}
           card={(asset) => (
             <div className='table-typography flex items-start gap-3'>

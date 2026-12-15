@@ -68,14 +68,6 @@ export function SetupCountersCard({ canManage }: { canManage: boolean }) {
           icon={Store}
           title='No counters yet'
           description='Add the counters where food is served.'
-          action={
-            canManage && (
-              <Button variant='primary' onClick={openCreate}>
-                <PlusIcon />
-                Add counter
-              </Button>
-            )
-          }
         />
       ) : (
         <ul className='divide-y'>

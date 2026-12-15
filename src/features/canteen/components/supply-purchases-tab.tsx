@@ -243,12 +243,6 @@ export function PurchasesTab({
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Order stock from a supplier and receive it here.',
-            action: !filtered && access.stock && (
-              <Button onClick={() => setCreating(true)}>
-                <PlusIcon />
-                New order
-              </Button>
-            ),
           }}
           card={(purchase) => (
             <div className='grid gap-1.5'>

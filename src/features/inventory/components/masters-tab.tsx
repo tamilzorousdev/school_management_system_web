@@ -282,12 +282,6 @@ function CategoriesView({ search, onChange, access }: TabProps) {
           title: 'No categories yet',
           description:
             'Add asset categories like Laptops or Furniture, and stock categories like Stationery.',
-          action: access.manage && (
-            <Button onClick={() => openForm(null)}>
-              <PlusIcon />
-              Add category
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1'>
@@ -474,12 +468,6 @@ function LocationsView({ search, onChange, access }: TabProps) {
           description: filtered
             ? 'Try another search or clear the filters.'
             : 'Add rooms, labs and offices, or bring in the rooms used in the timetable.',
-          action: !filtered && access.manage && (
-            <Button onClick={() => openForm(null)}>
-              <PlusIcon />
-              Add location
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1'>
@@ -624,16 +612,6 @@ function DepartmentsView({ access }: TabProps) {
           icon: UsersIcon,
           title: 'No departments yet',
           description: 'Add them here, or create one for every department name on staff profiles.',
-          action: access.manage && (
-            <Button
-              variant='outline'
-              loading={sync.isPending}
-              onClick={() => void syncDepartments()}
-            >
-              <RefreshIcon />
-              Add departments from staff
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1'>
@@ -846,12 +824,6 @@ function VendorsView({ access }: TabProps) {
           icon: Truck,
           title: 'No vendors yet',
           description: 'Add the shops and suppliers you buy from or who do repairs and AMC.',
-          action: access.manage && (
-            <Button onClick={() => openForm(null)}>
-              <PlusIcon />
-              Add vendor
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1'>
@@ -955,12 +927,6 @@ function StoresView({ access }: TabProps) {
           icon: BuildingIcon,
           title: 'No stores yet',
           description: 'Add at least one store to receive stock and keep assets not given out.',
-          action: access.manage && (
-            <Button onClick={() => openForm(null)}>
-              <PlusIcon />
-              Add store
-            </Button>
-          ),
         }}
         card={(item) => (
           <div className='table-typography grid gap-1'>

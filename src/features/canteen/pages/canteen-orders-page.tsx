@@ -75,7 +75,6 @@ export function CanteenOrdersPage() {
           setSearch={setSearch}
           setPage={setPage}
           canOrder={canOrder}
-          onNew={() => setCreating(true)}
           onView={(order) => setViewingId(order.id)}
           onPay={setPaying}
           onCancel={setCancelling}

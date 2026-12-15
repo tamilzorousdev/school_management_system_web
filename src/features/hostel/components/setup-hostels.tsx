@@ -193,12 +193,6 @@ export function SetupHostels() {
             icon: BuildingIcon,
             title: 'No hostels yet',
             description: 'Add the first hostel, then its blocks, floors, room types and rooms.',
-            action: canManage ? (
-              <Button onClick={() => setForm({ hostel: null })}>
-                <PlusIcon />
-                Add hostel
-              </Button>
-            ) : undefined,
           }}
           card={(row) => (
             <div className='flex items-start justify-between gap-3'>

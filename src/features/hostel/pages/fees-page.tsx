@@ -297,13 +297,6 @@ export function HostelFeesPage() {
               description: filtered
                 ? 'Try another name or hostel, or clear the filters.'
                 : 'Set the instalments, then bill hostel fees for residents with a bed.',
-              action:
-                !filtered && canFees ? (
-                  <Button onClick={() => setBilling(true)}>
-                    <ReceiptIcon />
-                    Bill hostel fees
-                  </Button>
-                ) : undefined,
             }}
             card={(row) => (
               <div className='grid gap-1.5'>

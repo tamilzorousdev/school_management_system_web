@@ -53,6 +53,11 @@ export function slotText(
   return slot.session === 'morning' ? 'Morning (1st period)' : 'Afternoon (5th period)'
 }
 
+export interface BoardAbsentStudent {
+  student_id: number
+  full_name: string
+}
+
 export interface BoardSection extends AttendanceSummary {
   section_id: number
   name: string
@@ -65,6 +70,7 @@ export interface BoardSection extends AttendanceSummary {
   afternoon_marked: boolean
   taken_by: string | null
   taken_at: string | null
+  absent_students?: BoardAbsentStudent[]
 }
 
 export interface BoardOnDuty {
@@ -260,6 +266,8 @@ export interface StaffBoardParams {
   limit?: number
   search?: string
   status?: StaffBoardStatus
+  sort?: 'name'
+  order?: 'asc' | 'desc'
 }
 
 export interface BulkSkip {
@@ -492,7 +500,10 @@ export function useAttendanceBoard(date: string, slot: AttendanceSlot = { sessio
   return useQuery({
     queryKey: attendanceKeys.board(date, slot),
     queryFn: () => attendanceApi.board(date, slot),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === date && previousQuery?.queryKey[3] === slotKey(slot)
+        ? previousData
+        : undefined,
   })
 }
 

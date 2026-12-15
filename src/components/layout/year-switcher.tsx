@@ -1,13 +1,21 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Combobox } from '@/components/common/combobox'
+import { useMe } from '@/features/auth/api'
 import { useAcademicYears } from '@/features/setup/api'
+import { useSelectedSchool } from '@/lib/auth/school-context'
 import { yearContext, useViewingYear } from '@/lib/auth/year-context'
+
+function useYearsReady() {
+  const me = useMe().data
+  const selectedSchool = useSelectedSchool()
+  return Boolean(me?.school || selectedSchool)
+}
 
 export function YearSwitcher() {
   const queryClient = useQueryClient()
   const viewing = useViewingYear()
-  const years = useAcademicYears()
+  const years = useAcademicYears(useYearsReady())
   const items = [...(years.data ?? [])].sort((a, b) => b.start_date.localeCompare(a.start_date))
   const current = items.find((year) => year.is_current)
   const chosen = items.find((year) => year.id === viewing)
@@ -54,7 +62,7 @@ export function YearSwitcher() {
 export function PastYearBanner() {
   const queryClient = useQueryClient()
   const viewing = useViewingYear()
-  const years = useAcademicYears()
+  const years = useAcademicYears(useYearsReady())
   const chosen = years.data?.find((year) => year.id === viewing && !year.is_current)
   if (!chosen) return null
 

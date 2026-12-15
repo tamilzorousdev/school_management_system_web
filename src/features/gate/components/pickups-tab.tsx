@@ -208,12 +208,6 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
                 title: 'No pickup persons saved',
                 description:
                   'Parents registered in the app can always pick up. Save grandparents, drivers or others here with a photo for the gate.',
-                action: canManage && (
-                  <Button onClick={() => onAddingChange(true)}>
-                    <PlusIcon />
-                    Add pickup person
-                  </Button>
-                ),
               }}
               card={(pickup) => (
                 <div className='grid gap-2'>

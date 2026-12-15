@@ -364,12 +364,6 @@ export function AllocationsTab(props: {
             description: filtered
               ? 'Try another search or clear the filters.'
               : 'Allocate assets in store to staff, departments or rooms.',
-            action: !filtered && access.manage && (
-              <Button onClick={() => setDialog({ kind: 'allocate' })}>
-                <HandHelping />
-                Allocate
-              </Button>
-            ),
           }}
           card={(allocation) => (
             <div className='table-typography grid gap-1.5'>
