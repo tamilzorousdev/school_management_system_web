@@ -5,7 +5,6 @@ import {
   BellRing,
   CalendarClock,
   Coffee,
-  Plus,
   RotateCcw,
   Save,
   Trash2,
@@ -233,19 +232,17 @@ function BellEditor({
       return next
     })
 
-  const add = (kind: 'period' | 'break') =>
+  const addBreak = () =>
     setRows((current) => {
       const start = current.at(-1)?.end_time ?? '08:50'
-      const teaching = current.filter((row) => !row.is_break && !row.is_special).length
-      const isBreak = kind === 'break'
       return [
         ...current,
         {
           key: nextKey++,
-          name: isBreak ? 'Break' : `Period ${teaching + 1}`,
+          name: 'Break',
           start_time: start,
-          end_time: addMinutes(start, isBreak ? 15 : 45),
-          is_break: isBreak,
+          end_time: addMinutes(start, 15),
+          is_break: true,
           is_special: false,
           section_ids: null,
         },
@@ -397,11 +394,7 @@ function BellEditor({
                 Reset to default
               </Button>
             )}
-            <Button variant='outline' size='sm' onClick={() => add('period')}>
-              <Plus />
-              Add period
-            </Button>
-            <Button variant='outline' size='sm' onClick={() => add('break')}>
+            <Button variant='outline' size='sm' onClick={addBreak}>
               <Coffee />
               Add break
             </Button>
@@ -584,8 +577,8 @@ function BellEditor({
       <ConfirmDialog
         open={Boolean(removing)}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title='Delete period?'
-        description={`Are you sure you want to delete ${removing?.name || 'this period'}? It is removed when you save the bell schedule.`}
+        title={removing?.is_break ? 'Delete break?' : 'Delete period?'}
+        description={`Are you sure you want to delete this ${removing?.is_break ? 'break' : 'period'}${removing?.name ? ` (${removing.name})` : ''}? It is removed when you save the bell schedule.`}
         confirmText='Delete'
         destructive
         onConfirm={() => {

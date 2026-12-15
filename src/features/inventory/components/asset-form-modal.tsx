@@ -5,6 +5,7 @@ import { CheckCircleIcon, PrinterIcon } from '@/components/common/icon'
 import { z } from 'zod'
 import { AppModal } from '@/components/common/app-modal'
 import { Combobox } from '@/components/common/combobox'
+import { DatePicker } from '@/components/common/date-picker'
 import { FormField } from '@/components/common/form-field'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -473,7 +474,19 @@ function AssetForm({
           label='Purchase date'
           error={errors.purchase_date?.message}
         >
-          <Input id='asset-purchase-date' type='date' {...register('purchase_date')} />
+          <Controller
+            control={control}
+            name='purchase_date'
+            render={({ field }) => (
+              <DatePicker
+                id='asset-purchase-date'
+                name={field.name}
+                value={field.value ?? ''}
+                invalid={Boolean(errors.purchase_date)}
+                onChange={(value: string) => field.onChange(value)}
+              />
+            )}
+          />
         </FormField>
         <FormField
           id='asset-cost'
@@ -541,10 +554,34 @@ function AssetForm({
           label='Warranty until'
           error={errors.warranty_until?.message}
         >
-          <Input id='asset-warranty' type='date' {...register('warranty_until')} />
+          <Controller
+            control={control}
+            name='warranty_until'
+            render={({ field }) => (
+              <DatePicker
+                id='asset-warranty'
+                name={field.name}
+                value={field.value ?? ''}
+                invalid={Boolean(errors.warranty_until)}
+                onChange={(value: string) => field.onChange(value)}
+              />
+            )}
+          />
         </FormField>
         <FormField id='asset-amc' label='AMC until' error={errors.amc_until?.message}>
-          <Input id='asset-amc' type='date' {...register('amc_until')} />
+          <Controller
+            control={control}
+            name='amc_until'
+            render={({ field }) => (
+              <DatePicker
+                id='asset-amc'
+                name={field.name}
+                value={field.value ?? ''}
+                invalid={Boolean(errors.amc_until)}
+                onChange={(value: string) => field.onChange(value)}
+              />
+            )}
+          />
         </FormField>
         <FormField id='asset-amc-vendor' label='AMC vendor'>
           <Controller

@@ -24,7 +24,8 @@ export function AttendancePage() {
   const date = search.date ?? today()
   const staffWaiting = useStaffLeaves({ page: 1, limit: 1, status: 'waiting' })
   const studentWaiting = useStudentLeaves({ page: 1, limit: 1, status: 'pending' })
-  const leaveWaiting = (staffWaiting.data?.total ?? 0) + (studentWaiting.data?.total ?? 0)
+  const leaveWaiting =
+    search.leave === 'staff' ? staffWaiting.data?.total : studentWaiting.data?.total
   const missedPunches = useMissedPunchInsights()
 
   const setSearch = (patch: Partial<AttendanceSearch>) =>
