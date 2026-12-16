@@ -77,6 +77,7 @@ export interface StudentDetail extends StudentListItem, IdentityDetail {
     roll_no: number | null
     status: string
     is_current: boolean
+    is_upcoming: boolean
   }[]
   emergency_contacts: { id: number; name: string; relation: string; mobile: string }[]
 }

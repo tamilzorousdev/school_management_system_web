@@ -58,6 +58,7 @@ import {
   RELATION_LABELS,
   STUDENT_STATUS,
   classSection,
+  enrollmentHistoryBadge,
   yearsLabel,
 } from '../labels'
 import {
@@ -556,25 +557,22 @@ function ProfileTab({
       <Card className='grid content-start gap-6 p-4 sm:p-5'>
         <Block title='Class history'>
           <ul className='grid overflow-hidden rounded-lg border'>
-            {student.history.map((row) => (
-              <li
-                key={row.academic_year}
-                className='flex items-center justify-between gap-3 border-b px-3 py-2.5 text-sm last:border-0'
-              >
-                <span className='font-semibold'>{row.academic_year}</span>
-                <span className='text-muted-foreground'>
-                  Class {classSection(row.class_name, row.section_name)}
-                  {row.roll_no ? ` · Roll ${row.roll_no}` : ''}
-                </span>
-                {row.is_current ? (
-                  <Badge tone='success'>Current</Badge>
-                ) : (
-                  <Badge tone='neutral' className='capitalize'>
-                    {row.status}
-                  </Badge>
-                )}
-              </li>
-            ))}
+            {student.history.map((row) => {
+              const badge = enrollmentHistoryBadge(row)
+              return (
+                <li
+                  key={row.academic_year}
+                  className='flex items-center justify-between gap-3 border-b px-3 py-2.5 text-sm last:border-0'
+                >
+                  <span className='font-semibold'>{row.academic_year}</span>
+                  <span className='text-muted-foreground'>
+                    Class {classSection(row.class_name, row.section_name)}
+                    {row.roll_no ? ` · Roll ${row.roll_no}` : ''}
+                  </span>
+                  <Badge tone={badge.tone}>{badge.label}</Badge>
+                </li>
+              )
+            })}
           </ul>
         </Block>
         <Block title='Emergency contacts'>

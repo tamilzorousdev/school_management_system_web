@@ -74,7 +74,13 @@ export function PromotionModal({ onClose }: { onClose: () => void }) {
   const [detained, setDetained] = useState<number[]>([])
   const promote = useStudentMutation((input: PromotionInput) => recordsApi.promote(input))
   const data = preview.data
-  const toClassId = target.for === classId ? target.classId : (data?.suggested_class?.id ?? null)
+  const fromClass = classes.data?.find((item) => item.id === classId) ?? null
+  const higherClasses = fromClass
+    ? (classes.data ?? []).filter((item) => item.grade_level > fromClass.grade_level)
+    : []
+  const rawToClassId = target.for === classId ? target.classId : (data?.suggested_class?.id ?? null)
+  const toClassId =
+    rawToClassId && higherClasses.some((item) => item.id === rawToClassId) ? rawToClassId : null
   const toSectionId = target.for === classId ? target.sectionId : null
   const nextYearId = data?.to_year.id
   const nextSections = useSections(
@@ -182,6 +188,7 @@ export function PromotionModal({ onClose }: { onClose: () => void }) {
               onChange={(value) => {
                 setClassId(value ? Number(value) : null)
                 setFromSectionId(null)
+                setTarget({ classId: null, sectionId: null, for: null })
                 setDetained([])
               }}
               highlightSelected={false}
@@ -214,13 +221,24 @@ export function PromotionModal({ onClose }: { onClose: () => void }) {
               <ArrowRightIcon className='size-5 text-muted-foreground' />
             </span>
           </div>
-          <FormField id='promote-to' label={data ? `Class in ${data.to_year.name}` : 'Next class'}>
+          <FormField
+            id='promote-to'
+            label={data ? `Class in ${data.to_year.name}` : 'Next class'}
+            hint={
+              fromClass && higherClasses.length === 0
+                ? 'Final class — students pass out as alumni when the next year becomes current.'
+                : undefined
+            }
+          >
             <Combobox
               id='promote-to'
               label='Next class'
               value={toClassId ? String(toClassId) : undefined}
-              placeholder='Choose class'
-              options={(classes.data ?? []).map((item) => ({
+              placeholder={
+                fromClass && higherClasses.length === 0 ? 'Final class' : 'Choose class'
+              }
+              emptyText='No higher class to promote into'
+              options={higherClasses.map((item) => ({
                 value: String(item.id),
                 label: `Class ${item.name}`,
               }))}
