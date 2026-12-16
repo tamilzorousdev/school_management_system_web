@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Check, Plus, Trash } from 'lucide-react'
 import { AppModal } from '@/components/common/app-modal'
+import { ErrorState } from '@/components/common/display'
 import { FormField } from '@/components/common/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -148,6 +149,8 @@ export function BankModal({
               <Skeleton key={index} className='h-14' />
             ))}
           </div>
+        ) : current.isError ? (
+          <ErrorState message={current.error.message} onRetry={() => current.refetch()} />
         ) : (
           <BankForm
             initial={current.data}
@@ -272,6 +275,7 @@ function BankForm({
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     const next: Record<string, string> = {}
+    const seen = new Set<string>()
     drafts.forEach((d, idx) => {
       if (!d.account_holder || d.account_holder.trim().length < 2) {
         next[`${idx}.account_holder`] = 'Enter the account holder name'
@@ -287,6 +291,16 @@ function BankForm({
       }
       if (d.pan && !PAN.test(d.pan)) {
         next[`${idx}.pan`] = 'PAN must look like ABCPV1234K'
+      }
+      const normalizedIfsc = d.ifsc.trim().toUpperCase()
+      const normalizedNo = d.account_no.trim()
+      if (normalizedIfsc && normalizedNo) {
+        const key = `${normalizedIfsc}::${normalizedNo}`
+        if (seen.has(key)) {
+          next[`${idx}.account_no`] = 'This bank account is already added'
+        } else {
+          seen.add(key)
+        }
       }
     })
     setErrors(next)
@@ -314,7 +328,7 @@ function BankForm({
   return (
     <form id='bank-form' onSubmit={submit} noValidate className='flex flex-col gap-4'>
       <RootError message={errors.root} />
-      <div className='flex max-h-[60vh] flex-col gap-4 overflow-y-auto px-1'>
+      <div className='flex max-h-[60vh] flex-col gap-4 overflow-x-hidden overflow-y-auto px-1'>
         {drafts.map((d, index) => (
           <div
             key={index}
@@ -347,6 +361,7 @@ function BankForm({
               {drafts.length > 1 && (
                 <button
                   type='button'
+                  aria-label={`Remove ${d.bank_name || `bank account ${index + 1}`}`}
                   onClick={() => removeAccount(index)}
                   className='inline-flex size-8 items-center justify-center rounded-md border border-[#FDA29B] bg-white text-[#D92D20] hover:bg-rose-50 transition-colors'
                   title='Remove account'
@@ -356,13 +371,13 @@ function BankForm({
               )}
             </div>
 
-            <div className='grid gap-4 sm:grid-cols-2'>
+            <div className='grid min-w-0 gap-4 sm:grid-cols-2'>
               <FormField
                 id={`account_holder_${index}`}
                 label='Account holder'
                 required
                 error={errors[`${index}.account_holder`]}
-                className='sm:col-span-2'
+                className='min-w-0 sm:col-span-2'
               >
                 <Input
                   id={`account_holder_${index}`}
@@ -378,24 +393,31 @@ function BankForm({
                 label='Bank'
                 required
                 error={errors[`${index}.bank_name`]}
+                className='min-w-0'
               >
                 <Input
                   id={`bank_name_${index}`}
                   placeholder='Indian Bank'
                   maxLength={80}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className='h-8 w-full border-[#9AA49F] bg-white px-3 text-[13px] rounded-md focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
                   value={d.bank_name}
                   onChange={(event) => updateDraft(index, 'bank_name', event.target.value)}
                 />
               </FormField>
-              <FormField id={`ifsc_${index}`} label='IFSC' required error={errors[`${index}.ifsc`]}>
+              <FormField
+                id={`ifsc_${index}`}
+                label='IFSC'
+                required
+                error={errors[`${index}.ifsc`]}
+                className='min-w-0'
+              >
                 <Input
                   id={`ifsc_${index}`}
                   placeholder='IDIB000T012'
                   maxLength={11}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono uppercase focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className='h-8 w-full border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono uppercase focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
                   value={d.ifsc}
                   onChange={(event) => updateDraft(index, 'ifsc', upper(event.target.value))}
                 />
@@ -405,6 +427,7 @@ function BankForm({
                 label='Account number'
                 required
                 error={errors[`${index}.account_no`]}
+                className='min-w-0'
               >
                 <Input
                   id={`account_no_${index}`}
@@ -412,7 +435,7 @@ function BankForm({
                   autoComplete='off'
                   maxLength={18}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className='h-8 w-full border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
                   value={d.account_no}
                   onChange={(event) =>
                     updateDraft(index, 'account_no', event.target.value.replace(/\D/g, ''))
@@ -424,6 +447,7 @@ function BankForm({
                 label='PAN'
                 error={errors[`${index}.pan`]}
                 hint='Optional'
+                className='min-w-0'
               >
                 <Input
                   id={`pan_${index}`}
@@ -431,7 +455,7 @@ function BankForm({
                   autoComplete='off'
                   maxLength={10}
                   size='sm'
-                  className='h-8 w-full sm:w-[320px] border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono uppercase focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
+                  className='h-8 w-full border-[#9AA49F] bg-white px-3 text-[13px] rounded-md font-mono uppercase focus-visible:border-[#127D48] focus-visible:ring-2 focus-visible:ring-[#127D48]/20'
                   value={d.pan ?? ''}
                   onChange={(event) => updateDraft(index, 'pan', upper(event.target.value))}
                 />
