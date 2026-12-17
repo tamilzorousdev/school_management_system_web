@@ -220,6 +220,14 @@ export function CyclesTab({ canEdit, onShowReviews }: { canEdit: boolean; onShow
 
 type Parts = { date: string; time: string }
 
+function dateTimeError(parts: Parts, iso: string | null): string | undefined {
+  if (iso) return undefined
+  if (!parts.date && !parts.time) return 'Pick the date and time'
+  if (!parts.date) return 'Pick the date'
+  if (!parts.time) return 'Pick the time'
+  return 'Pick a valid date and time'
+}
+
 function DateTime({
   id,
   label,
@@ -235,6 +243,7 @@ function DateTime({
   onChange: (value: Parts) => void
   hint?: string
 }) {
+  const bothPresent = Boolean(value.date && value.time)
   return (
     <FormField id={id} label={label} required error={error} hint={hint}>
       <div className='grid gap-2 sm:grid-cols-2'>
@@ -242,13 +251,13 @@ function DateTime({
           id={id}
           value={value.date}
           min={localParts(new Date()).date}
-          invalid={Boolean(error)}
+          invalid={Boolean(error) && (!value.date || bothPresent)}
           onChange={(date: string) => onChange({ ...value, date })}
         />
         <TimePicker
           id={`${id}-time`}
           value={value.time}
-          invalid={Boolean(error)}
+          invalid={Boolean(error) && (!value.time || bothPresent)}
           onChange={(time) => onChange({ ...value, time })}
         />
       </div>
@@ -273,10 +282,16 @@ function CycleModal({ cycle, onClose }: { cycle: Cycle | null; onClose: () => vo
   const update = useAppraisalMutation(appraisalsApi.updateCycle)
   const busy = create.isPending || update.isPending
 
+  const availableGroups = groups.data ?? []
+
   const submit = async () => {
     const next: Record<string, string> = {}
     if (!title.trim()) next.title = 'Give the cycle a title'
-    if (!groupIds.length) next.group_ids = 'Choose at least one group'
+    if (!groups.isPending && !availableGroups.length) {
+      next.group_ids = 'No groups available. Please create a group first and then select it.'
+    } else if (!groupIds.length) {
+      next.group_ids = 'Choose at least one group'
+    }
     const input = {
       title: title.trim(),
       description: description.trim() || null,
@@ -288,9 +303,19 @@ function CycleModal({ cycle, onClose }: { cycle: Cycle | null; onClose: () => vo
       appeal_days: Number(appealDays) || 0,
       increment_bands: bands,
     }
-    if (!input.self_due_at) next.self_due_at = 'Pick the day and time'
-    if (!input.hod_due_at) next.hod_due_at = 'Pick the day and time'
-    if (!input.final_due_at) next.final_due_at = 'Pick the day and time'
+    const dueFields: [key: 'self_due_at' | 'hod_due_at' | 'final_due_at', parts: Parts, iso: string][] = [
+      ['self_due_at', selfDue, input.self_due_at],
+      ['hod_due_at', hodDue, input.hod_due_at],
+      ['final_due_at', finalDue, input.final_due_at],
+    ]
+    if (later) {
+      const openError = dateTimeError(opensAt, input.self_opens_at)
+      if (openError) next.self_opens_at = openError
+    }
+    for (const [key, parts, iso] of dueFields) {
+      const message = dateTimeError(parts, iso || null)
+      if (message) next[key] = message
+    }
     setErrors(next)
     if (Object.keys(next).length) return
     try {
@@ -335,22 +360,34 @@ function CycleModal({ cycle, onClose }: { cycle: Cycle | null; onClose: () => vo
           <Textarea id='cycle-description' rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
         </FormField>
         <FormField id='cycle-groups' label='Groups' required error={errors.group_ids} className='sm:col-span-2'>
-          <div className='flex flex-wrap gap-2' id='cycle-groups'>
-            {(groups.data ?? []).map((group) => (
-              <label key={group.id} className='flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm'>
-                <Switch
-                  checked={groupIds.includes(group.id)}
-                  onCheckedChange={(checked) =>
-                    setGroupIds((current) => (checked ? [...current, group.id] : current.filter((id) => id !== group.id)))
-                  }
-                  aria-label={group.name}
-                />
-                {group.name}
-                <span className='text-xs text-muted-foreground'>{group.member_count}</span>
-                {group.weight_total !== 100 && <Badge tone='danger'>KRAs {group.weight_total}%</Badge>}
-              </label>
-            ))}
-          </div>
+          {groups.isPending ? (
+            <div className='h-9 animate-pulse rounded-md bg-muted' />
+          ) : !availableGroups.length ? (
+            <div
+              id='cycle-groups'
+              className='rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground'
+            >
+              No groups available yet. Create an appraisal group in Groups &amp; KRAs first.
+            </div>
+          ) : (
+            <div className='flex flex-wrap gap-2' id='cycle-groups'>
+              {availableGroups.map((group) => (
+                <label key={group.id} className='flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm'>
+                  <Switch
+                    checked={groupIds.includes(group.id)}
+                    onCheckedChange={(checked) => {
+                      setGroupIds((current) => (checked ? [...current, group.id] : current.filter((id) => id !== group.id)))
+                      if (errors.group_ids) setErrors((current) => ({ ...current, group_ids: '' }))
+                    }}
+                    aria-label={group.name}
+                  />
+                  {group.name}
+                  <span className='text-xs text-muted-foreground'>{group.member_count}</span>
+                  {group.weight_total !== 100 && <Badge tone='danger'>KRAs {group.weight_total}%</Badge>}
+                </label>
+              ))}
+            </div>
+          )}
         </FormField>
         <label className='flex items-start gap-2 text-sm sm:col-span-2'>
           <Switch checked={later} onCheckedChange={setLater} aria-label='Open later' className='mt-0.5' />
@@ -376,11 +413,12 @@ function CycleModal({ cycle, onClose }: { cycle: Cycle | null; onClose: () => vo
           <Input id='cycle-appeal' type='number' min={0} max={60} value={appealDays} onChange={(event) => setAppealDays(event.target.value)} />
         </FormField>
         <FormField id='cycle-bands' label='Suggested increment % by rating' className='sm:col-span-2'>
-          <div className='grid gap-2 sm:grid-cols-5' id='cycle-bands'>
+          <div className='grid grid-cols-2 gap-2.5 sm:grid-cols-5' id='cycle-bands'>
             {RATINGS.map((rating) => (
-              <label key={rating} className='grid gap-1 text-xs'>
-                <span className='text-muted-foreground'>
-                  {RATING[rating].label} ({RATING[rating].from}%+)
+              <label key={rating} className='flex min-w-0 flex-col justify-between gap-1.5 text-xs'>
+                <span className='grid leading-tight text-muted-foreground'>
+                  <span>{RATING[rating].label}</span>
+                  <span className='text-[11px]'>({RATING[rating].from}%+)</span>
                 </span>
                 <Input
                   type='number'
@@ -408,6 +446,19 @@ function ExtendModal({ cycle, onClose }: { cycle: Cycle; onClose: () => void }) 
   const extend = useAppraisalMutation(appraisalsApi.extendCycle)
 
   const submit = async () => {
+    const next: Record<string, string> = {}
+    const dueFields: [key: 'self_due_at' | 'hod_due_at' | 'final_due_at', parts: Parts][] = [
+      ['self_due_at', selfDue],
+      ['hod_due_at', hodDue],
+      ['final_due_at', finalDue],
+    ]
+    for (const [key, parts] of dueFields) {
+      if (!parts.date && !parts.time) continue
+      const message = dateTimeError(parts, fromLocalParts(parts.date, parts.time))
+      if (message) next[key] = message
+    }
+    setErrors(next)
+    if (Object.keys(next).length) return
     try {
       const done = await extend.mutateAsync({
         id: cycle.id,

@@ -448,6 +448,7 @@ export function useFleetLive(enabled = true) {
     placeholderData: keepPreviousData,
     enabled,
     retry: false,
+    meta: { silent: true },
   })
 }
 

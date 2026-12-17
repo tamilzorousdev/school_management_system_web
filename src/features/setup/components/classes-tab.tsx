@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { alerts } from '@/lib/alerts'
 import { cn } from '@/lib/utils'
 import {
   setupApi,
@@ -306,6 +307,9 @@ function SectionModal({
           }
           try {
             await save.mutateAsync(undefined)
+            alerts.success(
+              section ? 'Section updated successfully.' : 'Section added successfully.'
+            )
             onClose()
           } catch (error) {
             setErrors(fieldErrorsOf(error))
@@ -392,6 +396,7 @@ function ClassModal({ onClose }: { onClose: () => void }) {
           }
           try {
             await save.mutateAsync(undefined)
+            alerts.success('Class added successfully.')
             onClose()
           } catch (error) {
             setErrors(fieldErrorsOf(error))

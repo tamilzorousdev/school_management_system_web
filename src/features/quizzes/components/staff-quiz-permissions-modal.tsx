@@ -24,6 +24,17 @@ export function StaffQuizPermissionsModal({
   onClose,
   onPermissionsUpdated,
 }: StaffQuizPermissionsModalProps) {
+  if (!open) return null
+  return <StaffQuizPermissionsDialog onClose={onClose} onPermissionsUpdated={onPermissionsUpdated} />
+}
+
+function StaffQuizPermissionsDialog({
+  onClose,
+  onPermissionsUpdated,
+}: {
+  onClose: () => void
+  onPermissionsUpdated?: () => void
+}) {
   const { data: permissionsData, isLoading, refetch } = useQuizPermissions()
 
   const [overrideAllowAll, setOverrideAllowAll] = useState<boolean | null>(null)
@@ -32,24 +43,32 @@ export function StaffQuizPermissionsModal({
   const [filterType, setFilterType] = useState<'all' | 'teaching' | 'non_teaching'>('all')
   const [isSaving, setIsSaving] = useState(false)
 
+  const handleClose = onClose
+
   const allowAllTeachers = overrideAllowAll ?? Boolean(permissionsData?.allow_all_teachers)
   const permittedIds = overridePermittedIds ?? permissionsData?.permitted_user_ids ?? []
 
   const staffList = useMemo(() => permissionsData?.staff ?? [], [permissionsData?.staff])
 
-  const filteredStaff = useMemo(() => {
-    return staffList.filter((item: StaffQuizPermissionItem) => {
-      if (filterType !== 'all' && item.staff_type !== filterType) return false
-      if (!searchQuery.trim()) return true
-      const q = searchQuery.toLowerCase()
-      return (
+  const searchedStaff = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return staffList
+    return staffList.filter(
+      (item: StaffQuizPermissionItem) =>
         item.name.toLowerCase().includes(q) ||
         item.employee_no.toLowerCase().includes(q) ||
         item.designation.toLowerCase().includes(q) ||
         (item.department && item.department.toLowerCase().includes(q))
-      )
-    })
-  }, [staffList, filterType, searchQuery])
+    )
+  }, [staffList, searchQuery])
+
+  const filteredStaff = useMemo(
+    () =>
+      filterType === 'all'
+        ? searchedStaff
+        : searchedStaff.filter((item) => item.staff_type === filterType),
+    [searchedStaff, filterType]
+  )
 
   const toggleStaffPermission = (userId: number) => {
     const next = permittedIds.includes(userId)
@@ -68,7 +87,7 @@ export function StaffQuizPermissionsModal({
       alerts.success('Online test creation permissions updated successfully')
       void refetch()
       onPermissionsUpdated?.()
-      onClose()
+      handleClose()
     } catch (err) {
       alerts.error(toApiError(err).message || 'Failed to update test permissions')
     } finally {
@@ -76,13 +95,19 @@ export function StaffQuizPermissionsModal({
     }
   }
 
-  const teachingCount = staffList.filter((s) => s.staff_type === 'teaching').length
-  const nonTeachingCount = staffList.filter((s) => s.staff_type !== 'teaching').length
+  const teachingCount = useMemo(
+    () => searchedStaff.filter((s) => s.staff_type === 'teaching').length,
+    [searchedStaff]
+  )
+  const nonTeachingCount = useMemo(
+    () => searchedStaff.filter((s) => s.staff_type !== 'teaching').length,
+    [searchedStaff]
+  )
 
   return (
     <AppModal
-      open={open}
-      onOpenChange={(v) => !v && onClose()}
+      open
+      onOpenChange={(v) => !v && handleClose()}
       title='Staff Online Test Creation Permissions'
       description='Principal & Admin control: Grant or revoke permission for staff members to create online tests.'
       size='xl'
@@ -134,7 +159,7 @@ export function StaffQuizPermissionsModal({
               className='h-7 text-xs px-2.5'
               onClick={() => setFilterType('all')}
             >
-              All Staff ({staffList.length})
+              All Staff ({searchedStaff.length})
             </Button>
             <Button
               type='button'
@@ -258,7 +283,7 @@ export function StaffQuizPermissionsModal({
             {allowAllTeachers ? ' (+ All Teaching Staff enabled)' : ''}
           </div>
           <div className='flex items-center gap-2'>
-            <Button type='button' variant='outline' size='sm' onClick={onClose} disabled={isSaving}>
+            <Button type='button' variant='outline' size='sm' onClick={handleClose} disabled={isSaving}>
               Cancel
             </Button>
             <Button type='button' variant='default' size='sm' onClick={handleSave} disabled={isSaving}>

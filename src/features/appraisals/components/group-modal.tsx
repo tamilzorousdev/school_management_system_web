@@ -41,10 +41,17 @@ export function GroupModal({ group, onClose }: { group: AppraisalGroup | null; o
     }))
 
   const submit = async () => {
-    if (!name.trim()) return setErrors({ name: 'Give the group a name' })
+    const trimmedName = name.trim()
+    const trimmedDescription = description.trim()
+    const next: Record<string, string> = {}
+    if (!trimmedName) next.name = 'Give the group a name'
+    else if (trimmedName.length > 100) next.name = 'Name must be 100 characters or less'
+    if (trimmedDescription.length > 1000) next.description = 'Description must be 1000 characters or less'
+    setErrors(next)
+    if (Object.keys(next).length) return
     const input = {
-      name: name.trim(),
-      description: description.trim() || null,
+      name: trimmedName,
+      description: trimmedDescription || null,
       rules,
       is_default: isDefault,
       sort_order: Number(sortOrder) || 0,
@@ -84,17 +91,33 @@ export function GroupModal({ group, onClose }: { group: AppraisalGroup | null; o
         <FormField id='group-name' label='Name' required error={errors.name} className='sm:col-span-2'>
           <Input
             id='group-name'
+            maxLength={100}
             value={name}
+            aria-invalid={Boolean(errors.name) || undefined}
             placeholder='Teaching – Senior school'
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value)
+              if (errors.name) setErrors((current) => ({ ...current, name: '' }))
+            }}
           />
         </FormField>
-        <FormField id='group-description' label='Description' className='sm:col-span-2'>
+        <FormField
+          id='group-description'
+          label='Description'
+          error={errors.description}
+          hint={`${description.length}/1000`}
+          className='sm:col-span-2'
+        >
           <Textarea
             id='group-description'
+            maxLength={1000}
             rows={2}
             value={description}
-            onChange={(event) => setDescription(event.target.value)}
+            aria-invalid={Boolean(errors.description) || undefined}
+            onChange={(event) => {
+              setDescription(event.target.value)
+              if (errors.description) setErrors((current) => ({ ...current, description: '' }))
+            }}
           />
         </FormField>
         <label className='flex items-start gap-2 text-sm sm:col-span-2'>

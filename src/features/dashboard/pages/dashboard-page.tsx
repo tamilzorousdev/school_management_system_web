@@ -11,7 +11,7 @@ import {
   UserRoundCheck,
   UsersRound,
 } from 'lucide-react'
-import { ErrorState } from '@/components/common/display'
+import { EmptyState, ErrorState } from '@/components/common/display'
 import { FleetMap } from '@/components/common/fleet-map'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Page, PageHeader } from '@/components/common/page'
@@ -26,6 +26,7 @@ import { TopRankHoldersCard } from '@/features/exams/components/top-rank-holders
 import { wholeRupees } from '@/features/fees/labels'
 import { useFleetLive, VEHICLE_STATE } from '@/features/fleet/api'
 import { useSelectedSchool } from '@/lib/auth/school-context'
+import { toApiError } from '@/lib/api/errors'
 import { formatNumber } from '@/lib/format'
 import { useDashboard, type Dashboard } from '../api'
 import { YearPerformanceCard } from '../components/year-performance-card'
@@ -249,7 +250,16 @@ function BusMap() {
         </div>
       </div>
       {live.isError ? (
-        <ErrorState message={live.error.message} onRetry={() => live.refetch()} />
+        toApiError(live.error).code === 'TELEMATICS_UNAVAILABLE' ? (
+          <EmptyState
+            icon={Bus}
+            title='Bus tracking is not reachable'
+            description='Live bus positions will appear here once the tracking service connects.'
+            className='py-12'
+          />
+        ) : (
+          <ErrorState message={live.error.message} onRetry={() => live.refetch()} />
+        )
       ) : live.isPending ? (
         <Skeleton className='h-80 rounded-none' />
       ) : (

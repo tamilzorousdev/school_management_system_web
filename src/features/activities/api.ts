@@ -63,6 +63,7 @@ export interface SportsOnDutyParams {
   student_id?: number
   class_id?: number
   section_id?: number
+  sport_name?: string
 }
 
 export interface Leaderboard {

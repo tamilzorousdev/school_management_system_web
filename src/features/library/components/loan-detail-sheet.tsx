@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react'
-import { BookDown, MoreHorizontal, RefreshCw, SearchCheck } from 'lucide-react'
+import { BookDown, Eye, MoreHorizontal, RefreshCw, SearchCheck } from 'lucide-react'
 import { AlertTriangleIcon, PhoneCallIcon } from '@/components/common/icon'
 import { DetailList, ErrorState } from '@/components/common/display'
 import { Badge } from '@/components/ui/badge'
@@ -45,11 +45,24 @@ const ACTION_LABEL: Record<LoanAction, { label: string; icon: ComponentType<{ cl
   found: { label: 'Mark found', icon: SearchCheck },
 }
 
-export function LoanActionsMenu({ loan }: { loan: Loan }) {
+export function LoanActionsMenu({ loan, onView }: { loan: Loan; onView?: () => void }) {
   const canManage = can(useMe().data, 'library.manage')
   const [action, setAction] = useState<LoanAction | null>(null)
   const actions = canManage ? loanActions(loan) : []
-  if (!actions.length) return null
+  if (!actions.length) {
+    if (!onView) return null
+    return (
+      <Button
+        variant='ghost'
+        size='icon-sm'
+        aria-label={`View details for ${loan.book.title}`}
+        title='View loan details'
+        onClick={onView}
+      >
+        <Eye className='size-4' />
+      </Button>
+    )
+  }
   return (
     <>
       <DropdownMenu>
@@ -59,6 +72,12 @@ export function LoanActionsMenu({ loan }: { loan: Loan }) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
+          {onView && (
+            <DropdownMenuItem onSelect={onView}>
+              <Eye />
+              View details
+            </DropdownMenuItem>
+          )}
           {actions.map((key) => {
             const item = ACTION_LABEL[key]
             return (

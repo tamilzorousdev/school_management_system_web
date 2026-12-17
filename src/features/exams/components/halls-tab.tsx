@@ -20,6 +20,7 @@ import { useStaffList } from '@/features/staff/api'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { openFile } from '@/lib/files'
+import { formatDate } from '@/lib/format'
 import {
   useAssignInvigilator,
   useAutoAllocateSeats,
@@ -452,6 +453,8 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
               <Combobox
                 id='hall-filter-combobox'
                 label='Filter by Hall'
+                size='sm'
+                className='sm:w-full'
                 value={selectedHallFilter ? String(selectedHallFilter) : undefined}
                 placeholder='All Halls'
                 allLabel='All Halls'
@@ -575,7 +578,7 @@ export function HallsTab({ canManage, examId: initialExamId, onExamChange }: Hal
               <tbody className='divide-y'>
                 {invigilators.map((inv) => (
                   <tr key={inv.id} className='hover:bg-gray-50'>
-                    <td className='p-3 font-medium text-gray-900'>{inv.exam_date}</td>
+                    <td className='p-3 font-medium text-gray-900'>{formatDate(inv.exam_date)}</td>
                     <td className='p-3'>
                       <Badge tone='neutral'>{inv.session}</Badge>
                     </td>

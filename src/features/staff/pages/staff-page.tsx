@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   AlertTriangle,
@@ -37,27 +37,48 @@ import type { StaffSearch } from '../search'
 const route = getRouteApi('/_app/staff')
 const LIMIT = 20
 
+let resetOnStaffReload =
+  typeof window !== 'undefined' &&
+  window.location.pathname === '/staff' &&
+  (
+    window.performance?.getEntriesByType?.('navigation')?.[0] as
+      | PerformanceNavigationTiming
+      | undefined
+  )?.type === 'reload'
+
 type CardFlag = 'class_teacher' | 'needs_attention' | 'overloaded'
 
 export function StaffPage() {
   const search = route.useSearch()
+  const activeSearch: StaffSearch = resetOnStaffReload ? { page: 1 } : search
   const navigate = useNavigate({ from: '/staff' })
   const me = useMe().data
   const canManage = can(me, 'staff.manage')
   const [adding, setAdding] = useState(false)
 
-  const staff = useStaffList({ ...search, limit: LIMIT })
+  useEffect(() => {
+    if (!resetOnStaffReload) return
+    void navigate({ search: { page: 1 }, replace: true })
+    const timer = window.setTimeout(() => {
+      resetOnStaffReload = false
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [navigate])
+
+  const staff = useStaffList({ ...activeSearch, limit: LIMIT })
   const insights = useStaffInsights()
   const rows = staff.data?.items ?? []
 
-  const setSearch = (patch: Partial<StaffSearch>) =>
-    navigate({ search: (prev) => ({ ...prev, page: 1, ...patch }), replace: true })
+  const setSearch = (patch: Partial<StaffSearch>) => {
+    resetOnStaffReload = false
+    return navigate({ search: (prev) => ({ ...prev, page: 1, ...patch }), replace: true })
+  }
   const toggle = (key: CardFlag) =>
     setSearch({
       class_teacher: undefined,
       needs_attention: undefined,
       overloaded: undefined,
-      [key]: search[key] ? undefined : true,
+      [key]: activeSearch[key] ? undefined : true,
     })
   const openStaff = (id: number) =>
     navigate({
@@ -82,9 +103,9 @@ export function StaffPage() {
       hint: `${data?.total_staff ?? 0} staff in all`,
       icon: UsersRound,
       tone: 'primary',
-      active: search.staff_type === 'teaching',
+      active: activeSearch.staff_type === 'teaching',
       onClick: () =>
-        setSearch({ staff_type: search.staff_type === 'teaching' ? undefined : 'teaching' }),
+        setSearch({ staff_type: activeSearch.staff_type === 'teaching' ? undefined : 'teaching' }),
     },
     {
       key: 'load',
@@ -93,8 +114,8 @@ export function StaffPage() {
       hint: overloaded ? `${overloaded} over their limit` : 'periods a week',
       icon: Gauge,
       tone: overloaded ? 'danger' : 'info',
-      active: Boolean(search.overloaded),
-      onClick: overloaded || search.overloaded ? () => toggle('overloaded') : undefined,
+      active: Boolean(activeSearch.overloaded),
+      onClick: overloaded || activeSearch.overloaded ? () => toggle('overloaded') : undefined,
     },
     {
       key: 'class-teachers',
@@ -103,7 +124,7 @@ export function StaffPage() {
       hint: 'In charge of a section this year',
       icon: School,
       tone: 'success',
-      active: Boolean(search.class_teacher),
+      active: Boolean(activeSearch.class_teacher),
       onClick: () => toggle('class_teacher'),
     },
     {
@@ -113,7 +134,7 @@ export function StaffPage() {
       hint: attention ? 'Documents, bank details or classes' : 'Every profile is complete',
       icon: AlertTriangle,
       tone: attention ? (attention > 5 ? 'danger' : 'warning') : 'success',
-      active: Boolean(search.needs_attention),
+      active: Boolean(activeSearch.needs_attention),
       onClick: () => toggle('needs_attention'),
     },
   ]
@@ -225,14 +246,14 @@ export function StaffPage() {
   ]
 
   const filtered = Boolean(
-    search.search ||
-    search.staff_type ||
-    search.status ||
-    search.role ||
-    search.department ||
-    search.class_teacher ||
-    search.needs_attention ||
-    search.overloaded
+    activeSearch.search ||
+    activeSearch.staff_type ||
+    activeSearch.status ||
+    activeSearch.role ||
+    activeSearch.department ||
+    activeSearch.class_teacher ||
+    activeSearch.needs_attention ||
+    activeSearch.overloaded
   )
 
   return (
@@ -267,10 +288,17 @@ export function StaffPage() {
       <Card className='overflow-hidden'>
         <ListToolbar
           summary={staff.data ? `${staff.data.total} staff` : ''}
-          onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
+          onClear={
+            filtered
+              ? () => {
+                  resetOnStaffReload = false
+                  void navigate({ search: { page: 1 }, replace: true })
+                }
+              : undefined
+          }
         >
           <SearchBox
-            value={search.search ?? ''}
+            value={activeSearch.search ?? ''}
             onChange={(value) => setSearch({ search: value || undefined })}
             placeholder='Name, mobile, employee no. or department'
             label='Search staff'
@@ -280,7 +308,7 @@ export function StaffPage() {
             id='staff-type-filter'
             label='Filter by staff type'
             allLabel='All staff'
-            value={search.staff_type}
+            value={activeSearch.staff_type}
             options={toOptions(STAFF_TYPE_LABELS)}
             onChange={(value) => setSearch({ staff_type: value as StaffSearch['staff_type'] })}
             className='h-8 text-[13px] border-[#9AA49F]'
@@ -289,7 +317,7 @@ export function StaffPage() {
             id='role-filter'
             label='Filter by role'
             allLabel='All roles'
-            value={search.role}
+            value={activeSearch.role}
             options={toOptions(STAFF_ROLE_LABELS)}
             onChange={(value) => setSearch({ role: value as StaffSearch['role'] })}
             className='h-8 text-[13px] border-[#9AA49F]'
@@ -298,7 +326,7 @@ export function StaffPage() {
             id='status-filter'
             label='Filter by status'
             allLabel='Any status'
-            value={search.status}
+            value={activeSearch.status}
             options={toOptions(STAFF_STATUS_LABELS)}
             onChange={(value) => setSearch({ status: value as StaffSearch['status'] })}
             className='h-8 text-[13px] border-[#9AA49F]'
@@ -313,7 +341,7 @@ export function StaffPage() {
           error={staff.isError ? staff.error.message : null}
           onRetry={() => staff.refetch()}
           onRowClick={(member) => openStaff(member.id)}
-          sort={{ sort: search.sort, order: search.order ?? 'asc' }}
+          sort={{ sort: activeSearch.sort, order: activeSearch.order ?? 'asc' }}
           onSortChange={(next) => setSearch(next as Partial<StaffSearch>)}
           empty={{
             icon: filtered ? CircleOff : UsersRound,
@@ -380,11 +408,14 @@ export function StaffPage() {
             </div>
           )}
           pagination={{
-            page: search.page,
+            page: activeSearch.page,
             limit: LIMIT,
             total: staff.data?.total ?? 0,
             label: 'staff',
-            onPageChange: (page) => navigate({ search: (prev) => ({ ...prev, page }) }),
+            onPageChange: (page) => {
+              resetOnStaffReload = false
+              return navigate({ search: (prev) => ({ ...prev, page }) })
+            },
           }}
         />
       </Card>

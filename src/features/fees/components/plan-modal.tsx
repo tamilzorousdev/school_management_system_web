@@ -12,6 +12,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { alerts } from '@/lib/alerts'
 import { formatDate, formatDateTime } from '@/lib/format'
+import { useMe } from '@/features/auth/api'
 import type { FeeAccess } from '../access'
 import {
   feesApi,
@@ -472,6 +473,8 @@ function PendingReview({
   canApprove: boolean
   onClose: () => void
 }) {
+  const me = useMe().data
+  const isSelfSubmitted = Boolean(me?.id && draft.submitted_by?.id === me.id)
   const [comment, setComment] = useState('')
   const [error, setError] = useState<string>()
   const approve = useFeesMutation(() => feesApi.approvePlan(plan.class_id, comment.trim()))
@@ -529,6 +532,12 @@ function PendingReview({
       </p>
       {canApprove ? (
         <>
+          {isSelfSubmitted && (
+            <p className='rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200'>
+              You sent this version for approval, so another approver (such as the AO or Principal)
+              must approve it.
+            </p>
+          )}
           <FormField id='plan-review-comment' label='Comment' error={error}>
             <Textarea
               id='plan-review-comment'
@@ -554,7 +563,15 @@ function PendingReview({
               <Undo2 />
               Send back
             </Button>
-            <Button type='submit' value='approve' disabled={busy} loading={approve.isPending}>
+            <Button
+              type='submit'
+              value='approve'
+              disabled={busy || isSelfSubmitted}
+              title={
+                isSelfSubmitted ? 'Another approver must approve a plan you submitted' : undefined
+              }
+              loading={approve.isPending}
+            >
               <CheckCircleIcon />
               Approve
             </Button>

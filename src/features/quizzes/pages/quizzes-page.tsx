@@ -88,22 +88,26 @@ export function QuizzesPage() {
         onSearchChange={setSearch}
       />
 
-      <CreateQuizModal
-        open={createModalOpen}
-        onClose={() => setCreateModalOpen(false)}
-        onSuccess={() => {
-          setCreateModalOpen(false)
-          void queryClient.invalidateQueries({ queryKey: ['quizzes'] })
-        }}
-      />
+      {createModalOpen && (
+        <CreateQuizModal
+          open
+          onClose={() => setCreateModalOpen(false)}
+          onSuccess={() => {
+            setCreateModalOpen(false)
+            void queryClient.invalidateQueries({ queryKey: ['quizzes'] })
+          }}
+        />
+      )}
 
-      <StaffQuizPermissionsModal
-        open={permissionsModalOpen}
-        onClose={() => setPermissionsModalOpen(false)}
-        onPermissionsUpdated={() => {
-          void queryClient.invalidateQueries({ queryKey: ['quizzes'] })
-        }}
-      />
+      {permissionsModalOpen && (
+        <StaffQuizPermissionsModal
+          open
+          onClose={() => setPermissionsModalOpen(false)}
+          onPermissionsUpdated={() => {
+            void queryClient.invalidateQueries({ queryKey: ['quizzes'] })
+          }}
+        />
+      )}
     </Page>
   )
 }

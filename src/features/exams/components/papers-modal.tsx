@@ -179,11 +179,11 @@ function PapersForm({ exam, onClose }: { exam: ExamDetail; onClose: () => void }
               {own.map(({ row, index }) => (
                 <li
                   key={`${row.class_id}-${row.subject_id}`}
-                  className='relative grid grid-cols-2 items-start gap-2 rounded-lg border p-2 pr-10 md:grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_2rem] md:border-0 md:p-0 md:pr-0'
+                  className='relative grid grid-cols-2 items-start gap-2 rounded-lg border p-2 pr-10 md:grid-cols-[minmax(0,1fr)_6rem_6rem_10rem_2rem] md:border-0 md:p-0 md:px-1'
                 >
-                  <div className='col-span-2 flex min-w-0 items-center gap-1.5 self-center md:col-span-1'>
-                    <span className='font-mono text-[11px] font-bold text-primary'>
-                      {row.subject_code}
+                  <div className='col-span-2 flex min-w-0 items-center gap-2 self-center md:col-span-1'>
+                    <span className='w-12 shrink-0 font-mono text-[11px] font-bold text-primary'>
+                      {row.subject_code.trim()}
                     </span>
                     <span className='truncate text-sm font-semibold'>{row.subject_name}</span>
                     {row.marks_entered > 0 && (

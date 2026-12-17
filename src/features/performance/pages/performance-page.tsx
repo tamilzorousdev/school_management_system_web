@@ -6,6 +6,7 @@ import {
   CalendarClock,
   CircleX,
   TrendingDown,
+  X,
 } from 'lucide-react'
 import {
   ChartBarIcon,
@@ -103,6 +104,7 @@ export function PerformancePage() {
   const setSearch = (patch: Partial<PerformanceSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
   const report = useClassPerformance(search.exam_id, search.class_id)
+  const allSectionsReport = useClassPerformance(search.exam_id, undefined)
   const exams = useExamOptions()
   const classes = useClasses()
   const published = (exams.data?.items ?? []).filter((exam) => exam.status === 'published')
@@ -148,9 +150,20 @@ export function PerformancePage() {
                   value: String(item.id),
                   label: `Class ${item.name}`,
                 }))}
-                onChange={(value) => setSearch({ class_id: value ? Number(value) : undefined })}
+                onChange={(value) =>
+                  setSearch({
+                    class_id: value ? Number(value) : undefined,
+                    section_id: undefined,
+                  })
+                }
               />
             </>
+          }
+          filterKey={`${search.exam_id ?? 0}-${search.class_id ?? 0}`}
+          onClear={
+            search.exam_id || search.class_id
+              ? () => setSearch({ exam_id: undefined, class_id: undefined, section_id: undefined })
+              : undefined
           }
           report={report}
           onOpenSection={(sectionId) => setSearch({ tab: 'below', section_id: sectionId })}
@@ -158,7 +171,7 @@ export function PerformancePage() {
       )}
       {search.tab === 'below' && (
         <BelowAverageView
-          sections={report.data?.sections ?? []}
+          sections={allSectionsReport.data?.sections ?? []}
           sectionId={search.section_id}
           examId={search.exam_id}
           filter={{ band: search.band, below: search.below, from: search.from, to: search.to }}
@@ -174,12 +187,22 @@ export function PerformancePage() {
               ...next,
             })
           }
+          onResetAll={() =>
+            setSearch({
+              section_id: undefined,
+              exam_id: undefined,
+              band: undefined,
+              below: undefined,
+              from: undefined,
+              to: undefined,
+            })
+          }
           onScheduled={() => setSearch({ tab: 'special' })}
         />
       )}
       {search.tab === 'special' && (
         <SpecialClassesView
-          sections={report.data?.sections ?? []}
+          sections={allSectionsReport.data?.sections ?? []}
           sectionId={search.section_id}
           canManage={canManage}
           onSection={(sectionId) => setSearch({ section_id: sectionId })}
@@ -191,10 +214,14 @@ export function PerformancePage() {
 
 function ClassReport({
   filters,
+  filterKey,
+  onClear,
   report,
   onOpenSection,
 }: {
   filters: React.ReactNode
+  filterKey: string
+  onClear?: () => void
   report: ReturnType<typeof useClassPerformance>
   onOpenSection: (sectionId: number) => void
 }) {
@@ -203,6 +230,12 @@ function ClassReport({
   const [sectionFilter, setSectionFilter] = useState<'all' | 'has_below'>('all')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [syncedFilterKey, setSyncedFilterKey] = useState(filterKey)
+
+  if (syncedFilterKey !== filterKey) {
+    setSyncedFilterKey(filterKey)
+    setPage(1)
+  }
 
   const allSections = data?.sections ?? []
   const filteredSections =
@@ -339,7 +372,20 @@ function ClassReport({
 
   return (
     <div className='grid gap-4'>
-      <ListToolbar>{filters}</ListToolbar>
+      <ListToolbar
+        summary={data ? `${totalSections} ${totalSections === 1 ? 'section' : 'sections'}` : undefined}
+        onClear={
+          onClear || sectionFilter !== 'all'
+            ? () => {
+                setSectionFilter('all')
+                setPage(1)
+                onClear?.()
+              }
+            : undefined
+        }
+      >
+        {filters}
+      </ListToolbar>
       <InsightCards items={cards} loading={report.isPending} />
       <Card className='overflow-hidden'>
         <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
@@ -434,6 +480,7 @@ function BelowAverageView({
   canManage,
   onSection,
   onFilter,
+  onResetAll,
   onScheduled,
 }: {
   sections: SectionPerformance[]
@@ -444,6 +491,7 @@ function BelowAverageView({
   canManage: boolean
   onSection: (sectionId: number | undefined) => void
   onFilter: (filter: BandFilter) => void
+  onResetAll: () => void
   onScheduled: () => void
 }) {
   const band = filter.band ?? 'below'
@@ -465,7 +513,24 @@ function BelowAverageView({
     setChosenFor(key)
     setChosen(new Set())
     setPage(1)
+    setLine(filter.below !== undefined ? String(filter.below) : '')
+    setFrom(filter.from !== undefined ? String(filter.from) : '35')
+    setTo(filter.to !== undefined ? String(filter.to) : '60')
   }
+  const hasAnyToolbarFilter = Boolean(
+    sectionId ||
+      examId ||
+      filter.band ||
+      filter.below !== undefined ||
+      filter.from !== undefined ||
+      filter.to !== undefined
+  )
+  const hasBandReset =
+    band === 'below'
+      ? Boolean(line.trim() || filter.below !== undefined)
+      : band === 'range'
+        ? from !== '35' || to !== '60' || filter.from !== undefined || filter.to !== undefined
+        : false
   const data = list.data
   const section = sections.find((item) => item.section_id === sectionId)
   const rows = useMemo(() => data?.students ?? [], [data?.students])
@@ -578,7 +643,18 @@ function BelowAverageView({
 
   return (
     <div className='grid gap-4'>
-      <ListToolbar>
+      <ListToolbar
+        onClear={
+          hasAnyToolbarFilter
+            ? () => {
+                setLine('')
+                setFrom('35')
+                setTo('60')
+                onResetAll()
+              }
+            : undefined
+        }
+      >
         <FilterSelect
           id='below-section'
           label='Class'
@@ -641,18 +717,49 @@ function BelowAverageView({
                 />
               </>
             ) : (
-              <Input
-                aria-label='Show students below this %'
-                inputMode='decimal'
-                className='h-9 w-36'
-                placeholder='Below class avg'
-                value={line}
-                onChange={(event) => setLine(event.target.value)}
-              />
+              <div className='relative'>
+                <Input
+                  aria-label='Show students below this %'
+                  inputMode='decimal'
+                  className='h-9 w-40 pr-8'
+                  placeholder='Below class avg'
+                  value={line}
+                  onChange={(event) => setLine(event.target.value)}
+                />
+                {line.trim() && (
+                  <button
+                    type='button'
+                    aria-label='Clear threshold filter'
+                    onClick={() => {
+                      setLine('')
+                      if (filter.below !== undefined) onFilter({})
+                    }}
+                    className='absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground'
+                  >
+                    <X className='size-3.5' />
+                  </button>
+                )}
+              </div>
             )}
             <Button type='submit' variant='outline' size='sm'>
               Apply
             </Button>
+            {hasBandReset && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                onClick={() => {
+                  setLine('')
+                  setFrom('35')
+                  setTo('60')
+                  onFilter(band === 'range' ? { band: 'range' } : {})
+                }}
+              >
+                <X className='size-3.5' />
+                Reset
+              </Button>
+            )}
           </form>
         )}
       </ListToolbar>

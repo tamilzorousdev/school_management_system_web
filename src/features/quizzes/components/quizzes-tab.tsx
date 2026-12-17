@@ -177,12 +177,29 @@ export function QuizzesTab({
     {
       key: 'actions',
       header: 'Actions',
+      align: 'right',
+      className: 'w-44',
       cell: (quiz) => (
         <div className='flex items-center justify-end gap-1.5'>
+          <span className='inline-flex w-8 shrink-0 justify-center'>
+            {quiz.status === 'approved' ? (
+              <Button
+                size='icon-sm'
+                variant='ghost'
+                className='text-muted-foreground hover:text-foreground'
+                onClick={() => setSelectedAnalyticsId(quiz.id)}
+                title='View Results & Analytics'
+                aria-label={`View results for ${quiz.title}`}
+              >
+                <BarChart3 className='size-4' />
+              </Button>
+            ) : null}
+          </span>
+
           {quiz.status === 'pending_approval' ? (
             <Button
               size='sm'
-              className='h-8 bg-amber-600 px-2.5 text-xs text-white hover:bg-amber-700'
+              className='h-8 w-[5.25rem] justify-center bg-amber-600 px-2.5 text-xs text-white hover:bg-amber-700'
               onClick={() => setSelectedReviewId(quiz.id)}
             >
               <CheckCircle className='mr-1 h-3.5 w-3.5' />
@@ -192,7 +209,7 @@ export function QuizzesTab({
             <Button
               size='sm'
               variant='outline'
-              className='h-8 px-2.5 text-xs'
+              className='h-8 w-[5.25rem] justify-center px-2.5 text-xs'
               onClick={() => setSelectedReviewId(quiz.id)}
             >
               <Eye className='mr-1 h-3.5 w-3.5' />
@@ -200,27 +217,15 @@ export function QuizzesTab({
             </Button>
           )}
 
-          {quiz.status === 'approved' && (
-            <Button
-              size='sm'
-              variant='ghost'
-              className='h-8 px-2 text-xs text-muted-foreground hover:text-foreground'
-              onClick={() => setSelectedAnalyticsId(quiz.id)}
-              title='View Results & Analytics'
-            >
-              <BarChart3 className='h-4 w-4' />
-            </Button>
-          )}
-
           <Button
-            size='icon'
+            size='icon-sm'
             variant='ghost'
-            className='text-[#D92D20] hover:bg-destructive/10 hover:text-[#B42318] [&_svg]:size-5'
+            className='text-[#D92D20] hover:bg-destructive/10 hover:text-[#B42318] [&_svg]:size-4'
             onClick={() => setDeleting(quiz)}
             title='Delete quiz'
             aria-label={`Delete ${quiz.title}`}
           >
-            <TrashIcon className='size-5' />
+            <TrashIcon className='size-4' />
           </Button>
         </div>
       ),
