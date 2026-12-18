@@ -209,6 +209,7 @@ export function MissedPunchTab({
       <InsightCards items={cards} loading={insights.isLoading} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={total !== undefined ? `${total} ${total === 1 ? 'request' : 'requests'}` : ''}
           onClear={
             filtered ? () => setFilter({ mp_search: undefined, mp_status: undefined }) : undefined

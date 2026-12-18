@@ -258,6 +258,7 @@ function LockersView() {
           <h2 className='font-bold'>Lockers</h2>
         </div>
         <ListToolbar
+          compact
           summary={
             lockers.data
               ? `${lockers.data.total} ${lockers.data.total === 1 ? 'locker' : 'lockers'}`

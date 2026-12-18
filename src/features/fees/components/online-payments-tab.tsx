@@ -134,6 +134,7 @@ export function OnlinePaymentsTab({
         )}
       </div>
       <ListToolbar
+        compact
         summary={
           orders.data
             ? `${orders.data.total} online ${orders.data.total === 1 ? 'payment' : 'payments'}`

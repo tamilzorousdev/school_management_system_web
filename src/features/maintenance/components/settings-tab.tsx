@@ -494,6 +494,7 @@ function VendorsCard({
         )}
       </div>
       <ListToolbar
+        compact
         summary={vendors.data ? `${vendors.data.total} saved` : ''}
         onClear={
           filtered

@@ -116,6 +116,7 @@ export function StudyReportTab({
         <h2 className='font-bold'>Study hall report</h2>
       </div>
       <ListToolbar
+        compact
         summary={report.data ? `${report.data.total} residents` : ''}
         onClear={
           filtered

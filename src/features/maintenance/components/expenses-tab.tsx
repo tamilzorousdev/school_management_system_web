@@ -323,6 +323,7 @@ export function ExpensesTab({
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             expenses.data
               ? `${expenses.data.total} ${expenses.data.total === 1 ? 'expense' : 'expenses'}`

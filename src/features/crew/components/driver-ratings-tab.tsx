@@ -271,6 +271,7 @@ export function DriverRatingsTab() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             ratings.data
               ? `${ratings.data.total} ${ratings.data.total === 1 ? 'rating' : 'ratings'}`

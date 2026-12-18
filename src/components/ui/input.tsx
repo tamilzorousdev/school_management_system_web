@@ -2,6 +2,7 @@ import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { DatePicker } from '@/components/common/date-picker'
 import { TimePicker } from '@/components/common/time-picker'
+import { useToolbarSize } from '@/components/common/toolbar-size'
 
 const fieldBase =
   'w-full min-w-0 rounded-md border border-input bg-card px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20'
@@ -10,7 +11,9 @@ export interface InputProps extends Omit<React.ComponentProps<'input'>, 'size'> 
   size?: 'default' | 'sm'
 }
 
-export function Input({ className, type = 'text', size = 'default', ...props }: InputProps) {
+export function Input({ className, type = 'text', size: sizeProp, ...props }: InputProps) {
+  const toolbarSize = useToolbarSize()
+  const size = sizeProp ?? toolbarSize
   if (type === 'date') {
     return (
       <DatePicker

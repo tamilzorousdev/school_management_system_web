@@ -403,8 +403,11 @@ function RangeModal({ form, onClose }: { form: RangeForm; onClose: () => void })
           if (!name.trim())
             next.name =
               form.kind === 'year' ? 'Enter a name like 2026-27' : 'Enter a name like Term 1'
+          else if (form.kind === 'year' && !/^\d{4}-\d{2,4}$/.test(name.trim()))
+            next.name = 'Enter a name like 2026-27'
           if (!start) next.start_date = 'Choose the start date'
           if (!end) next.end_date = 'Choose the end date'
+          if (start && end && end <= start) next.end_date = 'End date must be after the start date'
           setErrors(next)
           if (Object.keys(next).length) return
           try {

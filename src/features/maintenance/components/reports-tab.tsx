@@ -104,6 +104,7 @@ export function ReportsTab({ search, setSearch, canManage }: TabProps) {
           <p className='text-sm text-muted-foreground'>{current.description}</p>
         </div>
         <ListToolbar
+          compact
           onClear={
             filtered && view !== 'reimbursements'
               ? () => setSearch({ from: undefined, to: undefined, vehicle_id: undefined })

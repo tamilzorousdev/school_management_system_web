@@ -26,7 +26,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useMe } from '@/features/auth/api'
+import { can, useMe } from '@/features/auth/api'
+import { useSchoolOptions } from '@/features/schools/api'
+import { useSelectedSchool } from '@/lib/auth/school-context'
 import { useNow } from '@/hooks/use-now'
 import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
@@ -72,10 +74,18 @@ const PENDING_ICON: Record<PendingKind, React.ComponentType<{ className?: string
 export function OfficeDashboardPage() {
   const dashboard = useOfficeDashboard()
   const me = useMe().data
+  const canSwitchSchools = can(me, 'platform.schools')
+  const selectedSchool = useSelectedSchool()
+  const schools = useSchoolOptions(canSwitchSchools)
 
   useShortcut('app.refresh', () => void dashboard.refetch())
 
   const data = dashboard.data
+  const heroName = canSwitchSchools
+    ? (schools.data?.items.find((school) => school.id === selectedSchool)?.name ?? me?.school?.name)
+    : me?.name
+  const canCheckIn =
+    data?.me.can_check_in ?? (Boolean(me?.apps.includes('staff')) || !canSwitchSchools)
 
   if (dashboard.isError && !data)
     return (
@@ -95,7 +105,7 @@ export function OfficeDashboardPage() {
 
   return (
     <Page className='gap-4 lg:gap-4.5'>
-      <Hero data={data} name={me?.name} />
+      <Hero data={data} name={heroName} canCheckIn={canCheckIn} />
       <TodayStrip data={data} />
       <div className='grid gap-4 lg:grid-cols-2 lg:gap-4.5'>
         <TeachersCard teachers={data.teachers} />
@@ -123,7 +133,15 @@ function roleLine(me: OfficeMe) {
   return me.is_head_ao ? 'Head AO · whole school' : 'Admin · whole school'
 }
 
-function Hero({ data, name }: { data: OfficeDashboard; name: string | undefined }) {
+function Hero({
+  data,
+  name,
+  canCheckIn,
+}: {
+  data: OfficeDashboard
+  name: string | undefined
+  canCheckIn: boolean
+}) {
   const now = useNow(60_000)
   const displayName = name?.trim()
   const { attendance, fees } = data
@@ -153,7 +171,7 @@ function Hero({ data, name }: { data: OfficeDashboard; name: string | undefined 
               {roleLine(data.me)}
             </p>
           </div>
-          <CheckInControl />
+          <CheckInControl enabled={canCheckIn} />
         </div>
         <div className='grid gap-2 sm:grid-cols-3 sm:gap-2.5 xl:w-[480px]'>
           <HeroFigure

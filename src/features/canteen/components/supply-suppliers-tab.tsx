@@ -135,6 +135,7 @@ export function SuppliersTab({
   return (
     <Card className='overflow-hidden'>
       <ListToolbar
+        compact
         summary={suppliers.data ? `${suppliers.data.total} suppliers` : ''}
         onClear={filtered ? () => onChange({ search: undefined, active: undefined }) : undefined}
       >

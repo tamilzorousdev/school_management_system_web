@@ -107,6 +107,7 @@ export function AuditTab({
           </p>
         </div>
         <ListToolbar
+          compact
           summary={logs.data ? `${logs.data.total} changes` : ''}
           onClear={
             filtered

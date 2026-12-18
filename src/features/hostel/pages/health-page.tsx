@@ -276,6 +276,7 @@ function HealthBody() {
             <h2 className='font-bold'>Health visits</h2>
           </div>
           <ListToolbar
+            compact
             summary={logs.data ? `${logs.data.total} records` : ''}
             onClear={
               filtered
@@ -366,7 +367,7 @@ function HealthBody() {
           <div className='flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3'>
             <h2 className='font-bold'>Medications</h2>
           </div>
-          <ListToolbar summary={sickBay.data ? `${sickBay.data.total} in the sick bay` : ''}>
+          <ListToolbar compact summary={sickBay.data ? `${sickBay.data.total} in the sick bay` : ''}>
             <SearchBox
               value={search.search ?? ''}
               onChange={(value) => setSearch({ search: value || undefined })}

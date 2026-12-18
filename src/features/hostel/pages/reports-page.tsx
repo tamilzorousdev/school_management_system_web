@@ -160,6 +160,7 @@ export function HostelReportsPage() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           className='border-b-0 px-3.5 py-2.5'
           summary={summary}
           onClear={

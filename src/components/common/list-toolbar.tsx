@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { useDebouncedValue } from '@/hooks/use-debounce'
 import { cn } from '@/lib/utils'
 import { Combobox } from './combobox'
+import { ToolbarSizeContext, useToolbarSize } from './toolbar-size'
 
 interface SearchBoxProps {
   value: string
@@ -22,9 +23,11 @@ export function SearchBox({
   onChange,
   placeholder,
   label,
-  compact = false,
+  compact: compactProp,
   showShortcut = true,
 }: SearchBoxProps) {
+  const toolbarSize = useToolbarSize()
+  const compact = compactProp ?? toolbarSize === 'sm'
   const ref = useRef<HTMLInputElement>(null)
   const [text, setText] = useState(value)
   const [syncedValue, setSyncedValue] = useState(value)
@@ -111,9 +114,11 @@ export function FilterSelect({
   options,
   allLabel,
   onChange,
-  size,
+  size: sizeProp,
   className,
 }: FilterSelectProps) {
+  const toolbarSize = useToolbarSize()
+  const size = sizeProp ?? toolbarSize
   return (
     <Combobox
       id={id}
@@ -134,23 +139,27 @@ export function ListToolbar({
   children,
   summary,
   onClear,
+  compact = false,
   className,
 }: {
   children: ReactNode
   summary?: ReactNode
   onClear?: () => void
+  compact?: boolean
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-wrap items-center gap-2 border-b px-4 py-3', className)}>
-      {children}
-      {onClear && (
-        <Button variant='ghost' size='sm' onClick={onClear}>
-          <X />
-          Clear filters
-        </Button>
-      )}
-      {summary && <span className='tabular ml-auto text-xs text-muted-foreground'>{summary}</span>}
-    </div>
+    <ToolbarSizeContext.Provider value={compact ? 'sm' : 'default'}>
+      <div className={cn('flex flex-wrap items-center gap-2 border-b px-4 py-3', className)}>
+        {children}
+        {onClear && (
+          <Button variant='ghost' size={compact ? 'sm' : 'default'} onClick={onClear}>
+            <X />
+            Clear filters
+          </Button>
+        )}
+        {summary && <span className='tabular ml-auto text-xs text-muted-foreground'>{summary}</span>}
+      </div>
+    </ToolbarSizeContext.Provider>
   )
 }

@@ -254,6 +254,7 @@ export function KitchenBatchesTab({
       />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={batches.data ? `${batches.data.total} batches` : ''}
           onClear={filtered ? () => onChange({ search: undefined, status: undefined }) : undefined}
         >

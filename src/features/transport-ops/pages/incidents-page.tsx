@@ -193,6 +193,7 @@ export function IncidentsPage() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={list.data ? `${list.data.total} incidents` : ''}
           onClear={
             filtered ? () => navigate({ search: { page: 1, id }, replace: true }) : undefined

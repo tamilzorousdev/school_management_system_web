@@ -208,6 +208,7 @@ export function ApprovalsTab({
         </p>
       </div>
       <ListToolbar
+        compact
         summary={
           requests.data
             ? `${requests.data.total} ${requests.data.total === 1 ? 'request' : 'requests'}`

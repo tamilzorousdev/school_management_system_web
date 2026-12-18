@@ -181,6 +181,7 @@ export function GalleryAuditPage() {
           )}
         </div>
         <ListToolbar
+          compact
           summary={audit.data ? `${audit.data.total} entries` : ''}
           onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
         >

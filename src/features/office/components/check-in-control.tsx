@@ -40,11 +40,18 @@ function statusLine(status: MyCheckIn) {
   return `Not checked in · reporting ${status.reporting_time}`
 }
 
-export function CheckInControl({ className }: { className?: string }) {
+export function CheckInControl({
+  className,
+  enabled = true,
+}: {
+  className?: string
+  enabled?: boolean
+}) {
   const queryClient = useQueryClient()
-  const status = useMyCheckIn()
+  const status = useMyCheckIn(enabled)
   const [busy, setBusy] = useState(false)
 
+  if (!enabled) return null
   if (status.isPending)
     return <div className={cn('h-8 w-36 rounded-lg bg-hero-foreground/10', className)} />
   if (status.isError) return null

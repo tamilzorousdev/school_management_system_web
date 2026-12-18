@@ -77,6 +77,7 @@ export function DutyRoundsTab({
         <h2 className='font-bold'>Night rounds</h2>
       </div>
       <ListToolbar
+        compact
         summary={
           rounds.data
             ? `${rows.length} ${rows.length === 1 ? 'round' : 'rounds'}${issues ? ` · ${issues} with issues` : ''}`

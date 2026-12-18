@@ -225,6 +225,7 @@ export function TripHistoryPage() {
       />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             trips.data ? `${trips.data.total} ${trips.data.total === 1 ? 'trip' : 'trips'}` : ''
           }

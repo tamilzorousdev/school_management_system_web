@@ -185,6 +185,7 @@ export function PurchasesTab({
       />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={purchases.data ? `${purchases.data.total} orders` : ''}
           onClear={
             filtered

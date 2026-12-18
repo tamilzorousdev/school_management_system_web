@@ -293,6 +293,7 @@ export function DuesTab({
           </div>
         </div>
         <ListToolbar
+          compact
           summary={invoices.data ? invoicesText(invoices.data.total) : ''}
           onClear={
             filtered

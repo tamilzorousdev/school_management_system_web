@@ -208,6 +208,7 @@ export function FinesTab({
           )}
         </div>
         <ListToolbar
+          compact
           summary={
             fines.data ? `${fines.data.total} ${fines.data.total === 1 ? 'fine' : 'fines'}` : ''
           }

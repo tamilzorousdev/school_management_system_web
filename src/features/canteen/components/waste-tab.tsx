@@ -180,6 +180,7 @@ export function WasteTab({
       />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={waste.data ? `${waste.data.total} entries` : ''}
           onClear={
             filtered

@@ -524,6 +524,7 @@ export function ResidentsPage() {
             <h2 className='font-bold'>Residents</h2>
           </div>
           <ListToolbar
+            compact
             summary={
               residents.data
                 ? `${residents.data.total} ${residents.data.total === 1 ? 'resident' : 'residents'}`
@@ -623,6 +624,7 @@ export function ResidentsPage() {
             <h2 className='font-bold'>Applications</h2>
           </div>
           <ListToolbar
+            compact
             summary={
               applications.data
                 ? `${applications.data.total} ${applications.data.total === 1 ? 'application' : 'applications'}`
@@ -712,6 +714,7 @@ export function ResidentsPage() {
             <h2 className='font-bold'>Checkouts</h2>
           </div>
           <ListToolbar
+            compact
             summary={
               checkouts.data
                 ? `${checkouts.data.total} ${checkouts.data.total === 1 ? 'checkout' : 'checkouts'}`

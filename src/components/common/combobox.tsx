@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type K
 import { Check, ChevronDown, Plus, Search, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { useToolbarSize } from './toolbar-size'
 
 export interface ComboboxOption {
   value: string
@@ -55,11 +56,13 @@ export function Combobox({
   highlightSelected = true,
   emptyText = 'No options yet',
   onSearch,
-  size = 'default',
+  size: sizeProp,
   clearable = false,
   onCreate,
   rowActions,
 }: ComboboxProps) {
+  const toolbarSize = useToolbarSize()
+  const size = sizeProp ?? toolbarSize
   const listId = useId()
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)

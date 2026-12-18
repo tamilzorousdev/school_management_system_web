@@ -205,6 +205,7 @@ export function SafetyRulesPanel({
           <h2 className='font-bold'>Safety rules</h2>
         </div>
         <ListToolbar
+          compact
           summary={acks.data ? `${acks.data.total} residents` : ''}
           onClear={filtered ? onClear : undefined}
         >

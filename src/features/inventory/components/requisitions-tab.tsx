@@ -100,6 +100,7 @@ export function RequisitionsTab({
         <h2 className='font-bold'>Requisitions</h2>
       </div>
       <ListToolbar
+        compact
         summary={requisitions.data ? `${requisitions.data.total} requisitions` : ''}
         onClear={
           filtered

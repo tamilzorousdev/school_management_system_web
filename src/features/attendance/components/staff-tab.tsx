@@ -281,6 +281,7 @@ export function StaffTab({
           </div>
         </div>
         <ListToolbar
+          compact
           summary={
             data
               ? `${data.filtered_total} of ${data.total} staff${status ? ` · ${STAFF_DAY_STATUS[status].label}` : ''}`

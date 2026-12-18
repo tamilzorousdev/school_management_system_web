@@ -137,6 +137,7 @@ export function HostelAuditPage() {
           <h2 className='font-bold'>Audit log</h2>
         </div>
         <ListToolbar
+          compact
           summary={
             audit.data ? `${audit.data.total} ${audit.data.total === 1 ? 'entry' : 'entries'}` : ''
           }

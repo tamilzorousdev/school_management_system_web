@@ -289,6 +289,7 @@ export function VisitorsPage() {
             <h2 className='font-bold'>Visitors</h2>
           </div>
           <ListToolbar
+            compact
             summary={visits.data ? `${visits.data.total} visits` : ''}
             onClear={
               filtered

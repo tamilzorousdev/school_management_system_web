@@ -307,6 +307,7 @@ export function TrashPage() {
           )}
         </div>
         <ListToolbar
+          compact
           summary={trash.data ? `${trash.data.total} in Trash` : ''}
           onClear={
             filtered

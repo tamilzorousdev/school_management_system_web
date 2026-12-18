@@ -145,6 +145,7 @@ export function IdCardDesignTab({ canManage }: { canManage: boolean }) {
             placeholder='Search student name or admission number'
             searchPlaceholder='Search students'
             emptyText={studentsQuery.isPending ? 'Loading students…' : 'No active students found'}
+            className='sm:w-full'
           />
           {student && (
             <p className='text-xs text-muted-foreground'>
@@ -176,7 +177,7 @@ export function IdCardDesignTab({ canManage }: { canManage: boolean }) {
           }`}
         >
           {/* Header Row */}
-          <div className='flex items-center justify-between gap-2 border-b pb-3.5'>
+          <div className='flex items-start justify-between gap-2 border-b pb-3.5 xl:min-h-[114px]'>
             <div>
               <div className='flex items-center gap-2'>
                 <h3 className='font-bold text-foreground'>Design 1 · Original Classic</h3>
@@ -348,7 +349,7 @@ export function IdCardDesignTab({ canManage }: { canManage: boolean }) {
           }`}
         >
           {/* Header Row */}
-          <div className='flex items-center justify-between gap-2 border-b pb-3.5'>
+          <div className='flex items-start justify-between gap-2 border-b pb-3.5 xl:min-h-[114px]'>
             <div>
               <div className='flex items-center gap-2'>
                 <h3 className='font-bold text-foreground'>Design 2 · Modern Wave</h3>
@@ -536,7 +537,7 @@ export function IdCardDesignTab({ canManage }: { canManage: boolean }) {
           }`}
         >
           {/* Header Row */}
-          <div className='flex items-center justify-between gap-2 border-b pb-3.5'>
+          <div className='flex items-start justify-between gap-2 border-b pb-3.5 xl:min-h-[114px]'>
             <div>
               <div className='flex items-center gap-2'>
                 <h3 className='font-bold text-foreground'>Design 3 · Campus Shield</h3>

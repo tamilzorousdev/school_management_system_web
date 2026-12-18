@@ -287,6 +287,7 @@ export function StaffPage() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={staff.data ? `${staff.data.total} staff` : ''}
           onClear={
             filtered

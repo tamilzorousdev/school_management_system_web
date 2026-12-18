@@ -333,7 +333,6 @@ export function AnnouncementsPage() {
             description: filtered
               ? 'Try another word, or clear the filters.'
               : 'Write the first one for parents or staff.',
-            action: filtered ? undefined : newButton || undefined,
           }}
           card={(row) => (
             <div className='table-typography grid gap-2'>

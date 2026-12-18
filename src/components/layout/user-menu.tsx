@@ -33,7 +33,7 @@ export function UserMenu({ me }: { me: Me }) {
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' className='h-10 gap-2 px-1.5 sm:px-2' aria-label='Account menu'>
           <Avatar name={me.name} size='sm' />
-          <span className='hidden max-w-36 truncate text-sm font-semibold md:inline'>
+          <span className='hidden max-w-28 truncate text-sm font-semibold md:inline lg:max-w-36'>
             {me.name}
           </span>
           <ChevronDown className='hidden text-muted-foreground md:block' />

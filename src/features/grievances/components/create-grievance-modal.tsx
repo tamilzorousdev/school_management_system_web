@@ -8,6 +8,7 @@ import { FormField } from '@/components/common/form-field'
 import { Input, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { alerts } from '@/lib/alerts'
+import { hasLetter } from '@/lib/validation'
 import { useTeachers } from '@/features/setup/api'
 import {
   grievancesApi,
@@ -20,8 +21,18 @@ import { GRIEVANCE_CATEGORY, GRIEVANCE_PRIORITY } from '../labels'
 
 const schema = z.object({
   complainant_type: z.enum(['parent', 'staff', 'student', 'anonymous']),
-  complainant_name: z.string().trim().max(100),
-  complainant_mobile: z.string().trim(),
+  complainant_name: z
+    .string()
+    .trim()
+    .max(100)
+    .refine((value) => !value || hasLetter(value), 'Enter a valid name containing letters'),
+  complainant_mobile: z
+    .string()
+    .trim()
+    .refine(
+      (value) => !value || /^[6-9]\d{9}$/.test(value),
+      'Enter a valid 10-digit mobile number'
+    ),
   is_anonymous: z.boolean(),
   category: z.enum([
     'transport',
@@ -126,10 +137,17 @@ export function CreateGrievanceModal({
     label: t.name,
   }))
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      form.reset()
+    }
+    onOpenChange(nextOpen)
+  }
+
   return (
     <AppModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       title='Log New Grievance'
       description='Record an in-person, telephonic, or internal school complaint.'
       formId='create-grievance-form'
@@ -139,6 +157,7 @@ export function CreateGrievanceModal({
     >
       <form
         id='create-grievance-form'
+        noValidate
         onSubmit={form.handleSubmit(onSubmit)}
         className='grid gap-4 py-2'
       >
@@ -179,6 +198,8 @@ export function CreateGrievanceModal({
             >
               <Input
                 id='grievance-complainant-mobile'
+                type='tel'
+                inputMode='numeric'
                 {...form.register('complainant_mobile')}
                 placeholder='10-digit mobile number'
                 maxLength={10}
@@ -205,6 +226,7 @@ export function CreateGrievanceModal({
                   value={field.value}
                   onChange={(val) => field.onChange(val as GrievanceCategory)}
                   placeholder='Choose category'
+                  className='sm:w-full'
                 />
               )}
             />
@@ -227,6 +249,7 @@ export function CreateGrievanceModal({
                   value={field.value}
                   onChange={(val) => field.onChange(val as GrievancePriority)}
                   placeholder='Choose priority'
+                  className='sm:w-full'
                 />
               )}
             />
@@ -277,6 +300,7 @@ export function CreateGrievanceModal({
                   value={field.value ? String(field.value) : ''}
                   onChange={(val) => field.onChange(val ? Number(val) : undefined)}
                   placeholder='Assign to staff...'
+                  className='sm:w-full'
                 />
               )}
             />

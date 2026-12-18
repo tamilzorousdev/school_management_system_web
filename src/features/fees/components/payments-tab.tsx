@@ -184,6 +184,7 @@ export function PaymentsTab({
         </span>
       </div>
       <ListToolbar
+        compact
         summary={payments.data ? `${payments.data.total} payments` : ''}
         onClear={
           filtered

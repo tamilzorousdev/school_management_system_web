@@ -185,6 +185,7 @@ export function SafetyHistory({
         <h2 className='font-bold'>Safety alerts</h2>
       </div>
       <ListToolbar
+        compact
         summary={list.data ? `${list.data.total} alerts` : ''}
         onClear={filtered ? onClear : undefined}
       >

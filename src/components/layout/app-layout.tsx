@@ -171,7 +171,7 @@ export function AppLayout() {
       />
       <div
         className={cn(
-          'flex min-h-dvh flex-col transition-[padding] duration-300 ease-out',
+          'flex min-h-dvh min-w-0 flex-1 flex-col transition-[padding] duration-300 ease-out',
           collapsed ? 'md:pl-[76px]' : 'md:pl-64'
         )}
       >

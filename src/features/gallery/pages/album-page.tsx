@@ -412,6 +412,7 @@ export function AlbumPage() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             media.data ? `${media.data.total} ${media.data.total === 1 ? 'item' : 'items'}` : ''
           }

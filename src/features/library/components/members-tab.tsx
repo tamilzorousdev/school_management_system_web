@@ -171,6 +171,7 @@ export function MembersTab({ search, onChange }: LibraryTabProps) {
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={members.data ? `${members.data.total} members` : ''}
           onClear={
             filtered

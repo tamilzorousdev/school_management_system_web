@@ -270,6 +270,7 @@ export function AllocationsTab(props: {
           <h2 className='font-bold'>Allocations</h2>
         </div>
         <ListToolbar
+          compact
           summary={allocations.data ? `${allocations.data.total} allocations` : ''}
           onClear={
             filtered

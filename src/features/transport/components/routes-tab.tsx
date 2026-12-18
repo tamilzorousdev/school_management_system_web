@@ -224,7 +224,7 @@ export function RoutesTab({ canManage }: { canManage: boolean }) {
 
   return (
     <Card className='overflow-hidden'>
-      <ListToolbar summary={routes.data ? `${rows.length} routes` : ''}>
+      <ListToolbar compact summary={routes.data ? `${rows.length} routes` : ''}>
         <Combobox
           id='route-flag'
           label='Show routes'

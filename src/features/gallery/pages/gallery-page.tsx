@@ -315,6 +315,7 @@ export function GalleryPage() {
           </div>
         </div>
         <ListToolbar
+          compact
           summary={
             albums.data
               ? `${albums.data.total} ${albums.data.total === 1 ? 'album' : 'albums'}`

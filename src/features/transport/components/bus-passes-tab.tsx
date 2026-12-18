@@ -247,6 +247,7 @@ export function BusPassesTab({ canManage }: { canManage: boolean }) {
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             passes.data ? `${passes.data.total} ${passes.data.total === 1 ? 'pass' : 'passes'}` : ''
           }

@@ -390,6 +390,7 @@ export function FuelTab({
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             fuel.data ? `${fuel.data.total} ${fuel.data.total === 1 ? 'entry' : 'entries'}` : ''
           }

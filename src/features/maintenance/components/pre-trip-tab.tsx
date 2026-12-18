@@ -217,6 +217,7 @@ export function PreTripTab({
       </Card>
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             checks.data
               ? `${checks.data.total} ${checks.data.total === 1 ? 'check' : 'checks'}`

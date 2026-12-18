@@ -238,6 +238,7 @@ export function HostelFeesPage() {
             <h2 className='font-bold'>Hostel dues</h2>
           </div>
           <ListToolbar
+            compact
             summary={
               dues.data
                 ? `${dues.data.total} ${dues.data.total === 1 ? 'resident' : 'residents'}`

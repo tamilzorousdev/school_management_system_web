@@ -644,6 +644,7 @@ function BelowAverageView({
   return (
     <div className='grid gap-4'>
       <ListToolbar
+        compact
         onClear={
           hasAnyToolbarFilter
             ? () => {
@@ -998,7 +999,7 @@ function SpecialClassesView({
 
   return (
     <div className='grid gap-4'>
-      <ListToolbar>
+      <ListToolbar compact>
         <FilterSelect
           id='special-section'
           label='Class'

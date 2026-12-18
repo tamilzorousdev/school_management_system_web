@@ -145,6 +145,7 @@ export function ExamsTab({
           )}
         </div>
         <ListToolbar
+          compact
           summary={total !== undefined ? `${total} ${total === 1 ? 'exam' : 'exams'}` : undefined}
           onClear={
             filtered ? () => onSearchChange({ search: undefined, status: undefined }) : undefined

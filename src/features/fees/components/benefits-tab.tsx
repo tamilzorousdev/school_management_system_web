@@ -313,6 +313,7 @@ export function BenefitsTab({
           )}
         </div>
         <ListToolbar
+          compact
           summary={awards.data ? `${awards.data.total} students` : ''}
           onClear={
             filtered

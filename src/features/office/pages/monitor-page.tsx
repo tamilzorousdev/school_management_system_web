@@ -353,6 +353,7 @@ export function OfficeMonitorPage() {
               </span>
             </div>
             <ListToolbar
+              compact
               summary={`${filteredAos.length} ${filteredAos.length === 1 ? 'AO' : 'AOs'}`}
               onClear={
                 isFiltered
