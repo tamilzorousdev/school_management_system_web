@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { hasLetter } from '@/lib/validation'
 import { setupApi, useHolidays, useSetupMutation, type Holiday, type HolidayType } from '../api'
 import { fieldErrorsOf, run } from '../form-actions'
 import { RootError, Section } from './setup-shared'
@@ -178,6 +179,7 @@ function HolidayModal({ holiday, onClose }: { holiday?: Holiday; onClose: () => 
           event.preventDefault()
           const next: Record<string, string> = {}
           if (name.trim().length < 2) next.name = 'Enter a name'
+          else if (!hasLetter(name.trim())) next.name = 'Enter a holiday name containing letters'
           if (!date) next.date = 'Choose the date'
           if (endDate && date && endDate < date) next.end_date = 'Must be on or after the first day'
           if (onlyClasses && !classIds.length) next.class_ids = 'Choose at least one class'

@@ -225,6 +225,7 @@ export function StudentsTab({
   return (
     <Card className='overflow-hidden'>
       <ListToolbar
+        compact
         summary={riders.data ? `${riders.data.total} students` : ''}
         onClear={
           filtered

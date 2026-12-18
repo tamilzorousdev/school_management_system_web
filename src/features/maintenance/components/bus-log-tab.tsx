@@ -316,6 +316,7 @@ export function BusLogTab({
       {vehicleId && (
         <Card className='overflow-hidden'>
           <ListToolbar
+            compact
             summary={
               log.data ? `${log.data.total} ${log.data.total === 1 ? 'entry' : 'entries'}` : ''
             }

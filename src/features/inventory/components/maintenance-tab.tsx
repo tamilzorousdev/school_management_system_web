@@ -273,6 +273,7 @@ function TicketsView({ search, onChange, access }: TabProps) {
         <h2 className='font-bold'>Maintenance</h2>
       </div>
       <ListToolbar
+        compact
         summary={tickets.data ? `${tickets.data.total} tickets` : ''}
         onClear={
           filtered
@@ -590,6 +591,7 @@ function SchedulesView({ search, onChange, access }: TabProps) {
         <h2 className='font-bold'>Maintenance</h2>
       </div>
       <ListToolbar
+        compact
         summary={schedules.data ? `${schedules.data.total} schedules` : ''}
         onClear={filtered ? () => onChange({ search: undefined, state: undefined }) : undefined}
       >

@@ -120,6 +120,7 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={issues.data ? `${issues.data.total} loans` : ''}
           onClear={
             filtered

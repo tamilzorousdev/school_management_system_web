@@ -174,6 +174,7 @@ export function InventoryTab({ search, onChange }: LibraryTabProps) {
     <div className='grid gap-4'>
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={copies.data ? `${copies.data.total} copies` : ''}
           onClear={
             filtered

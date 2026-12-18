@@ -217,6 +217,7 @@ function Toolbar({
 }) {
   return (
     <ListToolbar
+      compact
       summary={total !== undefined ? `${total} ${total === 1 ? 'request' : 'requests'}` : ''}
       onClear={
         filtered ? () => onSearchChange({ search: undefined, status: undefined }) : undefined

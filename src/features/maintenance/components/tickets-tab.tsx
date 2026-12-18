@@ -359,6 +359,7 @@ export function TicketsTab({
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             tickets.data
               ? `${tickets.data.total} ${tickets.data.total === 1 ? 'ticket' : 'tickets'}`

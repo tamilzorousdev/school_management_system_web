@@ -249,6 +249,7 @@ export function LeavesPage() {
             <h2 className='font-bold'>Leave requests</h2>
           </div>
           <ListToolbar
+            compact
             summary={leaves.data ? `${leaves.data.total} leaves` : ''}
             onClear={
               filtered

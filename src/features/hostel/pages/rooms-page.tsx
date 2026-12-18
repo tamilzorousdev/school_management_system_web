@@ -208,6 +208,7 @@ export function RoomsPage() {
           <h2 className='font-bold'>Rooms</h2>
         </div>
         <ListToolbar
+          compact
           summary={
             rooms.data ? `${rooms.data.total} ${rooms.data.total === 1 ? 'room' : 'rooms'}` : ''
           }
@@ -258,6 +259,7 @@ export function RoomsPage() {
             onChange={(value) => setSearch({ status: value as RoomStatus | undefined })}
           />
           <Button
+            size='sm'
             variant={search.has_vacancy ? 'default' : 'outline'}
             aria-pressed={Boolean(search.has_vacancy)}
             onClick={() => setSearch({ has_vacancy: search.has_vacancy ? undefined : true })}

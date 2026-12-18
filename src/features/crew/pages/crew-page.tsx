@@ -359,6 +359,7 @@ export function CrewPage() {
       {tab === 'crew' && (
         <Card className='overflow-hidden'>
           <ListToolbar
+            compact
             summary={crew.data ? `${crew.data.total} crew` : ''}
             onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
           >

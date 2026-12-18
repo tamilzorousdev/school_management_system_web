@@ -403,6 +403,7 @@ function LocationsView({ search, onChange, access }: TabProps) {
         <h2 className='font-bold'>Masters</h2>
       </div>
       <ListToolbar
+        compact
         summary={locations.data ? `${locations.data.total} locations` : ''}
         onClear={
           filtered
@@ -441,11 +442,11 @@ function LocationsView({ search, onChange, access }: TabProps) {
         />
         {access.manage && (
           <div className='flex flex-wrap gap-2 sm:ml-auto'>
-            <Button variant='outline' loading={sync.isPending} onClick={() => void syncRooms()}>
+            <Button size='sm' variant='outline' loading={sync.isPending} onClick={() => void syncRooms()}>
               <RefreshIcon />
               Add rooms from timetable
             </Button>
-            <Button onClick={() => openForm(null)}>
+            <Button size='sm' onClick={() => openForm(null)}>
               <PlusIcon />
               Add location
             </Button>

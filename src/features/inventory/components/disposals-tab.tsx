@@ -175,6 +175,7 @@ export function DisposalsTab(props: {
           <h2 className='font-bold'>Disposals</h2>
         </div>
         <ListToolbar
+          compact
           summary={disposals.data ? `${disposals.data.total} disposals` : ''}
           onClear={
             filtered

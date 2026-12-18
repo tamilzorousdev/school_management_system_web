@@ -223,6 +223,7 @@ export function DisciplinePage() {
           <h2 className='font-bold'>Discipline cases</h2>
         </div>
         <ListToolbar
+          compact
           summary={cases.data ? `${cases.data.total} cases` : ''}
           onClear={filtered ? () => navigate({ search: { page: 1 }, replace: true }) : undefined}
         >

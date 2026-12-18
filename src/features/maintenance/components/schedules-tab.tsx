@@ -271,6 +271,7 @@ export function SchedulesTab({
       </Card>
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             schedules.data
               ? `${schedules.data.total} ${schedules.data.total === 1 ? 'rule' : 'rules'}, most urgent first`

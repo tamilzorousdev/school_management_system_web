@@ -185,6 +185,7 @@ export function TransfersTab(props: {
           <h2 className='font-bold'>Transfers</h2>
         </div>
         <ListToolbar
+          compact
           summary={transfers.data ? `${transfers.data.total} transfers` : ''}
           onClear={filtered ? () => onChange({ search: undefined, status: undefined }) : undefined}
         >

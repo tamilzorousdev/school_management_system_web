@@ -193,6 +193,7 @@ export function CatalogueTab({ search, onChange }: LibraryTabProps) {
       <InsightCards items={cards} loading={insights.isPending} />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={
             books.data ? `${books.data.total} ${books.data.total === 1 ? 'title' : 'titles'}` : ''
           }

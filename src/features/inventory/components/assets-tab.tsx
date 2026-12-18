@@ -497,6 +497,7 @@ export function AssetsTab(props: {
           <h2 className='font-bold'>Assets</h2>
         </div>
         <ListToolbar
+          compact
           summary={assets.data ? `${assets.data.total} assets` : ''}
           onClear={filtered ? clear : undefined}
         >

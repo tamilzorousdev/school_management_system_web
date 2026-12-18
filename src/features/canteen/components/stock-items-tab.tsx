@@ -257,6 +257,7 @@ export function StockItemsTab({
       />
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={items.data ? `${items.data.total} items` : ''}
           onClear={
             filtered

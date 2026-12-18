@@ -14,6 +14,7 @@ import { alerts } from '@/lib/alerts'
 import { toApiError } from '@/lib/api/errors'
 import { useSelectedSchool } from '@/lib/auth/school-context'
 import { cn } from '@/lib/utils'
+import { hasLetter } from '@/lib/validation'
 import { useRoles, useSaveUser, type Role, type UserListItem } from '../api'
 import { APP_LABELS, getRoleMeta } from '../labels'
 
@@ -29,7 +30,8 @@ const schema = z.object({
     .string()
     .trim()
     .min(2, 'Enter the full name')
-    .max(120, 'Name must be 120 characters or less'),
+    .max(120, 'Name must be 120 characters or less')
+    .refine(hasLetter, 'Enter a valid name containing letters'),
   mobile: z
     .string()
     .trim()

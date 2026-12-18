@@ -89,6 +89,7 @@ export function ReviewsTab({
   return (
     <>
       <ListToolbar
+        compact
         summary={list.data ? `${list.data.total} appraisals` : ''}
         onClear={
           search.search || search.cycle_id || search.stage

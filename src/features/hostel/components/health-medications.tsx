@@ -325,6 +325,7 @@ export function MedicationsList({
         <h2 className='font-bold'>Medications</h2>
       </div>
       <ListToolbar
+        compact
         summary={medications.data ? `${medications.data.total} courses` : ''}
         onClear={
           filtered

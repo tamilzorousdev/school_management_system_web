@@ -385,6 +385,7 @@ export function EntriesTab({
           )}
         </div>
         <ListToolbar
+          compact
           summary={entries.data ? `${entries.data.total} ${copy.plural}` : ''}
           onClear={filtered ? onClear : undefined}
         >

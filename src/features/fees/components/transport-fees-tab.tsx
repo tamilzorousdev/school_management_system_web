@@ -297,6 +297,7 @@ export function TransportFeesTab({
           )}
         </div>
         <ListToolbar
+          compact
           summary={list.data ? `${list.data.total} students` : ''}
           onClear={
             filtered

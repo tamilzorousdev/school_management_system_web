@@ -212,7 +212,7 @@ export function BusesTab({
 
   return (
     <Card className='overflow-hidden'>
-      <ListToolbar summary={buses.data ? `${buses.data.total} buses` : ''}>
+      <ListToolbar compact summary={buses.data ? `${buses.data.total} buses` : ''}>
         <SearchBox
           value={search ?? ''}
           onChange={(value) => onSearch(value || undefined)}

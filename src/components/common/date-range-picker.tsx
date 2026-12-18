@@ -9,6 +9,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useToolbarSize } from './toolbar-size'
 
 export interface DateRange {
   from?: string // 'YYYY-MM-DD'
@@ -202,10 +203,12 @@ export function DateRangePicker({
   className,
   align = 'start',
   clearable = true,
-  size = 'default',
+  size: sizeProp,
   min,
   max,
 }: DateRangePickerProps) {
+  const toolbarSize = useToolbarSize()
+  const size = sizeProp ?? toolbarSize
   const [open, setOpen] = React.useState(false)
 
   const todayIso = React.useMemo(() => {

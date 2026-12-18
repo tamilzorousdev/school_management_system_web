@@ -223,6 +223,7 @@ export function BusAttendancePage() {
 
       <Card className='overflow-hidden'>
         <ListToolbar
+          compact
           summary={list.data ? `${rows.length} ${rows.length === 1 ? 'student' : 'students'}` : ''}
           onClear={
             filtered

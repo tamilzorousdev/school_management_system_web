@@ -271,6 +271,7 @@ function ItemsView({
         <h2 className='font-bold'>Stock items</h2>
       </div>
       <ListToolbar
+        compact
         summary={items.data ? `${items.data.total} items` : ''}
         onClear={
           filtered
@@ -477,6 +478,7 @@ function ReceiptsView({
         <h2 className='font-bold'>Stock items</h2>
       </div>
       <ListToolbar
+        compact
         summary={receipts.data ? `${receipts.data.total} receipts` : ''}
         onClear={
           filtered
@@ -605,6 +607,7 @@ function LedgerView({
         <h2 className='font-bold'>Stock items</h2>
       </div>
       <ListToolbar
+        compact
         summary={movements.data ? `${movements.data.total} entries` : ''}
         onClear={
           filtered
