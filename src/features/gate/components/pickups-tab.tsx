@@ -238,6 +238,7 @@ export function PickupsTab({ search, setSearch, canManage, adding, onAddingChang
         studentId={studentId}
         studentName={studentName}
         pickup={editing}
+        onStudentSelected={(id) => setSearch({ student_id: id })}
       />
       <ConfirmDialog
         open={confirm !== null}

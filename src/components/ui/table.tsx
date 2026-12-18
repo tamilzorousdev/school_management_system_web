@@ -25,6 +25,18 @@ export function TableBody({ className, ...props }: React.ComponentProps<'tbody'>
   return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />
 }
 
+export function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
+  return (
+    <tfoot
+      className={cn(
+        'border-t border-[#EDF0EE] bg-[#F5F7F6] font-semibold dark:border-slate-800 dark:bg-slate-900/60 [&>tr]:border-0',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr

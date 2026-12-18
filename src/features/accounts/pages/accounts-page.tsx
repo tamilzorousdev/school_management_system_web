@@ -47,8 +47,6 @@ const TABS: Record<
     label: 'Categories',
     icon: Tags,
     description: 'The expense and income categories offered when adding an entry.',
-    add: 'Add category',
-    approverOnly: true,
   },
 }
 

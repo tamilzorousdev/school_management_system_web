@@ -220,6 +220,8 @@ export interface FeeBenefitInput {
   is_active: boolean
 }
 
+export type FeeBenefitUpdateInput = Partial<Omit<FeeBenefitInput, 'kind'>>
+
 export interface BenefitListParams {
   page: number
   limit: number
@@ -801,7 +803,7 @@ export const feesApi = {
   benefits: (params: BenefitListParams) =>
     api.get<Paginated<FeeBenefit>>('/admin/fees/benefits', { ...params }),
   createBenefit: (input: FeeBenefitInput) => api.post<FeeBenefit>('/admin/fees/benefits', input),
-  updateBenefit: (id: number, input: Partial<FeeBenefitInput>) =>
+  updateBenefit: (id: number, input: FeeBenefitUpdateInput) =>
     api.patch<FeeBenefit>(`/admin/fees/benefits/${id}`, input),
   removeBenefit: (id: number) => api.delete<null>(`/admin/fees/benefits/${id}`),
   awards: (params: AwardListParams) =>

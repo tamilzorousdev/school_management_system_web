@@ -24,17 +24,11 @@ import type { AccountsTabProps } from '../search'
 
 const FORM_ID = 'account-category-form'
 
-export function CategoriesTab({ canApprove, adding, onAddingChange }: AccountsTabProps) {
+export function CategoriesTab({ canApprove }: AccountsTabProps) {
   return (
     <div className='grid gap-4 lg:grid-cols-2'>
       <CategoryList kind='expense' canEdit={canApprove} />
       <CategoryList kind='income' canEdit={canApprove} />
-      <CategoryModal
-        open={adding}
-        onOpenChange={onAddingChange}
-        category={null}
-        defaultKind='expense'
-      />
     </div>
   )
 }
