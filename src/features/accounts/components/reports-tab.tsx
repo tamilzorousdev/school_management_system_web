@@ -6,10 +6,12 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { TableCell, TableFooter, TableRow } from '@/components/ui/table'
 import type { ReportColumn, ReportValue } from '@/features/fees/api'
 import { alerts } from '@/lib/alerts'
 import { downloadFile } from '@/lib/files'
 import { formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import {
   reportFileUrl,
   useAccountReport,
@@ -211,6 +213,52 @@ export function ReportsTab({ search, setSearch }: AccountsTabProps) {
             ? 'Try other dates or clear the filters.'
             : 'Approved expenses and income, fee payments and payroll show up here.',
         }}
+        footer={
+          totals && report.data && rows.length > 0 ? (
+            <TableFooter>
+              {type === 'categories' ? (
+                <TableRow className='h-11 bg-[#F5F7F6] hover:bg-[#F5F7F6] dark:bg-slate-900/60 dark:hover:bg-slate-900/60'>
+                  <TableCell colSpan={2} className='h-11 font-semibold text-foreground'>
+                    Surplus (income less expense)
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      'tabular h-11 text-right font-bold whitespace-nowrap',
+                      Number(surplus) < 0 ? 'text-destructive' : 'text-success'
+                    )}
+                  >
+                    {rupees(Number(surplus ?? 0))}
+                  </TableCell>
+                  <TableCell className='hidden h-11 xl:table-cell' />
+                </TableRow>
+              ) : (
+                <TableRow className='h-11 bg-[#F5F7F6] hover:bg-[#F5F7F6] dark:bg-slate-900/60 dark:hover:bg-slate-900/60'>
+                  {report.data.columns.map((column, index) => {
+                    const value = totals[column.key]
+                    const hasValue = value !== null && value !== undefined
+                    return (
+                      <TableCell
+                        key={column.key}
+                        className={cn(
+                          'h-11 whitespace-nowrap',
+                          SECONDARY.includes(column.key) && 'hidden xl:table-cell',
+                          numeric(column) && 'tabular text-right',
+                          column.key === 'net'
+                            ? Number(totals.net) < 0
+                              ? 'font-bold text-destructive'
+                              : 'font-bold text-success'
+                            : 'font-bold text-foreground'
+                        )}
+                      >
+                        {index === 0 ? 'Total' : hasValue ? display(column, value) : ''}
+                      </TableCell>
+                    )
+                  })}
+                </TableRow>
+              )}
+            </TableFooter>
+          ) : undefined
+        }
         card={(row) => {
           const all = report.data?.columns ?? []
           const [first, ...rest] = all
@@ -232,7 +280,7 @@ export function ReportsTab({ search, setSearch }: AccountsTabProps) {
         }}
       />
       {totals && report.data && rows.length > 0 && (
-        <div className='border-t bg-muted/40 px-4 py-3'>
+        <div className='border-t bg-muted/40 px-4 py-2.5 md:hidden'>
           <dl className='flex flex-wrap gap-x-6 gap-y-1 text-sm'>
             {type === 'categories' ? (
               <div className='flex items-baseline gap-1.5'>
@@ -263,10 +311,12 @@ export function ReportsTab({ search, setSearch }: AccountsTabProps) {
                 ))
             )}
           </dl>
-          {report.data.note && (
-            <p className='mt-1 text-xs text-muted-foreground'>{report.data.note}</p>
-          )}
         </div>
+      )}
+      {report.data?.note && rows.length > 0 && (
+        <p className='border-t bg-muted/20 px-4 py-2 text-xs text-muted-foreground'>
+          {report.data.note}
+        </p>
       )}
     </Card>
   )

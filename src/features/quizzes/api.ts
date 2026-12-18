@@ -134,6 +134,7 @@ export interface CreateQuizInput {
   require_camera?: boolean
   require_microphone?: boolean
   status?: 'draft' | 'approved'
+  allow_duplicate?: boolean
   questions: CreateQuizQuestionInput[]
 }
 

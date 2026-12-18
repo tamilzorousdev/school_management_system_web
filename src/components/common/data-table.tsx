@@ -56,6 +56,7 @@ interface DataTableProps<T> {
     onLimitChange?: (limit: number) => void
     limitOptions?: number[]
   }
+  footer?: React.ReactNode
 }
 
 const hidden = { lg: 'hidden lg:table-cell', xl: 'hidden xl:table-cell' }
@@ -106,6 +107,7 @@ export function DataTable<T>({
   sort,
   onSortChange,
   pagination,
+  footer,
 }: DataTableProps<T>) {
   if (error && !rows.length) return <ErrorState message={error} onRetry={onRetry} />
 
@@ -205,6 +207,7 @@ export function DataTable<T>({
               )
             })}
           </TableBody>
+          {footer}
         </Table>
       </div>
 

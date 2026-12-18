@@ -1,4 +1,5 @@
 import { useState, type ComponentType } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import {
   AlertCircleIcon,
@@ -22,9 +23,11 @@ import { BulkActionBar } from '@/features/attendance/components/bulk-action-bar'
 import { StatusPill, TableCheckbox } from '@/features/attendance/components/students-tab'
 import { can, useMe } from '@/features/auth/api'
 import { useNow } from '@/hooks/use-now'
+import { alerts } from '@/lib/alerts'
 import { formatDateTime, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
+  notificationKeys,
   useOutbox,
   useOutboxInsights,
   type Channel,
@@ -72,13 +75,31 @@ function StatusBadge({ status }: { status: NotificationStatus }) {
 export function NotificationsPage() {
   const search = route.useSearch()
   const navigate = useNavigate({ from: '/notifications' })
-  const now = useNow(15_000)
+  const routeNow = useNow(15_000)
+  const [manualNow, setManualNow] = useState<number | null>(null)
+  const now = Math.max(routeNow, manualNow ?? 0)
   const me = useMe().data
+  const queryClient = useQueryClient()
   const [testOpen, setTestOpen] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const outbox = useOutbox({ ...search, limit: LIMIT })
   const insights = useOutboxInsights()
   const rows = outbox.data?.items ?? []
+  const isRefreshing = refreshing || outbox.isFetching || insights.isFetching
+
+  const handleRefresh = async () => {
+    setRefreshing(true)
+    setManualNow(Date.now())
+    try {
+      await queryClient.invalidateQueries({ queryKey: notificationKeys.all })
+      const [outboxRes, insightsRes] = await Promise.all([outbox.refetch(), insights.refetch()])
+      if (outboxRes.isError) alerts.error(outboxRes.error.message)
+      else if (insightsRes.isError) alerts.error(insightsRes.error.message)
+    } finally {
+      setRefreshing(false)
+    }
+  }
 
   const setSearch = (patch: Partial<OutboxSearch>) =>
     navigate({ search: (prev) => ({ ...prev, page: 1, ...patch }), replace: true })
@@ -88,10 +109,7 @@ export function NotificationsPage() {
     setSearch(active ? { channel: undefined, status: undefined } : { channel, status })
   }
 
-  useShortcut('app.refresh', () => {
-    void outbox.refetch()
-    void insights.refetch()
-  })
+  useShortcut('app.refresh', () => void handleRefresh())
 
   const pageIds = rows.map((row) => row.id)
   const allSelected = pageIds.length > 0 && pageIds.every((id) => selected.has(id))
@@ -272,10 +290,9 @@ export function NotificationsPage() {
             <Button
               variant='secondary'
               size='md'
-              onClick={() => {
-                void outbox.refetch()
-                void insights.refetch()
-              }}
+              loading={isRefreshing}
+              loadingText='Refreshing'
+              onClick={() => void handleRefresh()}
             >
               <RefreshIcon className='size-4' />
               Refresh
@@ -304,6 +321,7 @@ export function NotificationsPage() {
                   onClick={card.onClick}
                   className={cn(
                     'flex min-h-[118px] flex-col justify-between gap-2 rounded-lg border bg-white p-4 text-left transition-all outline-none dark:bg-slate-900',
+                    insights.isFetching && !insights.isPending && 'opacity-70',
                     card.active
                       ? 'border-[#127D48] bg-[#EAF7F0]/40 ring-1 ring-[#127D48]/30 dark:border-emerald-500 dark:bg-emerald-950/30'
                       : 'border-[#DFE4E1] hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
@@ -403,8 +421,8 @@ export function NotificationsPage() {
             actions={[
               {
                 label: 'Refresh',
-                icon: <RefreshIcon className='size-3.5' />,
-                onClick: () => void outbox.refetch(),
+                icon: <RefreshIcon className={cn('size-3.5', isRefreshing && 'animate-spin')} />,
+                onClick: () => void handleRefresh(),
               },
             ]}
           />
@@ -414,9 +432,9 @@ export function NotificationsPage() {
           rows={rows}
           columns={columns}
           rowKey={(item) => item.id}
-          loading={outbox.isFetching && !outbox.data}
+          loading={outbox.isFetching}
           error={outbox.isError ? outbox.error.message : null}
-          onRetry={() => outbox.refetch()}
+          onRetry={() => void handleRefresh()}
           isSelected={(item) => selected.has(item.id)}
           rowClassName={(item) =>
             cn(

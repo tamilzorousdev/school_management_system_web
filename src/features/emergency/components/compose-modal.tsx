@@ -118,6 +118,7 @@ export function ComposeModal({
   const [draft, setDraft] = useState<Draft>(() =>
     prefill?.follow_up_of ? fromPrevious(prefill.follow_up_of) : emptyDraft
   )
+  const [templateKey, setTemplateKey] = useState<string | undefined>(undefined)
   const [clientId] = useState(() => uniqueId())
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [confirming, setConfirming] = useState(false)
@@ -275,6 +276,7 @@ export function ComposeModal({
               <Combobox
                 id='em-template'
                 label='Ready messages'
+                value={templateKey}
                 placeholder='Choose a ready message (optional)'
                 options={(templates.data ?? []).map((item) => ({
                   value: item.key,
@@ -282,6 +284,7 @@ export function ComposeModal({
                   hint: CATEGORY_LABEL[item.category],
                 }))}
                 onChange={(value) => {
+                  setTemplateKey(value)
                   const item = templates.data?.find((template) => template.key === value)
                   if (!item) return
                   setDraft((current) => ({

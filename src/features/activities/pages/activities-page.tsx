@@ -7,9 +7,9 @@ import {
   Medal,
   MountainSnow,
   Plus,
-  Trash2,
   Trophy,
   Users,
+  XCircle,
 } from 'lucide-react'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
@@ -114,10 +114,21 @@ export function ActivitiesPage() {
   const leaderboard = useLeaderboard({ ...filter, limit: 25 }, search.tab === 'leaderboard')
   const [addingOd, setAddingOd] = useState(false)
   const [removingOd, setRemovingOd] = useState<SportsOnDuty | null>(null)
+  const allOdList = useSportsOnDutyList()
   const odList = useSportsOnDutyList({
     class_id: search.section_id ? undefined : search.class_id,
     section_id: search.section_id,
+    sport_name: search.sport || undefined,
+    search: search.search || undefined,
   })
+  const odSportOptions = useMemo(() => {
+    const known = new Set<string>()
+    for (const row of allOdList.data ?? []) {
+      if (row.sport_name) known.add(row.sport_name)
+    }
+    if (search.sport) known.add(search.sport)
+    return [...known].sort((a, b) => a.localeCompare(b)).map((sport) => ({ value: sport, label: sport }))
+  }, [allOdList.data, search.sport])
   const removeOd = useSportsOnDutyMutation((id: number) => activitiesApi.removeOnDuty(id))
   const quick: Partial<ActivityListParams> =
     search.quick === 'sports'
@@ -194,15 +205,15 @@ export function ActivitiesPage() {
   ]
 
   const filtersActive = Boolean(
-    search.category ||
-    search.class_id ||
-    search.section_id ||
-    search.quick ||
-    search.search ||
-    search.result ||
-    search.event_scope ||
-    search.venue_type ||
-    search.participation
+    (search.tab === 'on_duty' ? search.sport : search.category) ||
+      search.class_id ||
+      search.section_id ||
+      search.quick ||
+      search.search ||
+      search.result ||
+      search.event_scope ||
+      search.venue_type ||
+      search.participation
   )
 
   return (
@@ -240,9 +251,11 @@ export function ActivitiesPage() {
         summary={
           search.tab === 'all' && list.data
             ? `${list.data.total} achievements`
-            : leaderboard.data
-              ? `${formatDate(leaderboard.data.from)} to ${formatDate(leaderboard.data.to)}`
-              : ''
+            : search.tab === 'on_duty' && odList.data
+              ? `${odList.data.length} on duty`
+              : leaderboard.data
+                ? `${formatDate(leaderboard.data.from)} to ${formatDate(leaderboard.data.to)}`
+                : ''
         }
         onClear={
           filtersActive
@@ -250,22 +263,37 @@ export function ActivitiesPage() {
             : undefined
         }
       >
-        {search.tab === 'all' && (
+        {(search.tab === 'all' || search.tab === 'on_duty') && (
           <SearchBox
             value={search.search ?? ''}
             onChange={(value) => setSearch({ search: value || undefined })}
-            placeholder='Student, event or team'
-            label='Search achievements'
+            placeholder={
+              search.tab === 'on_duty' ? 'Student, event or sport' : 'Student, event or team'
+            }
+            label={search.tab === 'on_duty' ? 'Search On Duty' : 'Search achievements'}
           />
         )}
-        <FilterSelect
-          id='activity-category'
-          label='Filter by activity'
-          allLabel='All activities (not studies)'
-          value={search.category}
-          options={pairs(CATEGORY_FILTER_LABELS).filter((item) => item.value !== 'non_academic')}
-          onChange={(value) => setSearch({ category: value as CategoryFilter | undefined })}
-        />
+        {search.tab === 'on_duty' ? (
+          <FilterSelect
+            id='od-sport'
+            label='Filter by sport'
+            allLabel='All sports'
+            value={search.sport}
+            options={odSportOptions}
+            onChange={(value) => setSearch({ sport: value })}
+          />
+        ) : (
+          <FilterSelect
+            id='activity-category'
+            label='Filter by activity'
+            allLabel='All activities (not studies)'
+            value={search.category}
+            options={pairs(CATEGORY_FILTER_LABELS).filter((item) => item.value !== 'non_academic')}
+            onChange={(value) =>
+              setSearch({ category: value as CategoryFilter | undefined, quick: undefined })
+            }
+          />
+        )}
         <FilterSelect
           id='activity-class'
           label='Filter by class'
@@ -303,7 +331,7 @@ export function ActivitiesPage() {
                 { value: 'podium', label: 'Top 3 (won a place)' },
                 ...(results.data ?? []).map((item) => ({ value: item.name, label: resultLabel(item.name) })),
               ]}
-              onChange={(value) => setSearch({ result: value })}
+              onChange={(value) => setSearch({ result: value, quick: undefined })}
             />
             <FilterSelect
               id='activity-scope'
@@ -414,6 +442,7 @@ export function ActivitiesPage() {
           if (!removingOd) return
           try {
             await removeOd.mutateAsync(removingOd.id)
+            alerts.success(`${removingOd.student.name} removed from On Duty`)
             setRemovingOd(null)
           } catch (error) {
             alerts.error(toApiError(error).message)
@@ -771,7 +800,7 @@ function SportsOnDutyView({
           className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
           onClick={() => onDelete(row)}
         >
-          <Trash2 className='size-4' />
+          <XCircle className='size-4' />
         </Button>
       ),
     },
@@ -824,7 +853,7 @@ function SportsOnDutyView({
             className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
             onClick={() => onDelete(row)}
           >
-            <Trash2 className='size-4' />
+            <XCircle className='size-4' />
           </Button>
         </div>
       )}

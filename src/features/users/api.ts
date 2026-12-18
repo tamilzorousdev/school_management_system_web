@@ -103,6 +103,8 @@ export function useSaveUser() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
       void queryClient.invalidateQueries({ queryKey: userKeys.roles() })
+      void queryClient.invalidateQueries({ queryKey: ['staff'] })
+      void queryClient.invalidateQueries({ queryKey: ['crew'] })
     },
   })
 }
@@ -114,6 +116,8 @@ export function useDeleteUser() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userKeys.all })
       void queryClient.invalidateQueries({ queryKey: userKeys.roles() })
+      void queryClient.invalidateQueries({ queryKey: ['staff'] })
+      void queryClient.invalidateQueries({ queryKey: ['crew'] })
     },
   })
 }

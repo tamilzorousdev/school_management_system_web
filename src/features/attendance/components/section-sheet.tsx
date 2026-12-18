@@ -95,7 +95,7 @@ export function SectionSheet({
 
   return (
     <Sheet open={Boolean(sectionId)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className='sm:max-w-2xl'>
+      <SheetContent className={view === 'report' ? 'sm:max-w-3xl' : 'sm:max-w-2xl'}>
         <SheetHeader>
           <SheetTitle>Class {data?.section.name ?? sectionName}</SheetTitle>
           <SheetDescription>
@@ -343,16 +343,17 @@ function ReportView({ sectionId, sectionName }: { sectionId: number | null; sect
 
   const columns: Column<SectionReportRow>[] = [
     {
+      key: 'roll_no',
+      header: 'Roll No.',
+      className: 'w-20',
+      cell: (row) => (
+        <span className='tabular text-xs text-muted-foreground'>{row.roll_no ?? '—'}</span>
+      ),
+    },
+    {
       key: 'name',
       header: 'Student',
-      cell: (row) => (
-        <span className='flex items-center gap-2'>
-          {row.roll_no !== null && (
-            <span className='tabular w-6 text-xs text-muted-foreground'>{row.roll_no}</span>
-          )}
-          <span className='font-semibold'>{row.full_name}</span>
-        </span>
-      ),
+      cell: (row) => <span className='font-semibold'>{row.full_name}</span>,
     },
     { key: 'present', header: 'Present', align: 'right', cell: (row) => row.present },
     { key: 'absent', header: 'Absent', align: 'right', cell: (row) => row.absent },
@@ -423,7 +424,14 @@ function ReportView({ sectionId, sectionName }: { sectionId: number | null; sect
           card={(row) => (
             <div className='grid gap-1'>
               <div className='flex items-center justify-between gap-2'>
-                <span className='truncate font-semibold'>{row.full_name}</span>
+                <span className='flex min-w-0 items-center gap-2'>
+                  {row.roll_no !== null && (
+                    <span className='tabular shrink-0 text-xs text-muted-foreground'>
+                      Roll {row.roll_no}
+                    </span>
+                  )}
+                  <span className='truncate font-semibold'>{row.full_name}</span>
+                </span>
                 <Badge tone={percentTone(row.percent)}>{percentLabel(row.percent)}</Badge>
               </div>
               <span className='text-xs text-muted-foreground'>

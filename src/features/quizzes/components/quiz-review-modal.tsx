@@ -100,7 +100,7 @@ export function QuizReviewModal({ quizId, onClose, onApproved }: QuizReviewModal
     <Dialog open={Boolean(quizId)} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className='flex max-h-[90vh] max-w-3xl flex-col p-0'>
         <DialogHeader className='border-b p-6 pb-2'>
-          <div className='flex items-center justify-between'>
+          <div className='flex items-center justify-between gap-3 pr-8'>
             <DialogTitle className='text-xl font-bold'>Review Online Quiz</DialogTitle>
             {quiz && <Badge tone={statusTone}>{quiz.status.replace('_', ' ').toUpperCase()}</Badge>}
           </div>

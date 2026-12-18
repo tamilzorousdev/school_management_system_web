@@ -10,6 +10,7 @@ import { useShortcut } from '@/components/shortcuts/shortcut-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { DialogFooter } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { useDebouncedValue } from '@/hooks/use-debounce'
@@ -32,6 +33,7 @@ import {
   type FeeAward,
   type FeeBenefit,
   type FeeBenefitInput,
+  type FeeBenefitUpdateInput,
   type FeeStudentRef,
 } from '../api'
 import {
@@ -458,10 +460,14 @@ function BenefitModal({
   const [active, setActive] = useState(benefit?.is_active ?? true)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [removing, setRemoving] = useState(false)
-  const save = useFeesMutation((input: FeeBenefitInput) =>
-    benefit ? feesApi.updateBenefit(benefit.id, input) : feesApi.createBenefit(input)
-  )
+  const save = useFeesMutation((input: FeeBenefitInput) => {
+    if (!benefit) return feesApi.createBenefit(input)
+    const { kind: _kind, ...patch } = input
+    const update: FeeBenefitUpdateInput = patch
+    return feesApi.updateBenefit(benefit.id, update)
+  })
   const remove = useFeesMutation(() => feesApi.removeBenefit(benefit!.id))
+  const canDelete = Boolean(benefit && benefit.active_awards === 0 && benefit.amount_given === 0)
   const headRows = (heads.data?.items ?? []).filter(
     (head) => head.is_active || headIds.includes(head.id)
   )
@@ -504,7 +510,80 @@ function BenefitModal({
       description='Changes apply to invoices raised from now on. Invoices already raised keep their amounts.'
       size='lg'
       formId='fee-benefit-form'
-      loading={save.isPending}
+      loading={save.isPending || remove.isPending}
+      footer={
+        canDelete && benefit ? (
+          <DialogFooter className='sm:justify-between'>
+            <div className='flex flex-wrap items-center gap-2'>
+              {removing ? (
+                <span className='flex flex-wrap items-center gap-2 text-sm'>
+                  <span>Delete {benefit.name}?</span>
+                  <Button
+                    type='button'
+                    size='md'
+                    variant='destructive'
+                    loading={remove.isPending}
+                    disabled={save.isPending}
+                    onClick={async () => {
+                      try {
+                        await remove.mutateAsync(undefined)
+                        alerts.success(`${benefit.name} deleted`)
+                        onClose()
+                      } catch (error) {
+                        formErrors(error)
+                      }
+                    }}
+                  >
+                    Confirm delete
+                  </Button>
+                  <Button
+                    type='button'
+                    size='md'
+                    variant='outline'
+                    disabled={remove.isPending}
+                    onClick={() => setRemoving(false)}
+                  >
+                    Keep
+                  </Button>
+                </span>
+              ) : (
+                <Button
+                  type='button'
+                  size='md'
+                  variant='outline'
+                  className='border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive'
+                  disabled={save.isPending}
+                  onClick={() => setRemoving(true)}
+                >
+                  Delete
+                </Button>
+              )}
+            </div>
+            <div className='flex flex-col-reverse gap-2 sm:flex-row'>
+              <Button
+                type='button'
+                variant='secondary'
+                size='md'
+                className='min-w-[82px] leading-5'
+                onClick={onClose}
+                disabled={save.isPending || remove.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                type='submit'
+                form='fee-benefit-form'
+                variant='primary'
+                size='md'
+                loading={save.isPending}
+                disabled={remove.isPending}
+              >
+                Save
+              </Button>
+            </div>
+          </DialogFooter>
+        ) : undefined
+      }
     >
       <form
         id='fee-benefit-form'
@@ -688,45 +767,6 @@ function BenefitModal({
             onCheckedChange={setActive}
           />
         </div>
-        {benefit && benefit.active_awards === 0 && benefit.amount_given === 0 && (
-          <div className='sm:col-span-2'>
-            {removing ? (
-              <span className='flex flex-wrap items-center gap-2 text-sm'>
-                Delete {benefit.name}?
-                <Button
-                  type='button'
-                  size='sm'
-                  variant='destructive'
-                  loading={remove.isPending}
-                  onClick={async () => {
-                    try {
-                      await remove.mutateAsync(undefined)
-                      alerts.success(`${benefit.name} deleted`)
-                      onClose()
-                    } catch (error) {
-                      formErrors(error)
-                    }
-                  }}
-                >
-                  Delete
-                </Button>
-                <Button type='button' size='sm' variant='ghost' onClick={() => setRemoving(false)}>
-                  Keep
-                </Button>
-              </span>
-            ) : (
-              <Button
-                type='button'
-                size='sm'
-                variant='ghost'
-                className='text-destructive hover:bg-destructive/10'
-                onClick={() => setRemoving(true)}
-              >
-                Delete
-              </Button>
-            )}
-          </div>
-        )}
       </form>
     </AppModal>
   )

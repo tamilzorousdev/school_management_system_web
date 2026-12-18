@@ -277,6 +277,31 @@ export function DocumentList({
   )
 }
 
+const MAX_DOCUMENT_MB = 10
+const MAX_DOCUMENT_BYTES = MAX_DOCUMENT_MB * 1024 * 1024
+const ALLOWED_DOCUMENT_MIMES = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+])
+const ALLOWED_DOCUMENT_EXT = /\.(pdf|jpe?g|png|webp)$/i
+
+function validateDocumentFile(file: File): string | null {
+  const mimeOk = file.type ? ALLOWED_DOCUMENT_MIMES.has(file.type) : true
+  const extOk = ALLOWED_DOCUMENT_EXT.test(file.name)
+  if (!mimeOk || !extOk) {
+    return 'Unsupported file format. Upload a PDF or image (JPG, PNG, WEBP).'
+  }
+  if (file.size <= 0) {
+    return 'Selected file is empty. Choose a valid PDF or image.'
+  }
+  if (file.size > MAX_DOCUMENT_BYTES) {
+    return `File size must not exceed ${MAX_DOCUMENT_MB} MB`
+  }
+  return null
+}
+
 export function AddDocumentModal({
   types,
   purpose,
@@ -323,13 +348,14 @@ export function AddDocumentModal({
         onSubmit={async (event) => {
           event.preventDefault()
           const missingDate = needsDate && !validTill
+          const fileError = !file ? 'Choose a file to upload' : validateDocumentFile(file)
           setDateError(missingDate ? 'Give the date this document is valid till' : null)
-          if (!file) setError('Choose a file to upload')
-          if (!file || missingDate) return
+          setError(fileError)
+          if (fileError || missingDate) return
           setSaving(true)
           setError(null)
           try {
-            const uploaded = await filesApi.upload(file, purpose)
+            const uploaded = await filesApi.upload(file!, purpose)
             await onAdd({
               type,
               title: title.trim() || types[type],
@@ -402,6 +428,7 @@ export function AddDocumentModal({
         <FormField id='document-file' label='File' required error={error ?? undefined}>
           <button
             type='button'
+            aria-invalid={Boolean(error) || undefined}
             onClick={() => input.current?.click()}
             className={cn(
               'flex items-center gap-3 rounded-xl border border-dashed p-4 text-left transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none',
@@ -414,7 +441,7 @@ export function AddDocumentModal({
             <span className='grid min-w-0'>
               <span className='truncate font-semibold'>{file ? file.name : 'Choose a file'}</span>
               <span className='text-xs text-muted-foreground'>
-                {file ? formatBytes(file.size) : 'PDF, JPG, PNG or Word'}
+                {file ? formatBytes(file.size) : 'PDF, JPG, PNG or WEBP'}
               </span>
             </span>
           </button>
@@ -422,11 +449,13 @@ export function AddDocumentModal({
             ref={input}
             id='document-file'
             type='file'
-            accept='application/pdf,image/jpeg,image/png,image/webp,.doc,.docx'
+            accept='application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp'
             className='sr-only'
             onChange={(event) => {
-              setFile(event.target.files?.[0] ?? null)
-              setError(null)
+              const picked = event.target.files?.[0] ?? null
+              setFile(picked)
+              setError(picked ? validateDocumentFile(picked) : null)
+              event.target.value = ''
             }}
           />
         </FormField>

@@ -173,7 +173,12 @@ export function BuilderTab({
         </Card>
       )}
       {target && data && (
-        <SlotModal timetable={data} target={target} onClose={() => setTarget(null)} />
+        <SlotModal
+          key={`${chosen ?? ''}-${target.day}-${target.period.period_no}-${target.slot?.id ?? 'new'}`}
+          timetable={data}
+          target={target}
+          onClose={() => setTarget(null)}
+        />
       )}
       {adding && data && (
         <SpecialClassModal

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { FileSpreadsheet } from 'lucide-react'
 import { ChartBarIcon, DocumentTextIcon } from '@/components/common/icon'
+import { Combobox } from '@/components/common/combobox'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { DateRangePicker } from '@/components/common/date-range-picker'
 import { EmptyState } from '@/components/common/display'
@@ -133,10 +134,11 @@ export function GalleryReportsPage() {
               : undefined
           }
         >
-          <FilterSelect
+          <Combobox
             id='gallery-report'
             label='Report'
-            allLabel={meta?.label ?? 'Choose a report'}
+            placeholder={meta?.label ?? 'Choose a report'}
+            searchPlaceholder='Search Report'
             value={search.report}
             options={REPORT_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
             className='sm:w-56'

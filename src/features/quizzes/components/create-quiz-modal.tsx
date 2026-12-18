@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
+  AlertTriangle,
   Camera,
   CheckCircle2,
   Clock,
@@ -17,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input, Label, Textarea } from '@/components/ui/input'
 import { alerts } from '@/lib/alerts'
+import { toApiError } from '@/lib/api/errors'
 import {
   useClasses,
   useClassSubjects,
@@ -54,12 +56,37 @@ function getDefaultQuestion(idx: number): QuestionFormState {
   }
 }
 
+function freshStartTime() {
+  const d = new Date()
+  d.setMinutes(0, 0, 0)
+  d.setHours(d.getHours() + 1)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
+function freshEndTime() {
+  const d = new Date()
+  d.setMinutes(0, 0, 0)
+  d.setHours(d.getHours() + 5)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
 export function CreateQuizModal({
   open,
   onClose,
   onSuccess,
 }: {
   open: boolean
+  onClose: () => void
+  onSuccess: () => void
+}) {
+  if (!open) return null
+  return <CreateQuizDialog onClose={onClose} onSuccess={onSuccess} />
+}
+
+function CreateQuizDialog({
+  onClose,
+  onSuccess,
+}: {
   onClose: () => void
   onSuccess: () => void
 }) {
@@ -107,23 +134,8 @@ export function CreateQuizModal({
   const [durationMinutes, setDurationMinutes] = useState<number>(30)
   const [passMarks, setPassMarks] = useState<string>('')
 
-  // Default start to next hour, end to 4 hours after
-  const defaultStart = useMemo(() => {
-    const d = new Date()
-    d.setMinutes(0, 0, 0)
-    d.setHours(d.getHours() + 1)
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-  }, [])
-
-  const defaultEnd = useMemo(() => {
-    const d = new Date()
-    d.setMinutes(0, 0, 0)
-    d.setHours(d.getHours() + 5)
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-  }, [])
-
-  const [startAt, setStartAt] = useState(defaultStart)
-  const [endAt, setEndAt] = useState(defaultEnd)
+  const [startAt, setStartAt] = useState(freshStartTime)
+  const [endAt, setEndAt] = useState(freshEndTime)
 
   // Proctoring options
   const [requireCamera, setRequireCamera] = useState(false)
@@ -133,6 +145,10 @@ export function CreateQuizModal({
   // Questions
   const [questions, setQuestions] = useState<QuestionFormState[]>([getDefaultQuestion(1)])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [duplicateWarning, setDuplicateWarning] = useState<{
+    message: string
+    publishImmediately: boolean
+  } | null>(null)
 
   const totalMarks = useMemo(
     () => questions.reduce((sum, q) => sum + (Number(q.marks) || 1), 0),
@@ -259,7 +275,7 @@ export function CreateQuizModal({
     alerts.success('Sample questions loaded')
   }
 
-  const handleSubmit = async (publishImmediately: boolean) => {
+  const handleSubmit = async (publishImmediately: boolean, allowDuplicate = false) => {
     if (!selectedSectionId) {
       alerts.error('Please select a class and section')
       return
@@ -293,6 +309,7 @@ export function CreateQuizModal({
 
     try {
       setIsSubmitting(true)
+      if (!allowDuplicate) setDuplicateWarning(null)
       const formattedQuestions: CreateQuizQuestionInput[] = questions.map((q, idx) => ({
         sequence: idx + 1,
         question_text: q.question_text.trim(),
@@ -317,6 +334,7 @@ export function CreateQuizModal({
         require_camera: requireCamera,
         require_microphone: requireMicrophone,
         status: publishImmediately ? 'approved' : 'draft',
+        allow_duplicate: allowDuplicate ? true : undefined,
         questions: formattedQuestions,
       }
 
@@ -334,8 +352,13 @@ export function CreateQuizModal({
 
       onSuccess()
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to create quiz'
-      alerts.error('Error creating online test', { description: msg })
+      const apiErr = toApiError(err)
+      if (apiErr.code === 'QUIZ_DUPLICATE_SCHEDULE') {
+        setDuplicateWarning({ message: apiErr.message, publishImmediately })
+        alerts.warning('Duplicate quiz schedule detected', { description: apiErr.message })
+      } else {
+        alerts.error('Error creating online test', { description: apiErr.message })
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -363,13 +386,71 @@ export function CreateQuizModal({
 
   return (
     <AppModal
-      open={open}
-      onOpenChange={(isOpen) => !isOpen && onClose()}
+      open
+      onOpenChange={(isOpen) => !isOpen && !isSubmitting && onClose()}
       title='Create Online Test / Quiz'
       description='Admin & Principal exam authoring: schedule test window, configure proctoring controls, and create question bank.'
       size='xl'
+      footer={
+        <div className='flex w-full flex-col gap-2.5'>
+          {duplicateWarning && (
+            <div className='flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200'>
+              <div className='flex items-start gap-2'>
+                <AlertTriangle className='mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400' />
+                <span>{duplicateWarning.message}</span>
+              </div>
+              <div className='flex items-center gap-1.5'>
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  disabled={isSubmitting}
+                  onClick={() => setDuplicateWarning(null)}
+                >
+                  Change schedule
+                </Button>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='outline'
+                  className='border-amber-400 bg-white text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100'
+                  disabled={isSubmitting}
+                  onClick={() => void handleSubmit(duplicateWarning.publishImmediately, true)}
+                >
+                  Schedule anyway
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className='flex w-full items-center justify-between gap-2'>
+            <Button variant='outline' size='sm' onClick={onClose} disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <div className='flex items-center gap-2'>
+              <Button
+                variant='outline'
+                size='sm'
+                disabled={isSubmitting}
+                onClick={() => void handleSubmit(false)}
+              >
+                <Save className='mr-1 h-3.5 w-3.5' />
+                {isSubmitting ? 'Saving…' : 'Save as Draft'}
+              </Button>
+              <Button
+                variant='default'
+                size='sm'
+                disabled={isSubmitting}
+                onClick={() => void handleSubmit(true)}
+              >
+                <CheckCircle2 className='mr-1 h-3.5 w-3.5' />
+                {isSubmitting ? 'Publishing…' : 'Approve & Schedule Test'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      }
     >
-      <div className='flex flex-col gap-5 text-xs max-h-[75vh] overflow-y-auto pr-1'>
+      <div className='flex max-h-[65vh] flex-col gap-5 overflow-y-auto pr-1 text-xs'>
         {/* Step 1: Target Audience & Subject */}
         <div className='rounded-lg border border-border p-3.5 space-y-3 bg-muted/10'>
           <div className='flex items-center justify-between'>
@@ -387,6 +468,7 @@ export function CreateQuizModal({
               <Combobox
                 id='create_class'
                 label='Class'
+                className='sm:w-full'
                 value={selectedClassId ? String(selectedClassId) : ''}
                 options={classOptions}
                 onChange={(val) => {
@@ -403,9 +485,13 @@ export function CreateQuizModal({
               <Combobox
                 id='create_section'
                 label='Section'
+                className='sm:w-full'
                 value={selectedSectionId ? String(selectedSectionId) : ''}
                 options={sectionOptions}
-                onChange={(val) => setSelectedSectionId(val ? Number(val) : null)}
+                onChange={(val) => {
+                  setSelectedSectionId(val ? Number(val) : null)
+                  setDuplicateWarning(null)
+                }}
                 placeholder={selectedClassId ? 'Select section' : 'Select class first'}
               />
             </FormField>
@@ -414,6 +500,7 @@ export function CreateQuizModal({
               <Combobox
                 id='create_subject'
                 label='Subject'
+                className='sm:w-full'
                 value={selectedSubjectId ? String(selectedSubjectId) : ''}
                 options={subjectOptions}
                 onChange={(val) => setSelectedSubjectId(val ? Number(val) : null)}
@@ -430,6 +517,7 @@ export function CreateQuizModal({
             <Combobox
               id='create_teacher'
               label='Teacher'
+              className='sm:w-full'
               value={selectedTeacherId ? String(selectedTeacherId) : ''}
               options={teacherOptions}
               onChange={(val) => setSelectedTeacherId(val ? Number(val) : null)}
@@ -652,8 +740,8 @@ export function CreateQuizModal({
                     </span>
                   </div>
 
-                  <div className='flex items-center gap-3'>
-                    <div className='flex items-center gap-1 text-xs'>
+                  <div className='flex items-center gap-2'>
+                    <div className='flex items-center gap-1.5 text-xs'>
                       <Label htmlFor={`q_marks_${q.id}`} className='text-[11px] text-muted-foreground'>
                         Marks:
                       </Label>
@@ -667,7 +755,7 @@ export function CreateQuizModal({
                         onChange={(e) =>
                           handleUpdateQuestion(qIdx, { marks: parseFloat(e.target.value) || 1 })
                         }
-                        className='w-16 h-7 text-xs font-bold text-center'
+                        className='h-7 w-16 text-center text-xs font-bold'
                       />
                     </div>
 
@@ -677,10 +765,10 @@ export function CreateQuizModal({
                         variant='ghost'
                         size='icon-sm'
                         onClick={() => handleRemoveQuestion(qIdx)}
-                        className='text-[#D92D20] hover:bg-destructive/10 hover:text-[#B42318] [&_svg]:size-5'
+                        className='h-7 w-7 text-[#D92D20] hover:bg-destructive/10 hover:text-[#B42318] [&_svg]:size-4'
                         title='Delete question'
                       >
-                        <TrashIcon className='size-5' />
+                        <TrashIcon className='size-4' />
                       </Button>
                     )}
                   </div>
@@ -710,7 +798,7 @@ export function CreateQuizModal({
                             : 'border-border/60 bg-background'
                         }`}
                       >
-                        <label className='flex items-center gap-1.5 cursor-pointer pl-1'>
+                        <label className='flex w-10 shrink-0 cursor-pointer items-center gap-1.5 pl-1'>
                           <input
                             type='radio'
                             name={`correct_opt_${q.id}`}
@@ -719,7 +807,7 @@ export function CreateQuizModal({
                             className='text-primary focus:ring-primary'
                           />
                           <span
-                            className={`font-bold text-xs ${
+                            className={`font-mono text-xs font-bold ${
                               q.correct_option === opt.key ? 'text-primary' : 'text-foreground'
                             }`}
                           >
@@ -730,7 +818,7 @@ export function CreateQuizModal({
                           value={opt.text}
                           onChange={(e) => handleOptionTextChange(qIdx, opt.key, e.target.value)}
                           placeholder={`Option ${opt.key} text`}
-                          className='h-7 text-xs flex-1'
+                          className='h-7 min-w-0 flex-1 text-xs'
                         />
                         {q.options.length > 2 && (
                           <Button
@@ -761,7 +849,7 @@ export function CreateQuizModal({
                   )}
                 </div>
 
-                <div className='pt-1'>
+                <div className='grid gap-1.5 pt-1'>
                   <Label htmlFor={`q_exp_${q.id}`} className='text-[10px] text-muted-foreground'>
                     Explanation / Solution Notes (Optional):
                   </Label>
@@ -787,33 +875,6 @@ export function CreateQuizModal({
             <Plus className='h-3.5 w-3.5 mr-1' />
             Add Another Question
           </Button>
-        </div>
-
-        {/* Footer actions */}
-        <div className='flex items-center justify-between pt-3 border-t border-border'>
-          <Button variant='outline' size='sm' onClick={onClose} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <div className='flex items-center gap-2'>
-            <Button
-              variant='outline'
-              size='sm'
-              disabled={isSubmitting}
-              onClick={() => void handleSubmit(false)}
-            >
-              <Save className='mr-1 h-3.5 w-3.5' />
-              {isSubmitting ? 'Saving…' : 'Save as Draft'}
-            </Button>
-            <Button
-              variant='default'
-              size='sm'
-              disabled={isSubmitting}
-              onClick={() => void handleSubmit(true)}
-            >
-              <CheckCircle2 className='mr-1 h-3.5 w-3.5' />
-              {isSubmitting ? 'Publishing…' : 'Approve & Schedule Test'}
-            </Button>
-          </div>
         </div>
       </div>
     </AppModal>

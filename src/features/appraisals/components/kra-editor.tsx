@@ -112,7 +112,7 @@ export function KraEditor({ group, onClose }: { group: AppraisalGroup; onClose: 
     >
       <form
         id='kra-editor-form'
-        className='grid gap-3'
+        className='grid max-h-[65vh] gap-3 overflow-y-auto pr-1'
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
@@ -231,7 +231,7 @@ export function KraEditor({ group, onClose }: { group: AppraisalGroup; onClose: 
             ) : (
               <div className='sm:col-span-3' />
             )}
-            <div className='flex items-end gap-2'>
+            <div className='flex items-start gap-2'>
               <FormField id={`kra-max-${row.key}`} label='Out of' className='flex-1'>
                 <Input
                   id={`kra-max-${row.key}`}
@@ -247,6 +247,7 @@ export function KraEditor({ group, onClose }: { group: AppraisalGroup; onClose: 
                 type='button'
                 variant='ghost'
                 size='icon'
+                className='mt-6 shrink-0'
                 aria-label={`Remove ${row.title || 'KRA'}`}
                 onClick={() => setRows((current) => current.filter((item) => item.key !== row.key))}
               >

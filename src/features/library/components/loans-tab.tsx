@@ -200,7 +200,12 @@ export function LoansTab({ search, onChange, onGo }: LibraryTabProps) {
           error={issues.isError ? issues.error.message : null}
           onRetry={() => issues.refetch()}
           columns={['book', 'member', 'issued', 'due', 'state', 'returned', 'fine']}
-          actions={(loan) => <LoanActionsMenu loan={loan} />}
+          actions={(loan) => (
+            <LoanActionsMenu
+              loan={loan}
+              onView={() => onChange({ loan_id: loan.id, page: search.page })}
+            />
+          )}
           onRowClick={(loan) => onChange({ loan_id: loan.id, page: search.page })}
           sort={{ sort: search.sort, order: search.order ?? 'desc' }}
           onSortChange={(next) => onChange(next)}

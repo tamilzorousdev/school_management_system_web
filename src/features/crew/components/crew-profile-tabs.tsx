@@ -265,12 +265,12 @@ export function ProfileTab({ member }: { member: CrewDetail }) {
             ...(member.left_on ? [{ label: 'Left on', value: formatDate(member.left_on) }] : []),
             { label: 'Address', value: orDash(member.address) },
             {
-              label: 'Emergency contact',
-              value: member.emergency_contact_name
-                ? `${member.emergency_contact_name}${member.emergency_contact_mobile ? ` · +91 ${member.emergency_contact_mobile}` : ''}`
-                : orDash(
-                    member.emergency_contact_mobile && `+91 ${member.emergency_contact_mobile}`
-                  ),
+              label: 'Emergency contact name',
+              value: orDash(member.emergency_contact_name),
+            },
+            {
+              label: 'Emergency contact mobile',
+              value: orDash(member.emergency_contact_mobile && `+91 ${member.emergency_contact_mobile}`),
             },
           ]}
         />

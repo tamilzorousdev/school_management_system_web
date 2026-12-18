@@ -142,14 +142,16 @@ export function GrievanceSheet({
                   </Button>
                 )}
 
-                <Button
-                  size='sm'
-                  variant='outline'
-                  onClick={() => setAssignOpen(true)}
-                >
-                  <UserCheck className='size-4' />
-                  {grievance.assigned_to ? 'Reassign officer' : 'Assign officer'}
-                </Button>
+                {grievance.status !== 'resolved' && grievance.status !== 'closed' && (
+                  <Button
+                    size='sm'
+                    variant='outline'
+                    onClick={() => setAssignOpen(true)}
+                  >
+                    <UserCheck className='size-4' />
+                    {grievance.assigned_to ? 'Reassign officer' : 'Assign officer'}
+                  </Button>
+                )}
 
                 {grievance.status === 'in_progress' && (
                   <Button

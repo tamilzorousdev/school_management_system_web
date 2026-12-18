@@ -11,7 +11,7 @@ import {
   UserRoundCheck,
   UsersRound,
 } from 'lucide-react'
-import { ErrorState } from '@/components/common/display'
+import { EmptyState, ErrorState } from '@/components/common/display'
 import { FleetMap } from '@/components/common/fleet-map'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Page, PageHeader } from '@/components/common/page'
@@ -20,10 +20,13 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccountInsights, type AccountInsights } from '@/features/accounts/api'
 import { can, useMe, type Me } from '@/features/auth/api'
+import { useSchoolOptions } from '@/features/schools/api'
 import { SportsStarsCard } from '@/features/activities/components/sports-stars-card'
 import { TopRankHoldersCard } from '@/features/exams/components/top-rank-holders-card'
 import { wholeRupees } from '@/features/fees/labels'
 import { useFleetLive, VEHICLE_STATE } from '@/features/fleet/api'
+import { useSelectedSchool } from '@/lib/auth/school-context'
+import { toApiError } from '@/lib/api/errors'
 import { formatNumber } from '@/lib/format'
 import { useDashboard, type Dashboard } from '../api'
 import { YearPerformanceCard } from '../components/year-performance-card'
@@ -43,18 +46,24 @@ export function DashboardPage() {
   const landing = fallbackLanding(me)
   const library = landsOnLibrary(me)
   const elsewhere = office || Boolean(landing) || library
+  const canSwitchSchools = can(me, 'platform.schools')
+  const selectedSchool = useSelectedSchool()
+  const schools = useSchoolOptions(canSwitchSchools && !elsewhere)
   const dashboard = useDashboard(!elsewhere)
   const navigate = useNavigate()
   const accounts = useAccountInsights(can(me, 'accounts.view') && !elsewhere)
   if (office) return <Redirect to='/office/dashboard' replace />
   if (landing) return <Redirect to={landing} search={{ tab: 'dashboard' }} replace />
   if (library) return <Redirect to='/library' search={{ tab: 'dashboard' }} replace />
+  const schoolName = canSwitchSchools
+    ? (schools.data?.items.find((school) => school.id === selectedSchool)?.name ?? me?.school?.name)
+    : me?.school?.name
   const items = insights(me, dashboard.data, navigate, accounts.data)
   return (
     <Page>
       <PageHeader
         eyebrow='Overview'
-        title={`Good ${greeting()}, Tamilzorous`}
+        title={schoolName ? `Good ${greeting()}, ${schoolName}` : `Good ${greeting()}`}
         description='Today at a glance: students, attendance, staff, buses and alerts.'
       />
       {dashboard.isError && !dashboard.data ? (
@@ -241,7 +250,16 @@ function BusMap() {
         </div>
       </div>
       {live.isError ? (
-        <ErrorState message={live.error.message} onRetry={() => live.refetch()} />
+        toApiError(live.error).code === 'TELEMATICS_UNAVAILABLE' ? (
+          <EmptyState
+            icon={Bus}
+            title='Bus tracking is not reachable'
+            description='Live bus positions will appear here once the tracking service connects.'
+            className='py-12'
+          />
+        ) : (
+          <ErrorState message={live.error.message} onRetry={() => live.refetch()} />
+        )
       ) : live.isPending ? (
         <Skeleton className='h-80 rounded-none' />
       ) : (

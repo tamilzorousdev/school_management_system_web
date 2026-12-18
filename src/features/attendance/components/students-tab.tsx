@@ -274,46 +274,35 @@ export function StudentsTab({
     {
       key: 'status',
       header: 'STATUS',
-      cell: (row) => (
-        <div className='flex flex-col items-start gap-1'>
-          {row.holiday ? (
-            <StatusPill tone='info' label={`Holiday · ${row.holiday}`} />
-          ) : row.total === 0 ? (
-            <StatusPill tone='neutral' label='No students' />
-          ) : row.missed ? (
-            <StatusPill
-              tone='danger'
-              label='Missed'
-              title={row.class_teacher ? `Missed by ${row.class_teacher}` : 'Missed'}
-            />
-          ) : (
-            <StatusPill
-              tone={row.marked ? 'success' : 'warning'}
-              label={row.marked ? 'Active' : 'Not marked'}
-            />
-          )}
-          <span className='flex items-center gap-2 text-[11px] leading-[14px] text-slate-400 dark:text-slate-500'>
-            <span
-              className={
-                row.morning_marked
-                  ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                  : undefined
-              }
-            >
-              {row.morning_marked ? '✓' : '○'} Morning
-            </span>
-            <span
-              className={
-                row.afternoon_marked
-                  ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                  : undefined
-              }
-            >
-              {row.afternoon_marked ? '✓' : '○'} Afternoon
-            </span>
-          </span>
-        </div>
-      ),
+      cell: (row) => {
+        const isAfternoon = activeSlot.session === 'afternoon'
+        const sessionMarked = isAfternoon ? row.afternoon_marked : row.morning_marked
+        return (
+          <div className='flex flex-col items-start gap-1'>
+            {row.holiday ? (
+              <StatusPill tone='info' label={`Holiday · ${row.holiday}`} />
+            ) : row.total === 0 ? (
+              <StatusPill tone='neutral' label='No students' />
+            ) : row.missed ? (
+              <StatusPill
+                tone='danger'
+                label='Missed'
+                title={row.class_teacher ? `Missed by ${row.class_teacher}` : 'Missed'}
+              />
+            ) : (
+              <StatusPill
+                tone={row.marked ? 'success' : 'warning'}
+                label={row.marked ? 'Active' : 'Not marked'}
+              />
+            )}
+            {!row.holiday && row.total > 0 && sessionMarked && (
+              <span className='text-[11px] leading-[14px] font-medium text-emerald-600 dark:text-emerald-400'>
+                ✓ {isAfternoon ? 'Afternoon' : 'Morning'}
+              </span>
+            )}
+          </div>
+        )
+      },
     },
     {
       key: 'counts',

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Undo2 } from 'lucide-react'
+import { ExternalLink, Undo2 } from 'lucide-react'
 import { CalendarIcon, CheckCircleIcon, EditIcon, ImageIcon, PauseIcon, PlusIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -39,6 +39,11 @@ const CARD_TONE: Record<BannerState, Insight['tone']> = {
   scheduled: 'info',
   ended: 'neutral',
   paused: 'warning',
+}
+
+const safeBannerLink = (url: string | null) => {
+  const trimmed = url?.trim()
+  return trimmed && /^https?:\/\//i.test(trimmed) ? trimmed : null
 }
 
 type PillTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info'
@@ -175,92 +180,128 @@ export function AppBannersPage() {
           />
         ) : (
           <ul className='grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3' aria-label='App banners'>
-            {rows.map((banner) => (
-              <li
-                key={banner.id}
-                className='grid content-start overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-xs'
-              >
-                <div className='aspect-[3/1] w-full overflow-hidden bg-muted'>
-                  {banner.image ? (
-                    <img
-                      src={banner.image.url}
-                      alt={banner.title}
-                      className='size-full object-cover'
-                    />
+            {rows.map((banner) => {
+              const linkHref = safeBannerLink(banner.link_url)
+              const preview = banner.image ? (
+                <img
+                  src={banner.image.url}
+                  alt={banner.title}
+                  className='size-full object-cover'
+                />
+              ) : (
+                <div className='grid size-full place-items-center'>
+                  <ImageIcon className='size-6 text-muted-foreground' />
+                </div>
+              )
+              return (
+                <li
+                  key={banner.id}
+                  className='grid content-start overflow-hidden rounded-xl border bg-card transition-shadow hover:shadow-xs'
+                >
+                  {linkHref ? (
+                    <a
+                      href={linkHref}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      aria-label={`Open link for ${banner.title}`}
+                      className='block aspect-[3/1] w-full overflow-hidden bg-muted transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                    >
+                      {preview}
+                    </a>
                   ) : (
-                    <div className='grid size-full place-items-center'>
-                      <ImageIcon className='size-6 text-muted-foreground' />
+                    <div className='aspect-[3/1] w-full overflow-hidden bg-muted'>{preview}</div>
+                  )}
+                  <div className='grid gap-2.5 p-3.5'>
+                    <div className='flex items-start justify-between gap-2'>
+                      {linkHref ? (
+                        <a
+                          href={linkHref}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='min-w-0 text-[13px] leading-[18px] font-semibold text-slate-900 hover:text-primary hover:underline dark:text-slate-100'
+                        >
+                          {banner.title}
+                        </a>
+                      ) : (
+                        <span className='min-w-0 text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
+                          {banner.title}
+                        </span>
+                      )}
+                      <StatusPill
+                        tone={toPillTone(STATE_TONE[banner.state])}
+                        label={STATE_LABELS[banner.state]}
+                      />
                     </div>
-                  )}
-                </div>
-                <div className='grid gap-2.5 p-3.5'>
-                  <div className='flex items-start justify-between gap-2'>
-                    <span className='min-w-0 text-[13px] leading-[18px] font-semibold text-slate-900 dark:text-slate-100'>
-                      {banner.title}
-                    </span>
-                    <StatusPill
-                      tone={toPillTone(STATE_TONE[banner.state])}
-                      label={STATE_LABELS[banner.state]}
-                    />
-                  </div>
-                  {banner.message && (
-                    <p className='text-[12.5px] leading-[18px] text-slate-500 dark:text-slate-400'>
-                      {banner.message}
-                    </p>
-                  )}
-                  <div className='flex flex-wrap gap-1.5 text-xs'>
-                    <StatusPill tone='neutral' label={AUDIENCE_LABELS[banner.audience]} />
-                    <StatusPill
-                      tone='neutral'
-                      label={`${formatDate(banner.starts_on)} – ${formatDate(banner.ends_on)}`}
-                    />
-                    {banner.link_url && <StatusPill tone='info' label='Opens a link' />}
-                  </div>
-                  {canManage && (
-                    <div className='flex justify-end gap-1 border-t border-slate-100 pt-2 dark:border-slate-800'>
-                      <Button
-                        size='sm'
-                        variant='ghost'
-                        aria-label={`${banner.is_active ? 'Pause' : 'Resume'} ${banner.title}`}
-                        loading={toggle.isPending && toggle.variables?.id === banner.id}
-                        className='text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
-                        onClick={async () => {
-                          try {
-                            await toggle.mutateAsync(banner)
-                            alerts.success(banner.is_active ? 'Banner paused' : 'Banner resumed')
-                          } catch (error) {
-                            alerts.error(toApiError(error).message)
-                          }
-                        }}
-                      >
-                        {banner.is_active ? <PauseIcon /> : <Undo2 />}
-                        {banner.is_active ? 'Pause' : 'Resume'}
-                      </Button>
-                      <Button
-                        size='icon-sm'
-                        variant='ghost'
-                        title='Edit banner'
-                        aria-label={`Edit ${banner.title}`}
-                        className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
-                        onClick={() => setEditing(banner)}
-                      >
-                        <EditIcon className='size-4' />
-                      </Button>
-                      <Button
-                        size='icon-sm'
-                        variant='ghost'
-                        title='Delete banner'
-                        aria-label={`Delete ${banner.title}`}
-                        className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
-                        onClick={() => setRemoving(banner)}
-                      >
-                        <TrashIcon className='size-4' />
-                      </Button>
+                    {banner.message && (
+                      <p className='text-[12.5px] leading-[18px] text-slate-500 dark:text-slate-400'>
+                        {banner.message}
+                      </p>
+                    )}
+                    <div className='flex flex-wrap gap-1.5 text-xs'>
+                      <StatusPill tone='neutral' label={AUDIENCE_LABELS[banner.audience]} />
+                      <StatusPill
+                        tone='neutral'
+                        label={`${formatDate(banner.starts_on)} – ${formatDate(banner.ends_on)}`}
+                      />
+                      {linkHref && (
+                        <a
+                          href={linkHref}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          title={linkHref}
+                          className='inline-flex items-center gap-1 rounded-full bg-info/10 px-2.5 py-0.5 text-[11px] font-semibold text-info hover:bg-info/20 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                        >
+                          <ExternalLink className='size-3' />
+                          Opens a link
+                        </a>
+                      )}
                     </div>
-                  )}
-                </div>
-              </li>
-            ))}
+                    {canManage && (
+                      <div className='flex justify-end gap-1 border-t border-slate-100 pt-2 dark:border-slate-800'>
+                        <Button
+                          size='sm'
+                          variant='ghost'
+                          aria-label={`${banner.is_active ? 'Pause' : 'Resume'} ${banner.title}`}
+                          loading={toggle.isPending && toggle.variables?.id === banner.id}
+                          className='text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800'
+                          onClick={async () => {
+                            try {
+                              await toggle.mutateAsync(banner)
+                              alerts.success(banner.is_active ? 'Banner paused' : 'Banner resumed')
+                            } catch (error) {
+                              alerts.error(toApiError(error).message)
+                            }
+                          }}
+                        >
+                          {banner.is_active ? <PauseIcon /> : <Undo2 />}
+                          {banner.is_active ? 'Pause' : 'Resume'}
+                        </Button>
+                        <Button
+                          size='icon-sm'
+                          variant='ghost'
+                          title='Edit banner'
+                          aria-label={`Edit ${banner.title}`}
+                          className='text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                          onClick={() => setEditing(banner)}
+                        >
+                          <EditIcon className='size-4' />
+                        </Button>
+                        <Button
+                          size='icon-sm'
+                          variant='ghost'
+                          title='Delete banner'
+                          aria-label={`Delete ${banner.title}`}
+                          className='text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400'
+                          onClick={() => setRemoving(banner)}
+                        >
+                          <TrashIcon className='size-4' />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
           </ul>
         )}
       </Card>

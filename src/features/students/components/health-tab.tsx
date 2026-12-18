@@ -28,6 +28,7 @@ import {
 } from '../records-api'
 import { Block, Facts } from './student-parts'
 
+const DOCTOR_NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\s.'(),&-]+$/u
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 
 export function HealthTab({ studentId, canManage }: { studentId: number; canManage: boolean }) {
@@ -87,13 +88,9 @@ export function HealthTab({ studentId, canManage }: { studentId: number; canMana
               ['Weight', data.weight_kg ? `${data.weight_kg} kg` : '—'],
               ['BMI', data.bmi ?? '—'],
               ['Medicines', data.medications ?? '—'],
-              [
-                'Family doctor',
-                [data.doctor_name, data.doctor_mobile && `+91 ${data.doctor_mobile}`]
-                  .filter(Boolean)
-                  .join(' · ') || '—',
-              ],
               ['Last check-up', data.last_checkup_on ? formatDate(data.last_checkup_on) : '—'],
+              ['Family doctor', data.doctor_name ?? '—'],
+              ['Doctor mobile', data.doctor_mobile ? `+91 ${data.doctor_mobile}` : '—'],
             ]}
           />
         </Block>
@@ -294,6 +291,10 @@ function HealthModal({
           ) {
             next.weight_kg = 'Weight in kg, 5 to 200'
           }
+          const doctorName = draft.doctor_name.trim()
+          if (doctorName && (doctorName.length < 2 || !DOCTOR_NAME_PATTERN.test(doctorName))) {
+            next.doctor_name = 'Enter a valid doctor name (letters only, no numbers)'
+          }
           if (draft.doctor_mobile && !/^[6-9]\d{9}$/.test(draft.doctor_mobile)) {
             next.doctor_mobile = 'Enter a valid 10-digit mobile number'
           }
@@ -361,6 +362,8 @@ function HealthModal({
           <Input
             id='health-doctor'
             value={draft.doctor_name}
+            maxLength={120}
+            aria-invalid={Boolean(errors.doctor_name) || undefined}
             onChange={(event) => set('doctor_name', event.target.value)}
           />
         </FormField>

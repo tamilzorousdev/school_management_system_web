@@ -72,6 +72,9 @@ export function SlotModal({
     else setErrors(fields)
   }
 
+  const clearError = (field: 'subject_id' | 'teacher_user_id' | 'room') =>
+    setErrors((current) => (current[field] ? { ...current, [field]: '' } : current))
+
   const submit = async () => {
     if (!subjectId) {
       setErrors({ subject_id: 'Choose a subject' })
@@ -172,7 +175,10 @@ export function SlotModal({
                 : null
             )}
             emptyText='No subjects yet. Add them in School setup → Subjects.'
-            onChange={(value) => setSubjectId(value ? Number(value) : undefined)}
+            onChange={(value) => {
+              setSubjectId(value ? Number(value) : undefined)
+              if (value) clearError('subject_id')
+            }}
             invalid={Boolean(errors.subject_id)}
             highlightSelected={false}
             className='sm:w-full'
@@ -211,7 +217,10 @@ export function SlotModal({
                   : null
               ),
             ]}
-            onChange={(value) => setTeacher(value ?? ASSIGNED)}
+            onChange={(value) => {
+              setTeacher(value ?? ASSIGNED)
+              clearError('teacher_user_id')
+            }}
             invalid={Boolean(errors.teacher_user_id)}
             highlightSelected={false}
             className='sm:w-full'
@@ -229,7 +238,10 @@ export function SlotModal({
             placeholder={timetable.room ?? 'Lab 1'}
             value={room}
             aria-invalid={Boolean(errors.room) || undefined}
-            onChange={(event) => setRoom(event.target.value)}
+            onChange={(event) => {
+              setRoom(event.target.value)
+              clearError('room')
+            }}
           />
         </FormField>
       </form>

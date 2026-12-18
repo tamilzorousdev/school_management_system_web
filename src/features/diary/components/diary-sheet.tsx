@@ -368,7 +368,11 @@ function SubmissionsBlock({
                   {sub.is_late && <Badge tone='danger'>Late</Badge>}
                   {sub.status === 'graded' ? (
                     <Badge tone='success' dot>
-                      {sub.grade ? `Grade ${sub.grade}` : sub.marks ? `${sub.marks}/${sub.max_marks ?? 10}` : 'Graded'}
+                      {sub.grade
+                        ? `Grade ${sub.grade}`
+                        : sub.marks !== null && sub.marks !== undefined
+                          ? `${sub.marks}/${sub.max_marks ?? 10}`
+                          : 'Graded'}
                     </Badge>
                   ) : sub.status === 'resubmit_requested' ? (
                     <Badge tone='warning' dot>
@@ -443,8 +447,14 @@ function GradeModal({
   onClose: () => void
 }) {
   const [grade, setGrade] = useState(submission.grade ?? 'A')
-  const [marks, setMarks] = useState(submission.marks ? String(submission.marks) : '')
-  const [maxMarks, setMaxMarks] = useState(submission.max_marks ? String(submission.max_marks) : '10')
+  const [marks, setMarks] = useState(
+    submission.marks !== null && submission.marks !== undefined ? String(submission.marks) : ''
+  )
+  const [maxMarks, setMaxMarks] = useState(
+    submission.max_marks !== null && submission.max_marks !== undefined
+      ? String(submission.max_marks)
+      : '10'
+  )
   const [status, setStatus] = useState<'graded' | 'resubmit_requested'>(
     submission.status === 'resubmit_requested' ? 'resubmit_requested' : 'graded',
   )
@@ -453,14 +463,26 @@ function GradeModal({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
+    const parsedMarks = marks.trim() !== '' ? Number(marks) : null
+    const parsedMax = maxMarks.trim() !== '' ? Number(maxMarks) : null
+    if (
+      parsedMarks !== null &&
+      parsedMax !== null &&
+      Number.isFinite(parsedMarks) &&
+      Number.isFinite(parsedMax) &&
+      parsedMarks > parsedMax
+    ) {
+      alerts.error('Marks cannot exceed maximum marks')
+      return
+    }
     try {
       await gradeMutation.mutateAsync({
         submissionId: submission.id,
         data: {
           status,
           grade: grade.trim() || null,
-          marks: marks ? Number(marks) : null,
-          max_marks: maxMarks ? Number(maxMarks) : null,
+          marks: parsedMarks,
+          max_marks: parsedMax,
           teacher_feedback: feedback.trim() || null,
         },
       })
@@ -479,8 +501,8 @@ function GradeModal({
       description='Assign letter grade or score with teacher feedback.'
     >
       <form onSubmit={handleSave} className='grid gap-4 py-2'>
-        <div className='grid grid-cols-2 gap-3'>
-          <FormField id='grade-letter' label='Letter Grade'>
+        <div className='grid gap-3 sm:grid-cols-12'>
+          <FormField id='grade-letter' label='Letter Grade' className='sm:col-span-5'>
             <Input
               id='grade-letter'
               value={grade}
@@ -489,24 +511,33 @@ function GradeModal({
               className='w-full'
             />
           </FormField>
-          <FormField id='grade-marks' label='Marks (Score)'>
-            <div className='flex items-center gap-1.5'>
+          <FormField id='grade-marks' label='Marks (Score)' className='sm:col-span-7'>
+            <div className='flex items-center gap-2'>
               <Input
                 id='grade-marks'
-                type='number'
-                step='0.5'
+                type='text'
+                inputMode='decimal'
                 value={marks}
-                onChange={(e) => setMarks(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (next === '' || /^\d*(\.\d*)?$/.test(next)) setMarks(next)
+                }}
                 placeholder='Score'
-                className='w-full'
+                className='tabular min-w-0 flex-1'
               />
-              <span className='text-muted-foreground'>/</span>
+              <span className='shrink-0 text-sm font-medium text-muted-foreground'>/</span>
               <Input
-                type='number'
+                id='grade-max-marks'
+                aria-label='Maximum marks'
+                type='text'
+                inputMode='decimal'
                 value={maxMarks}
-                onChange={(e) => setMaxMarks(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (next === '' || /^\d*(\.\d*)?$/.test(next)) setMaxMarks(next)
+                }}
                 placeholder='10'
-                className='w-16'
+                className='tabular w-24 shrink-0'
               />
             </div>
           </FormField>

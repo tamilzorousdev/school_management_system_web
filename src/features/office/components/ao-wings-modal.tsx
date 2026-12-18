@@ -108,7 +108,7 @@ function AoWingsForm({
     },
   })
   const rows = useFieldArray({ control, name: 'wings' })
-  const picked = useWatch({ control, name: 'wings' }).map((row) => row.wing_id)
+  const picked = (useWatch({ control, name: 'wings' }) ?? []).map((row) => row.wing_id)
   const options = wings.map((wing) => ({
     value: String(wing.id),
     label: wing.name,
@@ -243,16 +243,34 @@ function AoWingsForm({
           </fieldset>
         )
       })}
-      <Button
-        variant='secondary'
-        size='sm'
-        className='h-8 px-3 gap-1.5 border border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium justify-self-start'
-        disabled={rows.fields.length >= wings.length}
-        onClick={() => rows.append({ wing_id: '', valid_from: '', valid_to: '', note: '' })}
-      >
-        <Plus className='size-3.5 stroke-[1.75]' />
-        Add a wing
-      </Button>
+      <div className='flex flex-wrap items-center gap-3'>
+        <Button
+          variant='secondary'
+          size='sm'
+          className='h-8 px-3 gap-1.5 border border-[#C6CEC9] bg-white text-[#171B19] hover:bg-[#F9FAFB] font-medium'
+          disabled={rows.fields.length >= wings.length}
+          onClick={() =>
+            rows.append(
+              { wing_id: '', valid_from: '', valid_to: '', note: '' },
+              { shouldFocus: false }
+            )
+          }
+        >
+          <Plus className='size-3.5 stroke-[1.75]' />
+          Add a wing
+        </Button>
+        {wings.length === 0 ? (
+          <span className='text-xs text-muted-foreground'>
+            No wings yet — add a wing on the Wings &amp; AOs page first.
+          </span>
+        ) : (
+          rows.fields.length >= wings.length && (
+            <span className='text-xs text-muted-foreground'>
+              All school wings are already added.
+            </span>
+          )
+        )}
+      </div>
     </form>
   )
 }

@@ -32,6 +32,7 @@ export const activitiesSearchSchema = z.object({
   event_scope: text,
   venue_type: text,
   participation: text,
+  sport: text,
   page: z.coerce.number().int().min(1).catch(1),
 })
 

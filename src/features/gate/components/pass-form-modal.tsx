@@ -10,7 +10,7 @@ import { FormField } from '@/components/common/form-field'
 import { Badge } from '@/components/ui/badge'
 import { Input, Textarea } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { today } from '@/features/attendance/labels'
+import { clockTime, today } from '@/features/attendance/labels'
 import { applyFieldErrors } from '@/features/maintenance/helpers'
 import { FileField, FormAlert, type AttachedFile } from '@/features/maintenance/components/shared'
 import { useDebouncedValue } from '@/hooks/use-debounce'
@@ -57,6 +57,12 @@ const schema = z
     approve_now: z.boolean(),
   })
   .superRefine((values, ctx) => {
+    if (values.pass_date === today() && TIME.test(values.from_time) && values.from_time < clockTime(new Date().toISOString()))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['from_time'],
+        message: 'Leave time cannot be in the past',
+      })
     if (values.until_time && values.until_time <= values.from_time)
       ctx.addIssue({
         code: 'custom',

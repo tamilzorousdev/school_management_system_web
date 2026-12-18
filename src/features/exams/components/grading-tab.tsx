@@ -123,7 +123,15 @@ function normalizeBoard(board: string | undefined): BoardKey {
 }
 
 function tierSignature(tiers: GradingTier[]) {
-  return tiers.map((t) => `${t.grade}:${t.min_percentage}:${t.max_percentage}:${t.grade_point ?? ''}`).join('|')
+  return tiers
+    .map((t) => `${t.grade}:${t.min_percentage}:${t.max_percentage}:${t.grade_point ?? ''}:${t.description ?? ''}`)
+    .join('|')
+}
+
+function editableSignature(name: string, board: string, tiers: EditableTier[]) {
+  return `${name.trim()}::${board}::${tiers
+    .map((t) => `${t.grade.trim()}:${t.min_percentage}:${t.max_percentage}:${t.grade_point ?? ''}:${(t.description ?? '').trim()}`)
+    .join('|')}`
 }
 
 export function GradingTab({ canManage }: GradingTabProps) {
@@ -177,9 +185,9 @@ export function GradingTab({ canManage }: GradingTabProps) {
         }
 
   const editorKey = inspectedScale
-    ? `saved-${inspectedScale.id}-${tierSignature(inspectedScale.tiers)}`
+    ? `saved-${inspectedScale.id}-${inspectedScale.board}-${inspectedScale.name}-${inspectedScale.is_default}-${tierSignature(inspectedScale.tiers)}`
     : activeScale
-      ? `active-${activeScale.source}-${activeScale.scale_id ?? activeScale.board}-${tierSignature(activeScale.tiers)}`
+      ? `active-${activeScale.source}-${activeScale.scale_id ?? activeScale.board}-${activeScale.name}-${tierSignature(activeScale.tiers)}`
       : 'fallback'
 
   return (
@@ -190,6 +198,7 @@ export function GradingTab({ canManage }: GradingTabProps) {
       activeScale={activeScale}
       initialSource={initialSource}
       onInspectScale={(id) => setInspectedId(id)}
+      onScaleSaved={(savedId, makeDefault) => setInspectedId(makeDefault ? null : savedId)}
       onResetToActive={() => setInspectedId(null)}
     />
   )
@@ -201,6 +210,7 @@ function GradingScaleEditor({
   activeScale,
   initialSource,
   onInspectScale,
+  onScaleSaved,
   onResetToActive,
 }: {
   canManage: boolean
@@ -214,24 +224,29 @@ function GradingScaleEditor({
     isDefault: boolean
   }
   onInspectScale: (id: number) => void
+  onScaleSaved: (scaleId: number, makeDefault: boolean) => void
   onResetToActive: () => void
 }) {
   const saveMutation = useSaveGradingScale()
   const setDefaultMutation = useSetDefaultGradingScale()
 
-  const [selectedBoard, setSelectedBoard] = useState<BoardKey>(normalizeBoard(initialSource.board))
-  const [scaleName, setScaleName] = useState(initialSource.name)
-  const [tiers, setTiers] = useState<EditableTier[]>(() =>
-    sortGradingTiers(
-      initialSource.tiers.map((t) => ({
-        grade: t.grade,
-        min_percentage: t.min_percentage,
-        max_percentage: t.max_percentage,
-        grade_point: t.grade_point ?? '',
-        description: t.description ?? '',
-      }))
-    )
+  const initialBoard = normalizeBoard(initialSource.board)
+  const initialTiers: EditableTier[] = sortGradingTiers(
+    initialSource.tiers.map((t) => ({
+      grade: t.grade,
+      min_percentage: t.min_percentage,
+      max_percentage: t.max_percentage,
+      grade_point: t.grade_point ?? '',
+      description: t.description ?? '',
+    }))
   )
+
+  const [selectedBoard, setSelectedBoard] = useState<BoardKey>(initialBoard)
+  const [scaleName, setScaleName] = useState(initialSource.name)
+  const [tiers, setTiers] = useState<EditableTier[]>(() => initialTiers)
+  const isDirty =
+    editableSignature(scaleName, selectedBoard, tiers) !==
+    editableSignature(initialSource.name, initialBoard, initialTiers)
 
   const [testPercent, setTestPercent] = useState<number>(78)
   const evaluatedGrade = evaluateGradeFromTiers(testPercent, tiers)
@@ -273,7 +288,7 @@ function GradingScaleEditor({
     setSelectedBoard('CUSTOM')
   }
 
-  const handleSaveScale = async () => {
+  const handleSaveScale = async (makeDefault: boolean) => {
     const trimmedName = scaleName.trim()
     if (trimmedName.length < 2 || trimmedName.length > 80) {
       alerts.error('Scale name must be between 2 and 80 characters')
@@ -315,14 +330,15 @@ function GradingScaleEditor({
         description: t.description?.trim() ?? '',
       }))
     )
+    const nextIsDefault = makeDefault || initialSource.isDefault
     try {
-      await saveMutation.mutateAsync({
+      const saved = await saveMutation.mutateAsync({
         board: selectedBoard,
         name: trimmedName,
-        is_default: true,
+        is_default: nextIsDefault,
         tiers: sortedTiers,
       })
-      onResetToActive()
+      onScaleSaved(saved.id, nextIsDefault)
       alerts.success('Grading scale saved successfully')
     } catch (err) {
       alerts.error(toApiError(err).message)
@@ -346,7 +362,7 @@ function GradingScaleEditor({
 
           {canManage && (
             <Button
-              onClick={handleSaveScale}
+              onClick={() => void handleSaveScale(true)}
               disabled={saveMutation.isPending}
               className='bg-emerald-600 text-white hover:bg-emerald-700'
             >
@@ -506,28 +522,28 @@ function GradingScaleEditor({
               />
               <Badge tone='neutral'>{selectedBoard}</Badge>
               {activeScale && (
-                <Badge tone={initialSource.isDefault ? 'success' : 'warning'}>
-                  {initialSource.isCustom
-                    ? initialSource.isDefault
-                      ? 'Active School Default'
-                      : 'Saved Custom Scale'
-                    : `Built-in ${activeScale.board} Scale`}
+                <Badge tone={isDirty ? 'warning' : initialSource.isDefault ? 'success' : 'warning'}>
+                  {isDirty
+                    ? 'Unsaved changes'
+                    : initialSource.isCustom
+                      ? initialSource.isDefault
+                        ? 'Active School Default'
+                        : 'Saved Custom Scale'
+                      : `Built-in ${activeScale.board} Scale`}
                 </Badge>
               )}
             </div>
 
             {canManage && (
               <div className='flex items-center gap-2'>
-                <Button variant='outline' size='sm' onClick={handleAddTier} className='gap-1.5 text-xs'>
-                  <Plus className='h-3.5 w-3.5' /> Add Grade Tier
-                </Button>
                 <Button
                   size='sm'
-                  onClick={handleSaveScale}
+                  onClick={() => void handleSaveScale(false)}
                   disabled={saveMutation.isPending}
                   className='bg-emerald-600 text-xs text-white hover:bg-emerald-700'
                 >
-                  <Check className='mr-1.5 h-3.5 w-3.5' /> Save Grades
+                  <Check className='mr-1.5 h-3.5 w-3.5' />
+                  {saveMutation.isPending ? 'Saving…' : 'Save Grades'}
                 </Button>
               </div>
             )}
@@ -634,7 +650,7 @@ function GradingScaleEditor({
                 </Button>
                 <Button
                   size='sm'
-                  onClick={handleSaveScale}
+                  onClick={() => void handleSaveScale(true)}
                   disabled={saveMutation.isPending}
                   className='bg-emerald-600 text-xs text-white hover:bg-emerald-700'
                 >
@@ -773,7 +789,7 @@ function GradingScaleEditor({
                       <p className='truncate font-medium text-gray-900'>{s.name}</p>
                       <p className='text-[10px] text-gray-500'>{s.board} • {s.tiers.length} tiers</p>
                     </div>
-                    <div className='flex shrink-0 items-center gap-1'>
+                    <div className='flex shrink-0 items-center gap-1.5'>
                       <Button
                         variant='ghost'
                         size='sm'
@@ -782,24 +798,26 @@ function GradingScaleEditor({
                       >
                         <Eye className='mr-1 h-3 w-3' /> Load
                       </Button>
-                      {s.is_default ? (
-                        <Badge tone='success'>Default</Badge>
-                      ) : (
-                        canManage && (
-                          <Button
-                            variant='ghost'
-                            size='sm'
-                            className='h-6 text-[10px]'
-                            onClick={async () => {
-                              await setDefaultMutation.mutateAsync(s.id)
-                              onResetToActive()
-                              alerts.success(`Set ${s.name} as default`)
-                            }}
-                          >
-                            Set Default
-                          </Button>
-                        )
-                      )}
+                      <div className='flex w-20 justify-end'>
+                        {s.is_default ? (
+                          <Badge tone='success'>Default</Badge>
+                        ) : (
+                          canManage && (
+                            <Button
+                              variant='ghost'
+                              size='sm'
+                              className='h-6 px-2 text-[10px]'
+                              onClick={async () => {
+                                await setDefaultMutation.mutateAsync(s.id)
+                                onResetToActive()
+                                alerts.success(`Set ${s.name} as default`)
+                              }}
+                            >
+                              Set Default
+                            </Button>
+                          )
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}

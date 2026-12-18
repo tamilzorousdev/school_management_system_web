@@ -7,7 +7,7 @@ import { FormField } from '@/components/common/form-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
-import { Input, Textarea } from '@/components/ui/input'
+import { Input, Label, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { alerts } from '@/lib/alerts'
 import { formatDate } from '@/lib/format'
@@ -386,7 +386,7 @@ function DiscountForm({ invoice, onDone }: { invoice: FeeInvoiceDetail; onDone: 
   return (
     <form
       noValidate
-      className='grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[14rem_1fr_auto] sm:items-start'
+      className='grid gap-3 rounded-lg border bg-muted/30 p-3.5'
       onSubmit={async (event) => {
         event.preventDefault()
         const next: Record<string, string> = {}
@@ -419,45 +419,47 @@ function DiscountForm({ invoice, onDone }: { invoice: FeeInvoiceDetail; onDone: 
         }
       }}
     >
-      <div className='grid gap-1.5'>
-        <div className='flex items-center justify-between'>
-          <span className='text-xs font-semibold text-muted-foreground'>Discount Type</span>
-          <div className='inline-flex rounded-md border bg-muted/60 p-0.5 text-xs'>
-            <button
-              type='button'
-              onClick={() => {
-                setMode('amount')
-                if (percentage) setAmount(String(computedRupees || ''))
-              }}
-              className={cn(
-                'rounded px-2 py-0.5 font-medium transition-colors',
-                mode === 'amount'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              ₹ Flat
-            </button>
-            <button
-              type='button'
-              onClick={() => {
-                setMode('percent')
-                if (amount) setPercentage(String(computedPercent || ''))
-              }}
-              className={cn(
-                'rounded px-2 py-0.5 font-medium transition-colors',
-                mode === 'percent'
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              % Percent
-            </button>
+      <div className='grid gap-3 sm:grid-cols-2 sm:items-start'>
+        <div className='grid content-start gap-2'>
+          <div className='flex min-h-7 items-center justify-between gap-2'>
+            <Label htmlFor={mode === 'amount' ? 'discount-amount' : 'discount-percent'}>
+              Discount Type
+            </Label>
+            <div className='inline-flex rounded-md border bg-muted/60 p-0.5 text-xs'>
+              <button
+                type='button'
+                onClick={() => {
+                  setMode('amount')
+                  if (percentage) setAmount(String(computedRupees || ''))
+                }}
+                className={cn(
+                  'rounded px-2 py-0.5 font-medium transition-colors',
+                  mode === 'amount'
+                    ? 'bg-background text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                ₹ Flat
+              </button>
+              <button
+                type='button'
+                onClick={() => {
+                  setMode('percent')
+                  if (amount) setPercentage(String(computedPercent || ''))
+                }}
+                className={cn(
+                  'rounded px-2 py-0.5 font-medium transition-colors',
+                  mode === 'percent'
+                    ? 'bg-background text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                % Percent
+              </button>
+            </div>
           </div>
-        </div>
 
-        {mode === 'amount' ? (
-          <FormField id='discount-amount' label='' error={errors.discount}>
+          {mode === 'amount' ? (
             <div className='relative'>
               <span className='pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground'>
                 ₹
@@ -475,9 +477,7 @@ function DiscountForm({ invoice, onDone }: { invoice: FeeInvoiceDetail; onDone: 
                 onChange={(event) => setAmount(event.target.value)}
               />
             </div>
-          </FormField>
-        ) : (
-          <FormField id='discount-percent' label='' error={errors.discount}>
+          ) : (
             <div className='relative'>
               <Input
                 id='discount-percent'
@@ -496,52 +496,70 @@ function DiscountForm({ invoice, onDone }: { invoice: FeeInvoiceDetail; onDone: 
                 %
               </span>
             </div>
-          </FormField>
-        )}
+          )}
+          {errors.discount && (
+            <p role='alert' className='text-xs font-medium text-destructive'>
+              {errors.discount}
+            </p>
+          )}
+        </div>
+
+        <div className='grid content-start gap-2'>
+          <div className='flex min-h-7 items-center'>
+            <Label htmlFor='discount-reason'>Reason</Label>
+          </div>
+          <Input
+            id='discount-reason'
+            value={reason}
+            maxLength={200}
+            placeholder='For example: sibling concession'
+            aria-invalid={Boolean(errors.reason) || undefined}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          {errors.reason && (
+            <p
+              id='discount-reason-error'
+              role='alert'
+              className='text-xs font-medium text-destructive'
+            >
+              {errors.reason}
+            </p>
+          )}
+        </div>
       </div>
 
-      <FormField id='discount-reason' label='Reason' error={errors.reason}>
-        <Input
-          id='discount-reason'
-          value={reason}
-          maxLength={200}
-          placeholder='For example: sibling concession'
-          aria-invalid={Boolean(errors.reason) || undefined}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </FormField>
-
-      <div className='flex gap-2 sm:pt-6'>
-        <Button type='button' variant='ghost' onClick={onDone}>
-          Close
-        </Button>
-        <Button type='submit' loading={save.isPending}>
-          Send for approval
-        </Button>
-      </div>
-
-      <div className='flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground sm:col-span-3'>
-        <span>
-          Up to {rupees(max)} ({maxPercent}%). Enter 0 to remove.
-        </span>
-        {mode === 'percent' && Number(percentage) > 0 && (
-          <span className='font-medium text-foreground'>
-            {percentage}% equals{' '}
-            <span className='font-bold text-emerald-600 dark:text-emerald-400'>
-              {rupees(computedRupees)}
-            </span>{' '}
-            discount
+      <div className='flex flex-wrap items-center justify-between gap-2 pt-1'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
+          <span>
+            Up to {rupees(max)} ({maxPercent}%). Enter 0 to remove.
           </span>
-        )}
-        {mode === 'amount' && Number(amount) > 0 && (
-          <span className='font-medium text-foreground'>
-            {rupees(Number(amount))} equals{' '}
-            <span className='font-bold text-emerald-600 dark:text-emerald-400'>
-              {computedPercent}%
-            </span>{' '}
-            of gross
-          </span>
-        )}
+          {mode === 'percent' && Number(percentage) > 0 && (
+            <span className='font-medium text-foreground'>
+              {percentage}% equals{' '}
+              <span className='font-bold text-emerald-600 dark:text-emerald-400'>
+                {rupees(computedRupees)}
+              </span>{' '}
+              discount
+            </span>
+          )}
+          {mode === 'amount' && Number(amount) > 0 && (
+            <span className='font-medium text-foreground'>
+              {rupees(Number(amount))} equals{' '}
+              <span className='font-bold text-emerald-600 dark:text-emerald-400'>
+                {computedPercent}%
+              </span>{' '}
+              of gross
+            </span>
+          )}
+        </div>
+        <div className='ml-auto flex shrink-0 items-center gap-2'>
+          <Button type='button' variant='outline' onClick={onDone}>
+            Close
+          </Button>
+          <Button type='submit' loading={save.isPending}>
+            Send for approval
+          </Button>
+        </div>
       </div>
     </form>
   )

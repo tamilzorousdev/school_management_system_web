@@ -291,11 +291,6 @@ export function DuesTab({
               ]}
             />
           </div>
-          {invoices.data && (
-            <span className='tabular text-xs text-muted-foreground'>
-              {invoicesText(invoices.data.total)}
-            </span>
-          )}
         </div>
         <ListToolbar
           summary={invoices.data ? invoicesText(invoices.data.total) : ''}

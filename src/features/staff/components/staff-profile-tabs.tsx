@@ -15,6 +15,7 @@ import {
   Trash,
 } from 'lucide-react'
 import { AadhaarValue } from '@/components/common/aadhaar-value'
+import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DetailList, EmptyState, ErrorState } from '@/components/common/display'
 import { DocumentList } from '@/components/common/document-list'
 import { Badge } from '@/components/ui/badge'
@@ -22,9 +23,18 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Section } from '@/features/setup/components/setup-shared'
 import { can, useMe } from '@/features/auth/api'
+import { alerts } from '@/lib/alerts'
+import { toApiError } from '@/lib/api/errors'
 import { formatDate } from '@/lib/format'
 import { communityLabel, religionLabel } from '@/lib/identity'
-import { staffApi, useStaffAadhaar, useStaffBank, useStaffMutation, type StaffDetail } from '../api'
+import {
+  staffApi,
+  useStaffAadhaar,
+  useStaffBank,
+  useStaffMutation,
+  type BankSummary,
+  type StaffDetail,
+} from '../api'
 import { GENDER_LABELS, LANGUAGE_OPTIONS, STAFF_DOCUMENT_TYPES, STAFF_TYPE_LABELS } from '../labels'
 import { TeacherSpecialClasses } from '@/features/performance/components/teacher-special-classes'
 import { SignaturePanel } from '@/features/signatures/signature-panel'
@@ -296,6 +306,7 @@ export function BankTab({ staff, canBank }: { staff: StaffDetail; canBank: boole
   const [revealed, setRevealed] = useState(false)
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState<BankSummary | null>(null)
   const full = useStaffBank(staff.id, revealed && canBank)
   const setPrimary = useStaffMutation((bankId: number) => staffApi.setPrimaryBank(staff.id, bankId))
   const removeBank = useStaffMutation((bankId: number) => staffApi.removeBank(staff.id, bankId))
@@ -368,7 +379,7 @@ export function BankTab({ staff, canBank }: { staff: StaffDetail; canBank: boole
         <div className='grid gap-4'>
           {bankList.map((item, index) => {
             const fullRecord = Array.isArray(full.data)
-              ? full.data.find((d) => (item.id && d.id === item.id) || d.ifsc === item.ifsc)
+              ? full.data.find((d, fullIndex) => (item.id ? d.id === item.id : fullIndex === index))
               : full.data
             return (
               <div
@@ -408,8 +419,9 @@ export function BankTab({ staff, canBank }: { staff: StaffDetail; canBank: boole
                     <Button
                       size='icon-sm'
                       variant='ghost'
+                      aria-label={`Delete ${item.bank_name ?? 'bank account'}`}
                       disabled={removeBank.isPending}
-                      onClick={() => removeBank.mutate(item.id!)}
+                      onClick={() => setRemoving(item)}
                       className='text-muted-foreground hover:text-destructive'
                     >
                       <Trash className='size-3.5 stroke-[1.75]' />
@@ -456,6 +468,29 @@ export function BankTab({ staff, canBank }: { staff: StaffDetail; canBank: boole
       )}
       <BankModal staff={staff} open={editing} onOpenChange={setEditing} />
       <BankModal staff={staff} open={adding} onOpenChange={setAdding} addNew />
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title='Delete bank account?'
+        description={
+          removing
+            ? `Are you sure you want to delete ${orDash(removing.bank_name)} (${orDash(removing.account_masked)})? This action cannot be undone.`
+            : ''
+        }
+        confirmText='Confirm'
+        destructive
+        loading={removeBank.isPending}
+        onConfirm={async () => {
+          if (!removing?.id) return
+          try {
+            await removeBank.mutateAsync(removing.id)
+            alerts.success('Bank account removed')
+          } catch (error) {
+            alerts.error(toApiError(error).message)
+          }
+          setRemoving(null)
+        }}
+      />
     </Section>
   )
 }

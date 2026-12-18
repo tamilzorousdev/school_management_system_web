@@ -55,6 +55,9 @@ export function toApiError(error: unknown): ApiError {
     if (error.code === 'ECONNABORTED') {
       return new ApiError(0, 'TIMEOUT', 'The server took too long to respond. Try again.')
     }
+    if (error.response?.status === 413) {
+      return new ApiError(413, 'FILE_TOO_LARGE', 'File size exceeds the server upload limit')
+    }
     if (!error.response || [502, 503, 504].includes(error.response.status)) {
       return new ApiError(
         0,

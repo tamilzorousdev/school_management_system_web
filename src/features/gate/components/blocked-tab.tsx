@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Power, ShieldAlert } from 'lucide-react'
-import { EditIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from '@/components/common/icon'
+import { EditIcon, ShieldCheckIcon, TrashIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { ListToolbar } from '@/components/common/list-toolbar'
@@ -146,12 +146,7 @@ export function BlockedTab({ canManage, adding, onAddingChange }: GateTabProps) 
         <ListToolbar
           summary={blocklist.data ? `${active} blocked · ${rows.length - active} switched off` : ''}
         >
-          {canManage && (
-            <Button variant='outline' onClick={() => onAddingChange(true)}>
-              <PlusIcon />
-              Block a person
-            </Button>
-          )}
+          {null}
         </ListToolbar>
         <DataTable
           rows={rows}

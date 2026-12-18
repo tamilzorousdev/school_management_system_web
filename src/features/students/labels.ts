@@ -76,3 +76,29 @@ export const classSection = (className?: string | null, sectionName?: string | n
 
 export const yearsLabel = (years: number) =>
   years === 0 ? 'First year' : `${years} ${years === 1 ? 'year' : 'years'} here`
+
+const ENROLLMENT_STATUS_LABELS: Record<string, string> = {
+  studying: 'Studying',
+  promoted: 'Promoted',
+  detained: 'Detained',
+  left: 'Left',
+  completed: 'Completed',
+}
+
+export function enrollmentHistoryBadge(row: {
+  status: string
+  is_current: boolean
+  is_upcoming?: boolean
+}): { label: string; tone: BadgeTone } {
+  const statusLabel = ENROLLMENT_STATUS_LABELS[row.status] ?? row.status
+  if (row.is_current) {
+    if (row.status === 'studying') return { label: 'Current', tone: 'success' }
+    if (row.status === 'promoted') return { label: 'Promoted', tone: 'success' }
+  }
+  if (row.is_upcoming) {
+    return row.status === 'studying'
+      ? { label: 'Upcoming', tone: 'info' }
+      : { label: `Upcoming · ${statusLabel}`, tone: 'neutral' }
+  }
+  return { label: statusLabel, tone: row.status === 'detained' ? 'warning' : 'neutral' }
+}
