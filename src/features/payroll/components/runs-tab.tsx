@@ -177,6 +177,7 @@ export function RunsTab({
                 options={months}
                 invalid={Boolean(monthError)}
                 highlightSelected={false}
+                size='sm'
                 onChange={(value) => {
                   setMonth(value)
                   if (value) setMonthError('')

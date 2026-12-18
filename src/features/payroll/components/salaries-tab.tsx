@@ -208,9 +208,6 @@ export function SalariesTab({
               ]}
             />
           </div>
-          {total !== undefined && (
-            <span className='text-xs text-muted-foreground'>{staffText(total)}</span>
-          )}
         </div>
         <DataTable
           rows={salaries.data?.items ?? []}

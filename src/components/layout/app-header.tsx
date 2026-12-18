@@ -45,7 +45,7 @@ export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
         <Menu />
       </Button>
 
-      <nav aria-label='Breadcrumb' className='flex min-w-0 shrink-0 items-center gap-2 text-sm'>
+      <nav aria-label='Breadcrumb' className='flex min-w-0 shrink items-center gap-2 text-sm'>
         <Link
           to={groupTo}
           className='hidden text-muted-foreground transition-colors hover:text-foreground lg:inline'
@@ -61,7 +61,7 @@ export function AppHeader({ me, onOpenMobile }: AppHeaderProps) {
         </Link>
       </nav>
 
-      <div className='hidden flex-1 justify-center px-4 sm:flex'>
+      <div className='hidden min-w-0 flex-1 justify-center px-2 sm:flex lg:px-4'>
         <button
           type='button'
           onClick={() => setSearchOpen(true)}

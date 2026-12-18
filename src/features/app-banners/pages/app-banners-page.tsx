@@ -155,9 +155,7 @@ export function AppBannersPage() {
             />
           </div>
           <span className='text-xs text-muted-foreground'>
-            {list.data
-              ? `${list.data.total} ${list.data.total === 1 ? 'banner' : 'banners'}`
-              : 'Showing on the app home screen'}
+            Showing on the app home screen
           </span>
         </div>
         {list.isError ? (

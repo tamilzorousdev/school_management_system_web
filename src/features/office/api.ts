@@ -35,6 +35,7 @@ export interface OfficeMe {
   is_limited: boolean
   is_head_ao: boolean
   can_monitor: boolean
+  can_check_in?: boolean
   wings: IdName[]
   today: string
 }
@@ -602,11 +603,12 @@ export function useOfficeDashboard() {
   })
 }
 
-export function useMyCheckIn() {
+export function useMyCheckIn(enabled = true) {
   return useQuery({
     meta: silent,
     queryKey: officeKeys.checkIn(),
     queryFn: officeApi.myCheckIn,
+    enabled,
     retry: false,
     staleTime: 30_000,
   })

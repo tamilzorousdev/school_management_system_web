@@ -6,6 +6,8 @@ import { Avatar } from '@/components/common/avatar'
 import { ErrorState } from '@/components/common/display'
 import { InsightCards, type Insight } from '@/components/common/insight-cards'
 import { Button } from '@/components/ui/button'
+import { can, useMe } from '@/features/auth/api'
+import { useSelectedSchool } from '@/lib/auth/school-context'
 import { formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -38,8 +40,11 @@ type PassDecision = { pass: GatePass; approve: boolean }
 type VisitDecision = { visit: Visit; allow: boolean; mine: boolean }
 
 export function LiveTab({ canManage, canApprove, goTo }: GateTabProps) {
+  const me = useMe().data
+  const selectedSchool = useSelectedSchool()
+  const hasSchool = Boolean(me?.school?.id || (can(me, 'platform.schools') && selectedSchool))
   const board = useGateToday()
-  const mine = useMyVisitors()
+  const mine = useMyVisitors(hasSchool)
   const detail = useDetail()
   const [passDecision, setPassDecision] = useState<PassDecision | null>(null)
   const [visitDecision, setVisitDecision] = useState<VisitDecision | null>(null)
