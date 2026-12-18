@@ -105,7 +105,7 @@ export function AnnouncementSheet({
             </SheetHeader>
             <SheetBody className='grid content-start gap-6'>
               {canManage && (
-                <div className='flex flex-wrap gap-2 rounded-lg border bg-muted/30 p-3'>
+                <div className='flex flex-wrap items-center gap-2 border-y py-3'>
                   {(data.status === 'draft' || data.status === 'scheduled') && (
                     <Button
                       size='sm'
@@ -130,8 +130,8 @@ export function AnnouncementSheet({
                   )}
                   <Button
                     size='sm'
-                    variant='ghost'
-                    className='text-destructive'
+                    variant='outline'
+                    className='border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive'
                     onClick={() => setConfirm('delete')}
                   >
                     <TrashIcon />

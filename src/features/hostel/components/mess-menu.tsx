@@ -251,8 +251,8 @@ function MenuGrid({
       </div>
 
       {canEdit && (
-        <div className='sticky bottom-4 z-10'>
-          <Card className='flex flex-row flex-wrap items-center justify-between gap-3 border-primary/40 px-4 py-3 shadow-lg'>
+        <div>
+          <Card className='flex flex-row flex-wrap items-center justify-between gap-3 border-primary/30 px-4 py-3 shadow-xs'>
             <span className='text-sm font-semibold'>
               {dirty ? 'Menu changes not saved' : 'No changes'}
             </span>

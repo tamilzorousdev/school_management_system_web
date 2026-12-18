@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Ban, CircleOff, Pill, Square } from 'lucide-react'
-import { CheckIcon, ClockIcon, CloseXIcon, PlusIcon } from '@/components/common/icon'
+import { CheckIcon, ClockIcon, CloseXIcon } from '@/components/common/icon'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
 import { DataTable, type Column } from '@/components/common/data-table'
 import { EmptyState, ErrorState } from '@/components/common/display'
@@ -352,12 +352,6 @@ export function MedicationsList({
             onPageChange(1)
           }}
         />
-        {canEdit && (
-          <Button size='sm' variant='outline' onClick={() => onAddingChange(true)}>
-            <PlusIcon />
-            Add medication
-          </Button>
-        )}
       </ListToolbar>
       <DataTable
         rows={medications.data?.items ?? []}

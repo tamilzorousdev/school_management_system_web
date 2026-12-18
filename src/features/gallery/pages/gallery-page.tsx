@@ -313,11 +313,6 @@ export function GalleryPage() {
               ]}
             />
           </div>
-          {albums.data && (
-            <span className='tabular text-xs text-muted-foreground'>
-              {albums.data.total} {albums.data.total === 1 ? 'album' : 'albums'}
-            </span>
-          )}
         </div>
         <ListToolbar
           summary={

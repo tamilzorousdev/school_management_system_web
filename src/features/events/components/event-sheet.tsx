@@ -382,9 +382,6 @@ function Responses({ eventId }: { eventId: number }) {
             {row.responded_at ? formatDateTime(row.responded_at) : '—'}
           </span>
           {row.responded_by && <span>{row.responded_by.name}</span>}
-          {!row.responded_at && row.parent_mobile && (
-            <span className='tabular'>+91 {row.parent_mobile}</span>
-          )}
         </span>
       ),
     },
@@ -454,7 +451,6 @@ function Responses({ eventId }: { eventId: number }) {
                   row.class_section,
                   row.responded_at ? formatDateTime(row.responded_at) : null,
                   row.responded_by?.name,
-                  !row.responded_at && row.parent_mobile ? `+91 ${row.parent_mobile}` : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -512,7 +508,6 @@ function StaffResponses({ eventId }: { eventId: number }) {
           <span className='tabular'>
             {row.responded_at ? formatDateTime(row.responded_at) : '—'}
           </span>
-          {row.mobile && <span className='tabular'>+91 {row.mobile}</span>}
         </span>
       ),
     },
@@ -566,7 +561,6 @@ function StaffResponses({ eventId }: { eventId: number }) {
                 {[
                   row.designation,
                   row.responded_at ? formatDateTime(row.responded_at) : null,
-                  row.mobile ? `+91 ${row.mobile}` : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
